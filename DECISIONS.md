@@ -3310,3 +3310,10 @@ is inside the quarter-to-4x band and its words match the display. The import now
 TCGplayer's name without "Display", `displayUnits` in `lib/import/sanity.ts`) and refuses a store row priced at most 1.5x
 that unit's market and under half the display's (`pricedAsOneUnit`). It can only refuse. Replayed on the 28 Nov data: 1 of
 79 display store rows drops, this one. A display with no unit product in its set keeps the old band only.
+
+## 2026-11-29 — Prime Protector is asked for prices as Austria
+
+Prime Protector (primeprotector.at), one of the eurozone shops of the EU sweep (2026-11-26), failed the import's currency
+check every day since: asked with `?country=ES` (the eurozone default in `countryOf`) its Shopify Markets answers in US
+dollars, so the import refused it. Asked as `AT` it charges EUR (Gundam Compare #281, MTG Compare). Its row now carries
+`country: "AT"`; every other eurozone store keeps ES (`tests/store-country.test.ts`). The currency check is unchanged.
