@@ -486,3 +486,41 @@ test("German language names, a full box's mini box and 'pack de 3 boosters' are 
   assert.equal(matchSealed("Yu-Gi-Oh! Retro Pack 2 Box Pack de 6 Boosters", boxIdx)?.product.id, undefined);
   assert.equal(matchSealed("Yu-Gi-Oh! Retro Pack 2 Box (3-Pack)", boxIdx)?.product.id, 166472);
 });
+
+test("ygo: European shops' words for the box, the pack and 1st Edition (EU sweep, 2026-11-29)", async () => {
+  const { isForeign } = await import("@/lib/import/match");
+  const ysets = [set(10, "Chaos Origins"), set(11, "Magnificent Maestros"), set(12, "Quarter Century Stampede")];
+  const yidx = buildIndex(
+    [
+      sealed(1, "Chaos Origins Booster Box [1st Edition]", 10),
+      sealed(2, "Chaos Origins Booster Pack [1st Edition]", 10),
+      sealed(3, "Magnificent Maestros Display", 11),
+      sealed(4, "Magnificent Maestros Box", 11),
+      sealed(5, "Magnificent Maestros Booster Pack", 11),
+      sealed(6, "Quarter Century Stampede Booster Box", 12),
+    ],
+    ysets,
+    "ygo",
+  );
+  const id = (t: string) => matchSealed(t, yidx)?.product.id ?? null;
+  // "1. Auflage", "1a Edizione", "1.Edition" beside an English marker are 1st Edition (Cardsplace, 1UP, Mikis Cardshop).
+  assert.equal(id("Yu-Gi-Oh! Trading Card Game - Chaos Origins Booster Display (1. Auflage) - English"), 1);
+  assert.equal(id("Yu-Gi-Oh! Chaos Origins Display da 24 Buste - 1a Edizione - ENG"), 1);
+  assert.equal(id("Yu-Gi-Oh! - Chaos Origins Booster Display 1.Edition - Englisch"), 1);
+  assert.equal(id("Yu-Gi-Oh! - Chaos Origins Booster Pack 1. Auflage (englisch)"), 2);
+  // ...never alone: a German shop's "1. Auflage" can be the German print.
+  assert.equal(id("Yu-Gi-Oh! Chaos Origins Display 1. Auflage"), null);
+  assert.equal(id("Yu-Gi-Oh! Chaos Origins Display 1.Edition"), null);
+  // "Display" with no box word is the booster box; a lone "Booster" is one pack (Fantasia Cards, Skupi Sve).
+  assert.equal(id("Yu-Gi-Oh! – Quarter Century Stampede Booster Display (24 Packs)"), 6);
+  assert.equal(id("YuGiOh! - Magnificent Maestros - Booster [ENG]"), 5);
+  // A set whose own Display is a product keeps it, and the Box stays the Box.
+  assert.equal(id("Yu-Gi-Oh! Magnificent Maestros Display"), 3);
+  assert.equal(id("Yu-Gi-Oh! Magnificent Maestros Box"), 4);
+  // A bare "DE" or a bracketed language tag is another print (Crispy Cards, tcgviert, Mabasso).
+  assert.equal(id("Yu-Gi-Oh Quarter Century Stampede Display DE"), null);
+  assert.equal(id("Yu-Gi-Oh! | Magnificent Maestros | Box (DE)"), null);
+  assert.equal(id("[DE] Magnificent Maestros Box"), null);
+  assert.ok(isForeign("Yu-Gi-Oh - Magnificent Monsters Box 3 Buste (IT)"));
+  assert.equal(isForeign("Yu-Gi-Oh! Magnificent Maestros Box (EN/DE)"), false);
+});

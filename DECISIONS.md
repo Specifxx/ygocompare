@@ -3317,3 +3317,18 @@ Prime Protector (primeprotector.at), one of the eurozone shops of the EU sweep (
 check every day since: asked with `?country=ES` (the eurozone default in `countryOf`) its Shopify Markets answers in US
 dollars, so the import refused it. Asked as `AT` it charges EUR (Gundam Compare #281, MTG Compare). Its row now carries
 `country: "AT"`; every other eurozone store keeps ES (`tests/store-country.test.ts`). The currency check is unchanged.
+
+## 2026-11-29 — European shops' words for the box, the pack and 1st Edition
+
+The 26 Nov EU sweep added 115 eurozone shops; on their sample titles 728 of 1,145 matched nothing. Most of that is the
+rule that stays: a title that does not state its edition is not guessed. But many did state it, in their own words:
+"1. Auflage", "1a Edizione", "1.Edition" for 1st Edition, "Display" with no "box" for the booster box, and a lone
+"Booster" for one pack. `sealedTitle` in `lib/import/match.ts` spells those out, and `matchSealed` tries it ONLY when
+the title as written matched nothing, so no earlier match can move ("Magnificent Maestros Display" keeps its own
+product). The local edition words count only beside an English marker (EN, ENG, Englisch, Inglese, Anglais…), and a
+bare upper-case DE/FR/IT/ES/PT refuses the spelling-out: German shops print German product the same way.
+
+The same read found a hole in `isForeign`: "(DE)", "(FR)", "(IT)" sat inside FOREIGN's `\b…\b`, where a bracket after a
+space never matches, so "Magnificent Maestros | Box (DE)", "[DE] Magnificent Monsters Box", "Structure Deck Yugi Muto
+(IT)" and nine other German, Italian and French listings were on English products' pages. `FOREIGN_TAG` reads a
+bracketed language tag on its own ("(EN/DE)" stays a two-language listing). It can only refuse.
