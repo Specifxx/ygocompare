@@ -268,6 +268,10 @@ test("a single deck is never the deck display, and a tin's loose pack never the 
   assert.notEqual(matchSealed("2022 Tin of the Pharaoh's Gods Booster Pack", yidx)?.product.id, 275402);
   assert.equal(matchSealed("Yu-Gi-Oh! 2022 Tin of the Pharaoh's Gods", yidx, "yu-gi-oh-2022-tin-of-the-pharaohs-gods")?.product.id, 275402);
   assert.equal(matchSealed("2022 Tin of the Pharaoh's Gods (3 Mega Packs)", yidx)?.product.id, 275402);
+  // Live 2026-11-29: thehouseofgames' "yu-gi-oh-2025-mega-pack-tin-display-en" (US$22) on the US$27.60 single tin.
+  assert.equal(matchSealed("Yu-Gi-Oh! 2022 Tin of the Pharaoh's Gods", yidx, "yu-gi-oh-2022-tin-of-the-pharaohs-gods-display-en")?.product.id ?? null, null);
+  assert.equal(matchSealed("Yu-Gi-Oh! 2022 Tin of the Pharaoh's Gods Display", yidx)?.product.id ?? null, null);
+  assert.equal(matchSealed("Yu-Gi-Oh! 2022 Tin of the Pharaoh's Gods Case of 6", yidx)?.product.id ?? null, null);
 });
 
 test("Rarity Collection 2 is never the first one, a reprint never the original, a tin's single card never the tin (live 2026-11-22)", () => {
