@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-11-28T20:33:21.523Z",
+ "generatedAt": "2026-11-29T07:31:23.519Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -69,15 +69,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Chaos Origins Booster Box [1st Edition]",
-   "url": "https://ygocompare.com/card/chaos-origins-booster-box-1st-edition",
-   "cents": 6599,
+   "title": "Rarity Collection 5 Booster Box",
+   "url": "https://ygocompare.com/card/rarity-collection-5-booster-box",
+   "cents": 9999,
    "currency": "USD",
-   "store": "The Warp Gate",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/691167_200w.jpg",
-   "refCents": 8298,
+   "store": "Mystic TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/668522_200w.jpg",
+   "refCents": 11471,
    "refLabel": "TCGplayer market price",
-   "savingPct": 20
+   "savingPct": 13
   },
   {
    "kind": "deal",
