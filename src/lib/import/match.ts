@@ -554,6 +554,10 @@ function matchSealedAs(title: string, idx: MatchIndex, handle = ""): MatchResult
     // "Box 24 Bags").
     if (type === "Booster Pack" && packCount(p.name) && packCount(title) && packCount(p.name) !== packCount(title)) continue;
     if (type === "Tin" && !/\bpacks?\b/i.test(p.name) && SINGLE_PACK.test(`${title} ${handle.replace(/-/g, " ")}`)) continue;
+    // Live 2026-11-29: thehouseofgames' "yu-gi-oh-2025-mega-pack-tin-display-en" (US$22, in stock) sat on the US$27.60 2025
+    // Mega-Pack Tin. A display of tins is several tins; a single tin refuses a title or handle that says display, or a
+    // title that says "case" (a handle's "-case" is often a store's copied listing, so it is not read).
+    if (type === "Tin" && !/\b(display|case)\b/i.test(p.name) && (/\bdisplay\b/i.test(`${title} ${handle.replace(/-/g, " ")}`) || /\bcase\b/i.test(title))) continue;
     const setTokens = idx.setName.get(p.setId) ?? [];
     if (setTokens.length && overlap(setTokens, have) < 1) continue;
     if (!codesAgree(p, codes, idx)) continue;
