@@ -316,7 +316,7 @@ export const STORES: StoreConfig[] = [
   { key: "pokecardsstore", name: "Slabstore", base: "https://pokecardsstore.it", market: "EU", collections: ["yu-gi-oh"], kind: "sealed" },
   { key: "pokechest", name: "pokechest.at", base: "https://pokechest.at", market: "EU", collections: ["yu-gi-oh"], kind: "sealed" },
   { key: "poneglyphcards", name: "PoneglyphCards", base: "https://poneglyphcards.it", market: "EU", collections: ["structure-deck-yu-gi-oh-ita"], kind: "sealed" },
-  { key: "primeprotector", name: "Prime Protector", base: "https://primeprotector.at", market: "EU", collections: ["yugioh"], kind: "sealed" },
+  { key: "primeprotector", name: "Prime Protector", base: "https://primeprotector.at", market: "EU", country: "AT", collections: ["yugioh"], kind: "sealed" },
   { key: "pruckis", name: "Prückis Cards", base: "https://pruckis.de", market: "EU", collections: ["yugioh"], kind: "sealed" },
   { key: "pushdichtcg", name: "PUSHDICH-TCG", base: "https://www.pushdich-tcg.de", market: "EU", collections: ["yu-gi-oh-karten"], kind: "sealed" },
   { key: "rarecards", name: "RareCards", base: "https://rarecards.nl", market: "EU", collections: ["yu-gi-oh"], kind: "sealed" },
