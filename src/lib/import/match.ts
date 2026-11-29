@@ -290,7 +290,10 @@ export interface MatchResult {
 // Live 2026-11-27 (YGO): a German shop's "...structure-deck-r-onslaught-of-the-fire-kings-koreanisch" (EUR 10.12) sat on
 // the English deck's page (US$29.61 market): German shops name the language in German ("koreanisch", "japanisch").
 // Never "englisch", which is how they mark English product.
-const FOREIGN = /\b(japanese|japan|jpn|jap|jp|chinese|simplified|traditional|chn|french|fran[cç]ais|german|deutsch(?:e[nrs]?)?|italian|italiano|spanish|espa[nñ]ol|korean|kor|portuguese|thai|indonesian|koreanisch|japanisch|chinesisch|italienisch|spanisch|franz(?:ö|oe|o)sisch|portugiesisch|\(fr\)|\(de\)|\(it\)|\(jp\)|\(cn\)|\(kr\))\b/i;
+const FOREIGN = /\b(japanese|japan|jpn|jap|jp|chinese|simplified|traditional|chn|french|fran[cç]ais|german|deutsch(?:e[nrs]?)?|italian|italiano|spanish|espa[nñ]ol|korean|kor|portuguese|thai|indonesian|koreanisch|japanisch|chinesisch|italienisch|spanisch|franz(?:ö|oe|o)sisch|portugiesisch)\b/i;
+// "(DE)" and "[FR]" sat inside FOREIGN's \b…\b until 2026-11-29, where a bracket after a space never matched:
+// "Crossover Breakers Booster Box (DE)" read as English. A bracketed language tag is read on its own.
+const FOREIGN_TAG = /[([](fr|de|it|es|pt|jp|cn|kr)[)\]]/i;
 const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 // Live 2026-11-20 (YGO): an Italian "Bustina 3 carte ... Star Pack VRAINS 1a Edizione ITA" at US$1.00 and a German
 // "Lord of the Tachyon Galaxy Booster Pack LTGY-DE 1. Auflage" sat on the English packs' pages. The language lives in
@@ -298,7 +301,7 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/;
 // Edizione" alone: Italian shops write it on English boxes ("... 1a Edizione ENG").
 const FOREIGN_MORE = /\b(ita|deu)\b|\bde[\s-]+1\.?[\s-]+auflage\b/i;
 const FOREIGN_CODE = /\b[A-Z]{2,4}\d{0,2}-(DE|FR|IT|PT|KR|JP)\b/;
-export const isForeign = (title: string) => FOREIGN.test(title) || FOREIGN_MORE.test(title) || FOREIGN_CODE.test(title) || CJK.test(title);
+export const isForeign = (title: string) => FOREIGN.test(title) || FOREIGN_TAG.test(title) || FOREIGN_MORE.test(title) || FOREIGN_CODE.test(title) || CJK.test(title);
 // Live 2026-11-26 (YGO, after the EU store sweep): German, French and Italian shops end a listing's handle with its
 // language ("yugioh-magnificent-monsters-box-de", "ygo-2025-mega-pack-tin-fr", "...-box-3-buste-it"): five in-stock
 // German Magnificent Monsters boxes and a French Retro Pack 2 reprint blister sat on the English products' pages. A
@@ -455,7 +458,34 @@ function codesAgree(p: Product, codes: Set<number>, idx: MatchIndex): boolean {
 
 /** `handle` is the listing's URL handle (`handleOf`). It can only refuse: a handle naming a longer set than the title
  *  ("yu-gi-oh-soulburning-volcano-booster-pack" titled as a plain Legendary Duelists pack) is that set's listing. */
+/** European shops name sealed product their own market's way (EU sweep, 2026-11-29): "1. Auflage", "1a Edizione",
+ *  "1. Edition" for 1st Edition; "Display" with no "box" for the booster box; a lone "Booster" for one pack. This only
+ *  spells out what the title already states, and only for a title the catalogue's own words did not match: an earlier
+ *  match ("Magnificent Maestros Display", its own product) never changes. Everything else still has to agree, and the
+ *  import's price band still drops a box's price on a pack. tests/match.test.ts carries every format. */
+export function sealedTitle(title: string): string {
+  // Only an English listing is spelled out: a bare upper-case "DE" or "FR" ends many German and French product titles
+  // ("Crossover Breakers Display DE"), so it refuses here, where nothing was matched before.
+  if (/(?<![A-Za-z])(DE|FR|IT|ES|PT)(?![A-Za-z])/.test(title)) return title;
+  const english = /\b(en|eng|english|englisch|inglese|anglais|ingl[eé]s|engels)\b/i.test(title);
+  let t = title;
+  // "1. Auflage" and "1a Edizione" are the shop's own language: the edition is read only beside an English marker.
+  if (!english && /auflage|edizione|édition|edición|\b1\s*\.\s*edition/i.test(t)) return title;
+  if (!/\b1st\b|first\s+edition/i.test(t) && /(?<![\d.])1\s*(?:\.|a|ª|°)?\s*(?:auflage|edizione|edition|édition|edición)\b|\berstauflage\b/i.test(t)) t = `${t} 1st Edition`;
+  const type = sealedTypeOf(t);
+  if (type === "Booster Box" && /\bdisplay\b/i.test(t) && !/\bbox\b/i.test(t)) t = `${t} Booster Box`;
+  else if (type === "Other" && /\bbooster\b/i.test(t) && !/\bboosters\b|\d+\s*x?\s*booster|\bbox\b|bo[iî]te|caja|scatola|\blot\b|\bbattle\b/i.test(t)) t = `${t} Booster Pack`;
+  return t;
+}
+
 export function matchSealed(title: string, idx: MatchIndex, handle = ""): MatchResult | null {
+  const own = matchSealedAs(title, idx, handle);
+  if (own || isForeign(title)) return own;
+  const spelled = sealedTitle(title);
+  return spelled === title ? null : matchSealedAs(spelled, idx, handle);
+}
+
+function matchSealedAs(title: string, idx: MatchIndex, handle = ""): MatchResult | null {
   if (isForeign(title)) return null;
   const have = new Set(tokens(title).filter((t) => !STOP.has(t) || t === "booster"));
   // Live 2026-11-22: 31 stores' "25th Anniversary Rarity Collection 2" boxes and packs sat on the first Rarity
