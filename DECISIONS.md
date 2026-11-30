@@ -3382,3 +3382,14 @@ they are already named) with a link to /methodology. It says "published by", nev
 site as author: the founders publish the guides but do not write each one by hand. Set pages already
 follow their products into the index (`setPageAsksIndex`), so nothing else changes here. TCG Prices got the same byline
 and its own set gate (tcgcompare #247).
+
+## 2026-11-30: A sibling set's listing never takes a "Battles of Legend 1" pack, and an empty tin is no tin
+
+A price audit of in-stock store prices against TCGplayer's market found Monster Mayhem and Glorious Gallery packs (US$2.49 to
+US$3.90) on the Battles of Legend: Chapter 1 pack, and an "empty tin" (US$1.95) on the 2021 Tin of Ancient Battles.
+"Chapter" is a match stop word, so that set reads "battles legend 1" and a sibling set's words plus a "1" were enough. The matcher
+(`matchSealedAs`) now refuses a product when the title or handle names another whole set, neither set's words sit inside the other's,
+and all this set says is in that name or a 1 to 2 digit number (a year such as 2011 is a real word, so the 2011 Duelist Pack Tin
+keeps its match). A title or handle saying "empty tin/box/case/display" refuses any product that does not say empty. Both only refuse.
+Replay of every store offer's handle on the 30 Nov data: 5 of 7,562 change, all of them these listings. Not acted on: the CA$19.99
+"booster box" on the World Championship 2026 pack and the Spirit Charmers deck-display at US$19.99 still need the live titles.
