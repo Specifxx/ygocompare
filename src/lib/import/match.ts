@@ -524,8 +524,23 @@ function matchSealedAs(title: string, idx: MatchIndex, handle = ""): MatchResult
     return named.some(([id, t]) => id !== p.setId && t.length > own.length && own.every((w) => t.includes(w)) && !t.every((w) => own.includes(w) || name.has(w)));
   };
   const scored: MatchResult[] = [];
+  // Live 2026-11-30: totalcards' "yugioh-2021-tin-of-ancient-battles-empty-tin" (US$1.95) sat on the US$5.39 2021 Tin of
+  // Ancient Battles. An empty tin is no sealed product; the title or the handle saying so refuses (never read the other way).
+  const empty = /\bempty\b/i.test(`${title} ${handle.replace(/-/g, " ")}`);
   for (const p of idx.sealed) {
     if (sealedTypeOf(p.name) !== type) continue;
+    if (empty && !/\bempty\b/i.test(p.name)) continue;
+    // Live 2026-11-30: feenturm's "...battles-of-legend-monster-mayhem-booster-pack-1-booster" (US$2.49) and impactleague's
+    // "battles-of-legend-glorious-gallery-1-pack" (US$3.90) sat on the Battles of Legend: Chapter 1 pack (US$49.99): "Chapter"
+    // is a stop word, so that set reads "battles legend 1", and the shared words plus a "1" were enough. When the title or
+    // handle names ANOTHER whole set, neither set's words are inside the other's (Monster Mayhem is not a piece of Chapter 1,
+    // and Chapter 1 is not a piece of Monster Mayhem), and all this set says is in that name or a number, it is the other
+    // set's listing. Refuse only: a set whose words sit inside the longer one's (Raging Tempest, Raging Tempest: Special
+    // Edition) is `narrower`'s business and untouched here.
+    {
+      const ownSet = idx.setName.get(p.setId) ?? [];
+      if (ownSet.length && named.some(([id, t]) => id !== p.setId && t.some((w) => !ownSet.includes(w) && !/^\d+$/.test(w)) && ownSet.some((w) => !t.includes(w)) && ownSet.every((w) => t.includes(w) || /^\d{1,2}$/.test(w)))) continue;
+    }
     if (!editionAgrees(p, title, idx)) continue;
     if (isMulti(p.name) !== isMulti(title)) continue;
     // "Pack Bundle Magnificent Maestros" is several packs, not one.

@@ -528,3 +528,33 @@ test("ygo: European shops' words for the box, the pack and 1st Edition (EU sweep
   assert.ok(isForeign("Yu-Gi-Oh - Magnificent Monsters Box 3 Buste (IT)"));
   assert.equal(isForeign("Yu-Gi-Oh! Magnificent Maestros Box (EN/DE)"), false);
 });
+
+test("another set's listing never takes a set whose name is only 'Battles of Legend 1', and an empty tin is no tin (live 2026-11-30, YGO Compare)", () => {
+  const ysets = [
+    set(23314, "Battles of Legend: Chapter 1"),
+    set(24263, "Battles of Legend: Monster Mayhem"),
+    set(24621, "Battles of Legend: Glorious Gallery"),
+    set(134, "2021 Tin of Ancient Battles"),
+    set(135, "Dark Beginning 1"),
+    set(136, "Dark Beginning 2"),
+  ];
+  const yidx = buildIndex(
+    [
+      sealed(529791, "Battles of Legend: Chapter 1 Booster Pack", 23314),
+      sealed(628483, "Battles of Legend: Monster Mayhem Booster Pack [1st Edition]", 24263),
+      sealed(241346, "2021 Tin of Ancient Battles", 134),
+      sealed(194470, "Dark Beginning 2 Blister Pack", 136),
+    ],
+    ysets,
+    "ygo",
+  );
+  // Live: US$2.49 and US$3.90 Monster Mayhem / Glorious Gallery packs on the US$49.99 Chapter 1 pack ("Chapter" is a stop word).
+  assert.notEqual(matchSealed("yu gi oh battles of legend monster mayhem booster pack 1 pack", yidx, "yu-gi-oh-battles-of-legend-monster-mayhem-booster-pack-1-pack")?.product.id, 529791);
+  assert.notEqual(matchSealed("yu gi oh battles of legend glorious gallery 1 pack", yidx, "yu-gi-oh-battles-of-legend-glorious-gallery-1-pack")?.product.id, 529791);
+  // Its own listings, and a sequel told apart by a number alone, still match.
+  assert.equal(matchSealed("Yu-Gi-Oh! Battles of Legend: Chapter 1 Booster Pack", yidx, "battles-of-legend-chapter-1-booster-pack")?.product.id, 529791);
+  assert.equal(matchSealed("Dark Beginning 2 Blister Pack", yidx, "dark-beginning-2-blister-pack-1")?.product.id, 194470);
+  // Live: totalcards' US$1.95 empty tin on the US$5.39 tin.
+  assert.equal(matchSealed("Yugioh 2021 Tin of Ancient Battles Empty Tin", yidx, "yugioh-2021-tin-of-ancient-battles-empty-tin"), null);
+  assert.equal(matchSealed("Yugioh 2021 Tin of Ancient Battles", yidx, "yugioh-2021-tin-of-ancient-battles")?.product.id, 241346);
+});
