@@ -3374,10 +3374,11 @@ stand. Owner, 2026-11-29: deploy sale work urgently and ignore the deploy limits
 
 On phones the sale card (TcgSalePopup) is a sheet along the bottom at a high z-index. On Dex it hid the quick-buy bar from 28 Nov and phone store clicks per visit fell by about a third (Click Integrity). While the card is open it now checks the bottom edge every 600 ms. Any fixed or sticky bar there (a quick-buy bar or a dock) lifts the card above it. The same code is on every card site, because each has its own bottom bars. Rides the next release: the CSS lift (Click Integrity, same day) already shipped for the quick-buy bar, and its !important rule wins where both apply.
 
-## 2026-11-30: Guides carry a byline (core update guidance)
+## 2026-11-30: Guides say who publishes them (core update guidance)
 
 Owner, 30 Nov: fix SEO in line with Google's core update guidance. Its self-assessment asks "who created the content", and
-a guide here named only the site. Each `/blog/<slug>` now shows "By Bill and George" (linked to /about, where they are
-already named) with a link to /methodology, and its Article JSON-LD names them as `Person` authors. Set pages already
+a guide here named only the site. Each `/blog/<slug>` now shows "Published by Bill and George" (linked to /about, where
+they are already named) with a link to /methodology. It says "published by", never "by", and the Article JSON-LD keeps the
+site as author: the founders publish the guides but do not write each one by hand. Set pages already
 follow their products into the index (`setPageAsksIndex`), so nothing else changes here. TCG Prices got the same byline
 and its own set gate (tcgcompare #247).
