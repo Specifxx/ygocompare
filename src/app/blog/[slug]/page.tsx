@@ -28,10 +28,18 @@ export default function PostPage({ params }: { params: { slug: string } }) {
   if (!p) notFound();
   return (
     <article className="mx-auto max-w-3xl">
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated ?? p.date, image: abs(p.image?.src ?? "/opengraph-image.jpg"), author: { "@type": "Organization", name: SITE.name, url: abs("/about") }, publisher: { "@type": "Organization", name: SITE.name, url: abs("/"), logo: { "@type": "ImageObject", url: abs("/icon.svg") } }, mainEntityOfPage: abs(`/blog/${p.slug}`) }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated ?? p.date, image: abs(p.image?.src ?? "/opengraph-image.jpg"), author: [{ "@type": "Person", name: "Bill", url: abs("/about"), worksFor: { "@type": "Organization", name: SITE.name } }, { "@type": "Person", name: "George", url: abs("/about"), worksFor: { "@type": "Organization", name: SITE.name } }], publisher: { "@type": "Organization", name: SITE.name, url: abs("/"), logo: { "@type": "ImageObject", url: abs("/icon.svg") } }, mainEntityOfPage: abs(`/blog/${p.slug}`) }} />
       {p.faq && <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />}
       <Breadcrumbs items={[{ name: "Guides", href: "/blog" }, { name: p.title }]} />
       <PageHead eyebrow={p.updated ? `Updated ${shortDate(p.updated)}` : shortDate(p.date)} title={p.title} sub={p.description} size="article" />
+      {/* Who wrote it, in the page (Google's core update guidance asks for a clear byline; the founders are named on /about). */}
+      <p className="mt-2 text-xs text-muted">
+        By{" "}
+        <Link className="link" href="/about">
+          Bill and George
+        </Link>
+        , {SITE.name} · prices from our daily store check (<Link className="link" href="/methodology">how we check</Link>)
+      </p>
       {p.image && (
         // The post's own thumbnail, a static file in public/blog: no optimiser, no function.
         // eslint-disable-next-line @next/next/no-img-element
