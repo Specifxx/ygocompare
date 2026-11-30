@@ -526,7 +526,7 @@ function matchSealedAs(title: string, idx: MatchIndex, handle = ""): MatchResult
   const scored: MatchResult[] = [];
   // Live 2026-11-30: totalcards' "yugioh-2021-tin-of-ancient-battles-empty-tin" (US$1.95) sat on the US$5.39 2021 Tin of
   // Ancient Battles. An empty tin is no sealed product; the title or the handle saying so refuses (never read the other way).
-  const empty = /\bempty\b/i.test(`${title} ${handle.replace(/-/g, " ")}`);
+  const empty = /\bempty (tin|box|case|display)\b/i.test(`${title} ${handle.replace(/-/g, " ")}`);
   for (const p of idx.sealed) {
     if (sealedTypeOf(p.name) !== type) continue;
     if (empty && !/\bempty\b/i.test(p.name)) continue;
