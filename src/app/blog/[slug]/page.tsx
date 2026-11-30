@@ -32,6 +32,14 @@ export default function PostPage({ params }: { params: { slug: string } }) {
       {p.faq && <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />}
       <Breadcrumbs items={[{ name: "Guides", href: "/blog" }, { name: p.title }]} />
       <PageHead eyebrow={p.updated ? `Updated ${shortDate(p.updated)}` : shortDate(p.date)} title={p.title} sub={p.description} size="article" />
+      {/* Who stands behind it, in the page (Google's core update guidance asks who made the content; the founders are named on /about). */}
+      <p className="mt-2 text-xs text-muted">
+        Published by{" "}
+        <Link className="link" href="/about">
+          Bill and George
+        </Link>
+        , {SITE.name} · prices from our daily store check (<Link className="link" href="/methodology">how we check</Link>)
+      </p>
       {p.image && (
         // The post's own thumbnail, a static file in public/blog: no optimiser, no function.
         // eslint-disable-next-line @next/next/no-img-element
