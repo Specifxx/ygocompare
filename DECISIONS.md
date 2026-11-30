@@ -3393,3 +3393,9 @@ and all this set says is in that name or a 1 to 2 digit number (a year such as 2
 keeps its match). A title or handle saying "empty tin/box/case/display" refuses any product that does not say empty. Both only refuse.
 Replay of every store offer's handle on the 30 Nov data: 5 of 7,562 change, all of them these listings. Not acted on: the CA$19.99
 "booster box" on the World Championship 2026 pack and the Spirit Charmers deck-display at US$19.99 still need the live titles.
+
+## 2026-11-30 — The last-day sale card is calm (owner)
+
+Bill (2026-11-30): the flashing red LAST CHANCE card was "way too salesy". The last-day card is now a large white card labelled
+"Cyber Monday · last day" with the time left as plain text: nothing flashes or moves and nothing is red. The everyday offer card
+takes the same palette, and the bar's chip no longer flashes. Same rules: once a visit, never while typing, no backdrop.
