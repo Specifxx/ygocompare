@@ -3361,3 +3361,11 @@ watch adds it as a site's OfferEvent or a new BF_MODE once it is published.
 The crawl audit found `/tools`, `/tools/selling-fees`, `/movers` and `/how-we-pick-stores` indexable and linked from the nav
 but missing from the sitemap. `/tools/selling-fees` and `/how-we-pick-stores` were already in `PROSE_PAGES`, so leaving them
 out was a slip. TCG Prices had the same gap (tcgcompare #244).
+
+## 2026-11-30: The sale card sits above the buy bar on phones (Click Integrity)
+
+TCGplayer's sale card (`TcgSalePopup`) is fixed to the foot of a phone screen at z-index 60, exactly where the product page's quick-buy
+bar sits, and it stays until ✕: it hid the bar's buy button. On DexCompare, phone store clicks per visit fell from about 0.50 to 0.30
+(and 0.18 under LAST CHANCE) from the day the card shipped, while TCGplayer clicks only rose from 0.05 to 0.10. Now, while the bar shows,
+the card's bottom edge sits above the bar (globals.css): both stay on screen, and the card's rules (once a visit, never while typing, ✕)
+stand. Owner, 2026-11-29: deploy sale work urgently and ignore the deploy limits. `tests/tcg-card-buybar.test.ts`.
