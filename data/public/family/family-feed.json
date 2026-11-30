@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-11-29T20:54:55.988Z",
+ "generatedAt": "2026-11-30T08:23:16.066Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -92,6 +92,18 @@
    "refCents": 11214,
    "refLabel": "TCGplayer market price",
    "savingPct": 11
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Glorious Victors Booster Box",
+   "url": "https://ygocompare.com/preorders/glorious-victors",
+   "cents": 9495,
+   "currency": "USD",
+   "store": "Digital Heroes",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/713238_200w.jpg",
+   "releaseDate": "2026-12-04"
   }
  ]
 }
