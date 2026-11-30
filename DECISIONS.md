@@ -3355,3 +3355,9 @@ Lunar New Year (published dates in `LUNAR_NEW_YEAR`), Valentine's Day (9 to 14 F
 chip and the TCGplayer card's headline follow it; the words still claim only TCGplayer's standing offer. A sale whose dates its
 organiser announces each year (Prime Day, Click Frenzy, EOFY, a partner's own promotion) is never guessed: a standing weekly
 watch adds it as a site's OfferEvent or a new BF_MODE once it is published.
+
+## 2026-11-30: Tools hub, selling-fee calculator, movers and store-picking page go in the sitemap (crawl audit)
+
+The crawl audit found `/tools`, `/tools/selling-fees`, `/movers` and `/how-we-pick-stores` indexable and linked from the nav
+but missing from the sitemap. `/tools/selling-fees` and `/how-we-pick-stores` were already in `PROSE_PAGES`, so leaving them
+out was a slip. TCG Prices had the same gap (tcgcompare #244).
