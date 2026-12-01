@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-01T02:43:28.223Z",
+ "generatedAt": "2026-12-01T16:11:11.570Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -22,20 +22,6 @@
    "refCents": 13995,
    "refLabel": "TCGplayer market price",
    "savingPct": 46
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Beyond the Brave Booster Box [1st Edition]",
-   "url": "https://ygocompare.com/card/beyond-the-brave-booster-box-1st-edition",
-   "cents": 3799,
-   "currency": "USD",
-   "store": "Smoke and Mirrors Hobby",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/711263_200w.jpg",
-   "refCents": 5218,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 27
   },
   {
    "kind": "deal",
@@ -94,14 +80,28 @@
    "savingPct": 13
   },
   {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Rarity Collection 5 Booster Box",
+   "url": "https://ygocompare.com/card/rarity-collection-5-booster-box",
+   "cents": 9999,
+   "currency": "USD",
+   "store": "Mystic TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/668522_200w.jpg",
+   "refCents": 10993,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 9
+  },
+  {
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
    "title": "Glorious Victors Booster Box",
    "url": "https://ygocompare.com/preorders/glorious-victors",
-   "cents": 6600,
+   "cents": 9495,
    "currency": "USD",
-   "store": "Skybox Collectibles",
+   "store": "Digital Heroes",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713238_200w.jpg",
    "releaseDate": "2026-12-04"
   }
