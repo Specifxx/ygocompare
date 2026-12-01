@@ -29,6 +29,9 @@ export interface InlineSearch {
   tcgplayerUrl: string;
 }
 
+// 2026-12-01 (owner: "get rid of the horizontal ones since the vertical ones are all we need"): from the width the side columns show
+// (GutterAds GUTTER_MIN) the horizontal banners are hidden, and below it the page keeps ONE compact banner (TCGplayer's; eBay's
+// only when TCGplayer has nothing to show) instead of the pair.
 export function InlineAds({ ads, search, kit, page }: { ads?: CardAds; search?: InlineSearch; kit?: KitAdTile[]; page: string }) {
   useEffect(() => applyAdLook(), []);
   const { market } = useMarket();
@@ -46,8 +49,8 @@ export function InlineAds({ ads, search, kit, page }: { ads?: CardAds; search?: 
   const base = bannerSides(ads, "US");
   if (!mounted) {
     return (
-      <div aria-hidden="true" className="bnr-grid">
-        {base.ebay && <div className="bnr-box" />}
+      <div aria-hidden="true" className="bnr-grid min-[1440px]:hidden">
+        {base.ebay && !base.tcgplayer && <div className="bnr-box" />}
         {base.tcgplayer && <div className="bnr-box" />}
       </div>
     );
@@ -56,8 +59,8 @@ export function InlineAds({ ads, search, kit, page }: { ads?: CardAds; search?: 
   const ebayAll = goHref({ url: ebaySearchUrl(search.ebayQuery, searchMarket), source: "ebay", market: searchMarket }, undefined, `${page}-banner-ebay-all`);
   const tcgAll = goHref({ url: search.tcgplayerUrl, source: "tcgplayer", market: "US" }, undefined, `${page}-banner-tcg-all`);
   return (
-    <div className="bnr-grid">
-      {ebay && (
+    <div className="bnr-grid min-[1440px]:hidden">
+      {ebay && !tcgplayer && (
         <Banner
           brand="eBay"
           page={page}

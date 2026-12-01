@@ -3409,3 +3409,9 @@ The owner found that "no ads" was a Premium perk while most new accounts were on
 Bill (2026-12-01): after Cyber Monday the site should be poised around Christmas, with pop-ups that carry suggestions. From the end
 of TCGplayer's sale through the offer calendar's Christmas phases, the TCGplayer card is a big, calm gift guide: the calendar's words
 (TCGplayer's standing offer only) and four gift ideas, each a tagged TCGplayer search. Once a visit, never while typing, nothing flashes.
+
+## 2026-12-01: YGO Compare drops the horizontal banner pair on wide windows; one banner below (owner)
+
+Same call as DexCompare's (owner: "get rid of the horizontal ones since the vertical ones are all we need"; the A/B tests show extra ads
+are not winning). `InlineAds` is hidden from 1440px, where `GutterAds` (heavy: eBay left, TCGplayer right) shows, and below that it
+draws ONE banner: TCGplayer's, or eBay's only when TCGplayer has nothing to show. The pop-up cadence is unchanged.

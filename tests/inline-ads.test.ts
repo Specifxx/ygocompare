@@ -40,7 +40,7 @@ test("separate eBay and TCGplayer banners: calm, labelled Ad, never Amazon, tagg
   for (const tag of ["banner-ebay", "banner-tcg", "banner-ebay-all", "banner-tcg-all"]) assert.match(s, new RegExp("-" + tag + "`"), tag);
   assert.doesNotMatch(s, /amazon/i, "never Amazon");
   assert.doesNotMatch(s, /fixed|sticky|#[0-9a-f]{3,6}|EbayWord|best|cheapest/i, "nothing floating, no brand colours, never 'best'");
-  assert.match(s, /aria-hidden="true" className="bnr-grid"/, "nothing in the server HTML but the reserved boxes");
+  assert.match(s, /aria-hidden="true" className="bnr-grid min-\[1440px\]:hidden"/, "hidden where the side columns show (GutterAds GUTTER_MIN 1440), 2026-12-01; nothing in the server HTML but the reserved boxes");
   assert.match(s, /data-ad="inline"/, "the phone dock yields to it");
   assert.match(readFileSync("src/app/globals.css", "utf8"), /\.bnr-box \{\s*height: 252px;/, "the height is reserved");
 });
