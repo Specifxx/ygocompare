@@ -3415,3 +3415,9 @@ of TCGplayer's sale through the offer calendar's Christmas phases, the TCGplayer
 Same call as DexCompare's (owner: "get rid of the horizontal ones since the vertical ones are all we need"; the A/B tests show extra ads
 are not winning). `InlineAds` is hidden from 1440px, where `GutterAds` (heavy: eBay left, TCGplayer right) shows, and below that it
 draws ONE banner: TCGplayer's, or eBay's only when TCGplayer has nothing to show. The pop-up cadence is unchanged.
+
+## 2026-12-01: The sale bar's paid link is its button
+
+Owner (1 Dec): "make the see the deals underlined and the ad the actual button for all sites". The partner link (eBay Daily Deals or
+TCGplayer's standing offer) is the yellow pill with its "Ad" label inside; our own deals page is an underlined link. Released urgently on the
+owner's go (decision card, 1 Dec 07:36 UTC).
