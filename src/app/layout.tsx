@@ -34,7 +34,7 @@ import { GutterAds } from "@/components/GutterAds";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { HeavyPopups } from "@/components/heavy/HeavyAds";
 import { AD_HEAVY } from "@/lib/ad-heavy";
-import { AdRouteGate } from "@/components/AdRouteGate";
+import { LayoutBanner } from "@/components/LayoutBanner";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { SinceLastVisit } from "@/components/SinceLastVisit";
 
@@ -105,20 +105,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main" className="relative min-w-0 flex-1">
             <div className="page py-6">{children}</div>
             {/* The gutter ads (owner, 2026-11-25): a labelled eBay and TCGplayer column in each empty side of a wide window, from 1480px. */}
-            <AdRouteGate>
-              <GutterAds ads={cardAds({ limit: 14 })} search={adSearch()} sides={AD_HEAVY ? "both" : "right"} />
-            </AdRouteGate>
+            <LayoutBanner ads={cardAds({ limit: 10 })} search={adSearch()} />
+            <GutterAds ads={cardAds({ limit: 14 })} search={adSearch()} sides={AD_HEAVY ? "both" : "right"} />
           </main>
           <Footer />
           <QuickView />
           {/* Rate us (owner, 2026-11-03): the corner card, asking only after real use; RiftCompare keeps the ratings. */}
           <RateCard />
           {/* The phone dock (the side rails are gone, owner 2026-11-13): eBay and TCGplayer tiles along the foot of a narrow screen, after a scroll. */}
-          {/* No ad, dock or pop-up on Premium, account, sign-in, collection, watches or giveaway pages (lib/ad-free-paths.ts). */}
-          <AdRouteGate>
-            <DockAds ads={cardAds({ limit: 10 })} />
-            {AD_HEAVY && <HeavyPopups tiles={cardAds({ limit: 10 }).tcgplayer} tcgplayerUrl={adSearch().tcgplayerUrl} />}
-          </AdRouteGate>
+          {/* Every page carries the dock and pop-up, whoever is visiting: Premium, account, sign-in, collection, watches and giveaway
+              pages too (owner, 2026-12-02; the 2026-11-19 ad-free pages are gone). */}
+          <DockAds ads={cardAds({ limit: 10 })} />
+          {AD_HEAVY && <HeavyPopups tiles={cardAds({ limit: 10 }).tcgplayer} tcgplayerUrl={adSearch().tcgplayerUrl} />}
           {/* The phone bottom nav (BottomNav.tsx, owner 2026-11-18): SITE.bottomNav "optin" (?bn=1 only), "on" or "off" (the rollback). */}
           {(SITE.bottomNav ?? "off") !== "off" && <BottomNav mode={SITE.bottomNav ?? "off"} />}
         </PrefsProvider>
