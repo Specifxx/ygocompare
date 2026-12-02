@@ -25,12 +25,12 @@ export default function Sealed() {
   const groups = ORDER.map((t) => ({ t, items: byValue(sealed.filter((p) => p.sealedType === t)) })).filter((g) => g.items.length);
   const types = groups.filter((g) => sealedHref(g.t));
   return (
-    <div className="flex flex-col gap-12 sm:gap-16">
+    <div className="flex flex-col gap-8 sm:gap-16">
       <header>
         <h1 className="list-h1 font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} booster box and sealed prices</h1>
         <p className="mt-3 text-sm text-muted">The most popular products of each type. <Link href="/methodology" className="link">How it works</Link></p>
         {types.length > 1 && (
-          <nav aria-label="Product types" className="mt-5">
+          <nav aria-label="Product types" className="mt-3">
             {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}
             <ul className="scroller -mx-4 scroll-px-4 gap-2 px-4 sm:mx-0 sm:px-0">
               {types.map((g) => (
@@ -43,7 +43,7 @@ export default function Sealed() {
             </ul>
           </nav>
         )}
-        <div className="mt-5">
+        <div className="mt-3">
           <SealedSearch placeholder={`Search sealed: a set, a code or “booster box”`} />
         </div>
       </header>
@@ -51,7 +51,7 @@ export default function Sealed() {
         const href = sealedHref(g.t);
         return (
           <section key={g.t} className="type-shelf">
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
               <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{PLURAL[g.t] ?? g.t}</h2>
               {href && (
                 <Link href={href} className="-my-2 inline-flex min-h-10 shrink-0 items-center text-sm font-semibold text-muted transition-colors hover:text-ink">
