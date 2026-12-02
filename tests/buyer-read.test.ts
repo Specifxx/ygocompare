@@ -84,3 +84,11 @@ test("set read: range, stock, under-TCGplayer, mover and box-to-pack ratio", () 
   assert.match(r, /down 12% to \$100\.00/);
   assert.match(r, /costs as much as 25 of the S Booster Pack/);
 });
+
+test("set read: counts where else the set is in stock", () => {
+  const r = setRead({ name: "S", releasedOn: "2026-01-01", upcoming: false, today: 20780, money, marketName: (m) => String(m), products: [
+    { name: "S Box", sealedType: "Booster Box", refCents: 10000, change30d: null, best: [{ market: "US", currency: "USD", cents: 9000 }, { market: "UK", currency: "GBP", cents: 8000 }, { market: "CA", currency: "CAD", cents: 12000 }], inStockStores: 3 },
+    { name: "S Pack", sealedType: "Booster Pack", refCents: 400, change30d: null, best: [{ market: "UK", currency: "GBP", cents: 400 }], inStockStores: 1 },
+  ] }).join(" ");
+  assert.match(r, /Outside the US, in stock today: 2 at a UK store, 1 at a CA store\./);
+});
