@@ -323,6 +323,13 @@ export function setRead(i: SetReadInput): string[] {
   else if (!i.upcoming) parts.push(n === 2 ? "neither is in stock at a US store today" : `none of the ${n} is in stock at a US store today`);
   if (deep && deep.inStockStores >= 2) parts.push(`the ${deep.name} has the widest choice, with ${plural(deep.inStockStores, "store")} in stock across our markets`);
   if (parts.length) out.push(`${parts.join("; ").replace(/^./, (c) => c.toUpperCase())}.`);
+  // Where else the set is in stock, counted from each product's cheapest store price per market (a real count, never a guess).
+  if (n >= 2) {
+    const other = new Map<string, number>();
+    for (const p of i.products) for (const b of p.best) if (b.market !== "US") other.set(b.market, (other.get(b.market) ?? 0) + 1);
+    const rows = [...other.entries()].sort((a, b) => b[1] - a[1]).map(([m, c]) => `${c} at a ${i.marketName(m)} store`);
+    if (rows.length) out.push(`Outside the US, in stock today: ${rows.join(", ")}.`);
+  }
   // Store price against TCGplayer, US dollars only: how many products a store sells under TCGplayer's market price.
   const cmp = i.products.filter((p) => p.refCents && p.best.some((b) => b.market === "US" && b.currency === "USD"));
   if (cmp.length >= 2) {
