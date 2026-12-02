@@ -5,16 +5,16 @@
 // Out-of-stock rows fold behind a button, as on RiftCompare: they are the
 // last thing a buyer needs and used to push the live prices off the screen.
 // Row order is lib/price-rows.ts, shared with the phone buy block.
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { AmazonPrice, AMAZON_PRICE_DISCLAIMER } from "./AmazonPrice";
 import type { AmazonCell } from "@/lib/amazon-live";
 import { SITE } from "@/site.config";
 import { CURRENCY, MARKETS, MARKET_LABEL, marketInSentence, type Market, type Offer } from "@/lib/site-types";
-import { money } from "@/lib/format";
+import { ago, money } from "@/lib/format";
 import { Flag } from "./Flag";
 import { goHref, subId, tagged } from "@/lib/affiliate";
 import { CartAddButton } from "./cart/CartAddButton";
-import { priceRows } from "@/lib/price-rows";
+import { priceRows, totalCents } from "@/lib/price-rows";
 import { useMarket } from "./ClientPrefs";
 import { ReportPrice } from "./ReportForms";
 import { StoreVote } from "./StoreVote";
@@ -49,30 +49,33 @@ export const PIN_OUTLINE = {
 /** Where the phone's sticky buy bar hides (components/CardBuy.tsx). */
 export const PRICE_TABLE_ID = "price-comparison";
 
-export function PriceTable({ offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, cartTitle }: { /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows (owner, 2026-11-17: 10 stores), pinned paid rows first, then the cheapest; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string }) {
+ /** "In stock as of 5 hours ago" (BUG-08, 2026-12-02): relative in the browser, because the page around it is cached for hours. */
+export function StockAge({ at }: { at: string | null | undefined }) {
+  const [text, setText] = useState<string | null>(null);
+  useEffect(() => setText(ago(at)), [at]);
+  if (!at) return null;
+  return (
+    <span className="block text-xs text-muted" title={new Date(at).toUTCString()} suppressHydrationWarning>
+      In stock as of {text ?? new Date(at).toISOString().slice(0, 10)}
+    </span>
+  );
+}
+
+export function PriceTable({ offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, cartTitle, checkedAt }: { /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows, cheapest first; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string; /** when the prices were last checked (Meta.updatedAt): the fallback age for rows without their own checkedAt */ checkedAt?: string | null }) {
   const { market, setMarket } = useMarket();
   const [showOut, setShowOut] = useState(false);
-  // eBay and TCGplayer lead the table (lib/price-rows.ts `display`); "Cheapest"
-  // stays on the real cheapest and a dearer pinned row says by how much. No
-  // wording about the order (owner, 2026-10-30): the paid rows are simply first.
-  // Amazon (a tagged search of the market's own Amazon, only where that store has
-  // our tag: lib/affiliate.ts) comes third, right under the pinned eBay and
-  // TCGplayer rows (owner, 2026-11-03: "the third row out of the three"), or
-  // first when neither is shown: no price, never ranked, never the cheapest.
-  // Both are drawn exactly like a store row, tagged "Ad" (owner, 2026-11-01:
-  // "blend in and look exactly the same as the other price rows").
-  // Since 2026-11-06 (owner: "eBay prices and Amazon prices should function exactly
-  // like a normal store price row … add to cart … if it's in stock … it just sits on
-  // the very top. And it has a different colored outline"): eBay is always the first
-  // row with a green outline, Amazon the second with an amber one, and both carry the
-  // store row's thumbs and cart button (lib/cart-list.ts: manual lines on their tagged
-  // links). With no Amazon price there is no row (owner, 2026-11-12).
+  // Cheapest first, whatever its source (mobile test BUG-02, 2026-12-02): the cheapest row leads with the loud Best price
+  // tag, then the other in-stock stores by delivered total; eBay, TCGplayer and Amazon sit in a labelled
+  // "Marketplaces · Ad" block below them. Amazon is drawn exactly like a store row, with the same button, tagged "Ad"
+  // (owner, 2026-11-01), and with no Amazon price there is no row (owner, 2026-11-12); Amazon is never ranked and
+  // never the cheapest. Both marketplaces keep the store row's thumbs and cart button (lib/cart-list.ts: manual lines
+  // on their tagged links).
   const { inStock, refs, outOfStock, cheapest, display, pinned } = priceRows(offers, market);
   const rows = display;
   // A cheapest row that pays nothing gets a plain tag, not the loud highlight (lib/best-price.ts, owner 2026-11-18).
   const treatment = bestTreatment(cheapest, rows);
   const cur = CURRENCY[market];
-  const conv = (o: Offer) => (o.currency === cur ? null : Math.round((o.cents / (fx[o.currency] ?? 1)) * (fx[cur] ?? 1)));
+  const conv = (o: Offer) => (o.currency === cur ? null : Math.round((totalCents(o) / (fx[o.currency] ?? 1)) * (fx[cur] ?? 1)));
   // DexCompare's conversion layout (its buy-click rate is the family's highest, ~44%): the market the prices are for is stated and
   // switchable right above the rows, the best price is the one loud button, every other row says "View deal".
   const storesIn = new Set(inStock.filter((o) => o.source !== "tcgplayer" && o.source !== "ebay").map((o) => o.source)).size;
@@ -81,10 +84,11 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
       <span>
         Prices for <Flag code={market} /> <b className="text-ink">{MARKET_LABEL[market]}</b>
         {storesIn > 0 && <> · {storesIn} store{storesIn === 1 ? "" : "s"} in stock</>}
+        {" · Sorted by total incl. shipping"}
       </span>
       {!compact && <span className="grid w-full grid-cols-6 gap-1 sm:flex sm:w-auto sm:flex-wrap" role="group" aria-label="Show prices for">
         {MARKETS.map((m) => (
-          <button key={m} type="button" onClick={() => setMarket(m)} aria-pressed={m === market} className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-full border px-1.5 text-[11px] font-semibold transition-colors sm:min-h-8 sm:px-2.5 ${m === market ? "border-ink bg-ink text-surface" : "border-line bg-surface text-ink hover:border-ink/30"}`}>
+          <button key={m} type="button" onClick={() => setMarket(m)} aria-pressed={m === market} className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-full border px-2 text-xs font-semibold transition-colors sm:min-h-10 sm:px-2.5 ${m === market ? "border-ink bg-ink text-surface" : "border-line bg-surface text-ink hover:border-ink/30"}`}>
             <Flag code={m} />{m}
           </button>
         ))}
@@ -102,9 +106,9 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
   const live = [...inStock, ...refs];
   // Out-of-stock rows show when asked, or when nothing is in stock at all.
   const unfold = showOut || live.length === 0;
-  // Owner, 2026-11-17 (final): eBay first, then TCGplayer, then Amazon (priced), all above the stores; the pinned rows keep that order.
-  const byPrice = (list: Offer[]) => list;
-  const uncapped = byPrice(compact ? rows.slice(0, 6) : unfold ? rows : rows.filter((o) => live.includes(o)));
+  // BUG-02 (2026-12-02): cheapest first, whatever its source, on the full page AND in the quick view; the marketplaces sit in
+  // a labelled block below the cheapest stores. `display` (lib/price-rows.ts) already leads with the cheapest row.
+  const uncapped = compact ? rows.slice(0, maxRows ?? 6) : unfold ? rows : rows.filter((o) => live.includes(o));
   const shown = maxRows ? uncapped.slice(0, maxRows) : uncapped;
   const moreRows = maxRows ? uncapped.length - shown.length + (compact || unfold ? 0 : outOfStock.length) : 0;
   const folded = compact || maxRows ? 0 : unfold ? 0 : outOfStock.length;
@@ -126,26 +130,22 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
       <td className="py-2.5 pl-1 pr-2.5 text-right sm:px-3">
         <span className="inline-flex items-center justify-end gap-2">
           {!compact && amazonCart && <CartAddButton {...amazonCart} className="hidden text-muted sm:inline-flex" />}
-          <a href={goHref({ url: amazonUrl, source: "amazon", market }, productId, `${page}_pinned`)} rel="sponsored nofollow noopener" target="_blank" className="btn-amazon min-h-10 whitespace-nowrap px-3 py-1.5">
+          <a href={goHref({ url: amazonUrl, source: "amazon", market }, productId, `${page}_pinned`)} rel="sponsored nofollow noopener" target="_blank" className="btn-soft min-h-11 whitespace-nowrap px-3 py-1.5">
             View deal <span aria-hidden="true">↗</span>
           </a>
         </span>
       </td>
     </tr>
   ) : null;
-  // Amazon is the second row, right under eBay (first when there is no eBay row).
-  // Amazon is the row right under the last pinned row (eBay, then TCGplayer), first when there is none.
-  const amazonAfter = shown.reduce((at, o, i) => (pinned.includes(o) ? i : at), -1);
-  // The product page leads with the stores, cheapest first, and puts eBay, TCGplayer and Amazon in a labelled "Marketplaces · Ad"
-  // block under them (owner's UX review, 2026-11-23, P1 10: "Lead with the best-price store and move marketplaces to a labelled
-  // block below"). This reverses the pinned-at-top order of 2026-10-27 / 11-17 for the full page only; the quick view keeps it.
-  const below = !compact && !maxRows;
+  // The table leads with the cheapest row (whatever its source), then the other in-stock stores by delivered total; eBay,
+  // TCGplayer and Amazon sit in a labelled "Marketplaces · Ad" block below them — except a cheapest eBay / TCGplayer row,
+  // which leads the table with the loud Best price tag (owner, 2026-12-02).
   const isMarket = (o: Offer) => o.source === "ebay" || o.source === "tcgplayer";
-  const storeRows = shown.filter((o) => !isMarket(o) && o.inStock);
-  const marketRows = shown.filter(isMarket);
+  const leadRows = cheapest && shown.includes(cheapest) ? [cheapest] : [];
+  const storeRows = shown.filter((o) => !isMarket(o) && o.inStock && o !== cheapest);
+  const marketRows = shown.filter((o) => isMarket(o) && o !== cheapest);
   const outRows = shown.filter((o) => !isMarket(o) && !o.inStock);
-  const marketAmazonAt = marketRows.reduce((at, o, k) => (pinned.includes(o) ? k : at), marketRows.length ? 0 : -1);
-  const row = (o: Offer, i: number, withAmazon: boolean) => {
+  const row = (o: Offer, i: number) => {
     const c = conv(o);
     const best = o === cheapest;
     const loud = best && treatment.loud;
@@ -155,6 +155,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
                   <td className="px-3 py-2.5">
                     <span className="font-medium text-ink [overflow-wrap:anywhere]">{sourceName(o)}</span>
                     {o.source === "tcgplayer" ? <TcgSaleChip className="ml-2" /> : null}{" "}
+                    {o.inStock ? <StockAge at={o.checkedAt ?? checkedAt} /> : <span className="block text-xs text-muted sm:hidden">Out of stock</span>}
                     <StoreVote url={o.url} name={sourceName(o)} className="ml-1 text-muted max-sm:hidden" />
                     {/* Phones: the cart list's add button as a line under the store, where the row has no width to spare. */}
                     {o.inStock && (
@@ -172,10 +173,13 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
                     {o.shippingCents != null && o.shippingCents > 0 && <span className="ml-1 font-semibold text-ink">· ≈ {money(o.cents + o.shippingCents, o.currency)} total</span>}
                   </td>
                   <td className="px-2 py-2.5 text-right font-semibold tabular-nums sm:px-3">
-                    {money(o.cents, o.currency)}
+                    {money(totalCents(o), o.currency)}
+                    <span className="block text-xs font-normal text-muted">
+                      {o.shippingCents != null ? `${money(o.cents, o.currency)} item${o.shippingCents > 0 ? ` + ${money(o.shippingCents, o.currency)} shipping` : " · free shipping"}` : `${money(o.cents, o.currency)} · + postage`}
+                    </span>
                     {c != null && <span className="block text-xs font-normal text-muted">{o.source === "tcgplayer" ? "" : "≈ "}{money(c, cur)}</span>}
-                    {pinned.includes(o) && cheapest && o !== cheapest && o.currency === cheapest.currency && cheapest.cents > 0 && o.cents > cheapest.cents && (
-                      <span className="block text-xs font-normal text-muted">+{Math.round(((o.cents - cheapest.cents) / cheapest.cents) * 100)}% vs cheapest</span>
+                    {isMarket(o) && cheapest && o !== cheapest && o.currency === cheapest.currency && totalCents(cheapest) > 0 && totalCents(o) > totalCents(cheapest) && (
+                      <span className="block text-xs font-normal text-muted">+{Math.round(((totalCents(o) - totalCents(cheapest)) / totalCents(cheapest)) * 100)}% vs cheapest</span>
                     )}
                   </td>
                   <td className="py-2.5 pl-1 pr-2.5 text-right sm:px-3">
@@ -184,13 +188,12 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
                     {!compact && o.inStock && (
                       <CartAddButton href={tagged(o.url, subId(o.market, `${page}_cart`, productId), { checkout: true })} productUrl={o.url} storeName={sourceName(o)} title={product ?? cartTitle ?? o.title} detail={o.printing && o.printing !== "Normal" ? o.printing : null} priceCents={o.cents} currency={o.currency} image={image} className="hidden text-muted sm:inline-flex" />
                     )}
-                    <a href={goHref(o, productId, pinned.includes(o) ? `${page}_pinned` : page)} rel="sponsored nofollow noopener" target="_blank" className={`min-h-10 whitespace-nowrap ${o.source === "tcgplayer" && o.inStock ? "btn-tcg px-3 py-1.5" : loud ? "btn-primary px-3 py-1.5" : pinned.includes(o) && o.inStock ? "btn-ad px-3 py-1.5" : o.inStock ? "btn-soft px-3 py-1.5" : "btn-ghost px-3 py-1.5 opacity-80"}`}>
+                    <a href={goHref(o, productId, pinned.includes(o) ? `${page}_pinned` : page)} rel="sponsored nofollow noopener" target="_blank" className={`min-h-11 whitespace-nowrap ${o.source === "tcgplayer" && o.inStock ? "btn-tcg px-3 py-1.5" : loud ? "btn-primary px-3 py-1.5" : pinned.includes(o) && o.inStock ? "btn-ad px-3 py-1.5" : o.inStock ? "btn-soft px-3 py-1.5" : "btn-ghost px-3 py-1.5 opacity-80"}`}>
                       {loud ? "Buy now" : o.inStock ? "View deal" : "View"} <span aria-hidden="true">↗</span>
                     </a>
                     </span>
                   </td>
                 </tr>
-                {withAmazon && amazonRow}
               </Fragment>
     );
   };
@@ -207,29 +210,21 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
           </tr>
         </thead>
         <tbody>
-          {below ? (
-            <>
-              {storeRows.map((o) => row(o, shown.indexOf(o), false))}
-              {(marketRows.length > 0 || amazonRow) && (
-                <tr className="border-t border-line bg-raised" data-marketplaces>
-                  <th colSpan={4} scope="rowgroup" className="px-3 py-1.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">
-                    Marketplaces <span className="ad-pill ml-1 normal-case">Ad</span>
-                  </th>
-                </tr>
-              )}
-              {marketRows.length === 0 && amazonRow}
-              {marketRows.map((o, k) => row(o, shown.indexOf(o), k === marketAmazonAt))}
-              {outRows.map((o) => row(o, shown.indexOf(o), false))}
-            </>
-          ) : (
-            <>
-              {amazonAfter < 0 && amazonRow}
-              {shown.map((o, i) => row(o, i, i === amazonAfter))}
-            </>
+          {leadRows.map((o) => row(o, shown.indexOf(o)))}
+          {storeRows.map((o) => row(o, shown.indexOf(o)))}
+          {(marketRows.length > 0 || amazonRow) && (
+            <tr className="border-t border-line bg-raised" data-marketplaces>
+              <th colSpan={4} scope="rowgroup" className="px-3 py-1.5 text-left text-xs font-semibold uppercase tracking-wide text-muted">
+                Marketplaces <span className="ad-pill ml-1 normal-case">Ad</span>
+              </th>
+            </tr>
           )}
+          {marketRows.map((o) => row(o, shown.indexOf(o)))}
+          {amazonRow}
+          {outRows.map((o) => row(o, shown.indexOf(o)))}
         </tbody>
       </table>
-      {amazonLive && <p className="border-t border-ink-800 px-3 py-2 text-[11px] text-muted">* Amazon price: {AMAZON_PRICE_DISCLAIMER}</p>}
+      {amazonLive && <p className="border-t border-ink-800 px-3 py-2 text-xs text-muted">* Amazon price: {AMAZON_PRICE_DISCLAIMER}</p>}
       {moreRows > 0 && <p className="border-t border-line px-3 py-2 text-xs text-muted">{moreRows} more listing{moreRows === 1 ? "" : "s"} on the full page</p>}
       {folded > 0 && (
         <button type="button" onClick={() => setShowOut(true)} className="w-full border-t border-line px-3 py-2.5 text-left text-sm text-muted hover:bg-raised hover:text-ink">
