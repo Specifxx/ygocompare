@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-02T11:12:20.834Z",
+ "generatedAt": "2026-12-02T21:45:23.317Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -99,9 +99,9 @@
    "region": "US",
    "title": "Glorious Victors Booster Box",
    "url": "https://ygocompare.com/preorders/glorious-victors",
-   "cents": 6600,
+   "cents": 5000,
    "currency": "USD",
-   "store": "Skybox Collectibles",
+   "store": "GuuBuu Hobby",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713238_200w.jpg",
    "releaseDate": "2026-12-04"
   }
