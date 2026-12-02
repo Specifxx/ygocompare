@@ -28,9 +28,10 @@ export function GET(req: Request) {
   const pid = Number(u.searchParams.get("p")) || null;
   const page = (u.searchParams.get("from") ?? "").slice(0, 40) || null;
   const market = (u.searchParams.get("m") ?? "").slice(0, 4) || null;
-  // c=1: an in-stock Shopify store row, sent straight to its checkout (lib/checkout-link.ts).
+  // BUG-01 (2026-12-02): buy links go to the product page, never to the cart. The old `c=1` flag is ignored (an old link
+  // keeps working, landing on the product page); only the cart feature asks tagged() for a cart link, never /go.
   // A bot still reaches the shop, untagged, so the affiliate network never counts it as our click (lib/bot-click.ts).
-  const target = looksLikeBot(req.headers) ? dest : tagged(dest, subId(market, page, pid), { checkout: u.searchParams.get("c") === "1" });
+  const target = looksLikeBot(req.headers) ? dest : tagged(dest, subId(market, page, pid));
   const res = NextResponse.redirect(target, 302);
   res.headers.set("X-Robots-Tag", "noindex, nofollow");
   // Affiliate links must be non-indexed and non-cacheable (Amazon Associates Operating Agreement, 2026-11-02).
