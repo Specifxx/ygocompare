@@ -241,9 +241,9 @@ export async function openBilling(token: string): Promise<{ url: string } | { me
   return j.url ? { url: j.url } : { message: j.error || "Couldn't open billing. Try again." };
 }
 
-// PREMIUM AND ADS (owner, 2026-12-02): Premium members see all ads, as everyone does. The old ad-free boot script and the
-// AdFreeSync component that stamped data-adfree on <html> are gone; globals.css, the gutter ads and the ad dock no longer check
-// for it, and ad-free is not a Premium benefit anywhere.
+// Premium members see every ad, like everyone else (owner, 2026-12-01): there is no ad-free flag, no boot script and no
+// premium ad suppression anywhere; AdFreeSync is deleted. The [data-adfree] checks in the dock, gutter and heavy test are
+// dormant (nothing sets the flag) and stay for the page-based ad-free paths (lib/ad-free-paths.ts).
 /** Longest history a member's collection keeps, in days; everyone else keeps 60 (lib/vault.ts). */
 export const MEMBER_HISTORY_DAYS = 365;
 
