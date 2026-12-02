@@ -15,6 +15,7 @@ import { PriceAlert } from "@/components/PriceAlert";
 import { WatchPrice } from "@/components/WatchPrice";
 import { SeenPrice } from "@/components/SinceLastVisit";
 import { lowestByMarket } from "@/lib/alert-feed";
+import { priceRows, totalCents } from "@/lib/price-rows";
 import { CardStickyBuyBar, CardTopBuy, CheckedAgo } from "@/components/CardBuy";
 import { EbayCallout } from "@/components/EbayCallout";
 import { PriceHistory } from "@/components/PriceHistory";
@@ -52,7 +53,10 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   // "<card> <number> Price — <game> <set>", stepped down to fit 60 characters (lib/seo-title.ts).
   const title = fitTitle(cardTitleCandidates(name, p.number, set?.name ?? null, p.kind === "sealed")).absolute;
   const stores = new Set(priceOf(p.id).offers.map((o) => o.source)).size;
-  const description = `${name} (${set?.name ?? SITE.gameShort}${p.rarity ? `, ${p.rarity}` : ""}) ${ref ? `is worth about ${money(ref)} today` : "has no TCGplayer market price yet"}. Compare ${stores} live prices from TCGplayer, eBay and ${SITE.gameShort} stores, with price history.`;
+  // The header price is the cheapest row, not the TCGplayer market reference (owner, 2026-12-02: the cheapest-price header
+  // must match the table, even when eBay or TCGplayer is cheapest). US default: the server does not know the visitor's market.
+  const best = priceRows(priceOf(p.id).offers, "US").cheapest;
+  const description = `${name} (${set?.name ?? SITE.gameShort}${p.rarity ? `, ${p.rarity}` : ""}) ${best ? `cheapest ${money(totalCents(best))} at ${sourceNameServer(best)}` : ref ? `is worth about ${money(ref)} today` : "has no TCGplayer market price yet"}. Compare ${stores} live prices from TCGplayer, eBay and ${SITE.gameShort} stores, with price history.`;
   return {
     title: { absolute: title },
     description,
@@ -83,6 +87,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const set = setById(p.setId);
   const e = priceOf(p.id);
   const ref = refCents(p.id);
+  const best = priceRows(e.offers, "US").cheapest;
   const m = meta();
   const series = historyOf(p);
   const name = shortName(p.name);
@@ -184,7 +189,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} compact className="mt-1 max-sm:hidden" />
             </div>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-              {ref ? (
+              {best ? (
+                <p><span className="pp-price tabular font-display text-4xl font-extrabold text-ink">{money(totalCents(best))}</span> <span className="text-sm text-muted">cheapest at {sourceNameServer(best)}</span>{ref ? <span className="ml-2 text-sm text-muted">· TCGplayer market {money(ref)}</span> : null}</p>
+              ) : ref ? (
                 <p><span className="pp-price tabular font-display text-4xl font-extrabold text-ink">{money(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
               ) : (
                 <p className="text-sm text-muted">No TCGplayer market price yet</p>
@@ -194,7 +201,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               )}
               <p className="text-sm text-muted">{inStock.length ? `${inStock.length} in-stock listing${inStock.length === 1 ? "" : "s"} worldwide` : "No in-stock listings right now"}</p>
             </div>
-            <CardTopBuy offers={e.offers} productId={p.id} ebayQuery={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} />
+            <CardTopBuy offers={e.offers} productId={p.id} ebayQuery={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} checkedAt={m?.updatedAt ?? null} />
             {/* One short row of actions (Fiverr usability review, 2026-11-25: "a lot of the buttons have a lot of text"). */}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
               <VaultOwn id={p.id} name={`${name}${p.number ? ` ${p.number}` : ""}`} href={`/card/${p.slug}`} image={p.image ? imageAt(p.image, "200w") : null} prices={lowestByMarket(e.offers)} hint={false} />
@@ -216,10 +223,10 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <CheckedAgo at={m?.updatedAt} />
             </div>
             <div className="mb-3"><EbayCallout offers={e.offers} productId={p.id} query={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} /></div>
-            <PriceTable offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} />
+            <PriceTable offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checkedAt={m?.updatedAt ?? null} />
             {/* Fiverr usability review, 2026-11-25: "is this looking at all the pricing, or only the sites you get a commission from?" */}
             <p className="mt-2 text-xs text-muted">
-              Every store we track is listed, whether it pays us or not, in price order. <Link className="link" href="/methodology">How we compare</Link>
+              Every store we track is listed, whether it pays us or not, cheapest first by total price including shipping. <Link className="link" href="/methodology">How we compare</Link>
             </p>
             {SITE.priceAlerts && <PriceAlert site={SITE.key} productId={p.id} prices={lowestByMarket(e.offers)} />}
             {/* TCGplayer's Cyber Weekend banner (lib/tcgplayer-cyber.ts): under the price table, 22 Nov to 1 Dec, labelled Ad. */}
