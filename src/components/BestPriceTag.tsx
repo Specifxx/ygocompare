@@ -7,10 +7,10 @@ import type { BestTreatment } from "@/lib/best-price";
 
 export function BestPriceTag({ treatment }: { treatment: BestTreatment }) {
   const [open, setOpen] = useState(false);
-  if (treatment.loud) return <span className="ml-2 rounded-full bg-open-soft px-2 py-0.5 text-[10px] font-bold uppercase text-open">Best price</span>;
+  if (treatment.loud) return <span className="ml-2 rounded-full bg-open-soft px-2.5 py-1 text-xs font-bold uppercase text-open">Best price</span>;
   return (
     <span className="ml-2 inline-flex flex-wrap items-center gap-1 align-middle" data-best-plain="">
-      <span className="rounded-full border border-line px-2 py-0.5 text-[10px] font-semibold uppercase text-muted">Best price</span>
+      <span className="rounded-full border border-line px-2.5 py-1 text-xs font-semibold uppercase text-muted">Best price</span>
       {treatment.hint && (
         <>
           <button
@@ -19,11 +19,11 @@ export function BestPriceTag({ treatment }: { treatment: BestTreatment }) {
             aria-label={treatment.hint}
             aria-expanded={open}
             title={treatment.hint}
-            className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-line text-[11px] font-semibold italic leading-none text-muted hover:text-ink"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line text-xs font-semibold italic leading-none text-muted hover:text-ink"
           >
             i
           </button>
-          {open && <span className="basis-full text-[11px] font-normal normal-case text-muted">{treatment.hint}</span>}
+          {open && <span className="basis-full text-xs font-normal normal-case text-muted">{treatment.hint}</span>}
         </>
       )}
     </span>
