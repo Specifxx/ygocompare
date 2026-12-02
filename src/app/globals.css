@@ -90,6 +90,9 @@
 }
 
 html {
+  /* The body's overflow:clip below belongs to the viewport and does not stop a phone laying the page out wider than the
+     screen (402px on 390, found by the QA guard 2026-12-02): clip the root as well. */
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
   /* An in-page link (#prices) or a focused element lands below the sticky header, not under it. */
@@ -1087,13 +1090,6 @@ html[data-bottomnav] [data-return-nudge], html[data-bottomnav] [data-leave-nudge
 .bn-tab[aria-current="page"] .bn-ico { transform: translateY(-1px); }
 .bn-badge { position: absolute; right: -10px; top: -6px; min-width: 16px; padding: 0 4px; border-radius: 999px; background: rgb(var(--ink)); color: rgb(var(--bg)); font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .bn, .bn[data-bottomnav-bar="hidden"], .bn-ico { transition: none; } }
-
-/* Premium members (lib/premium-member.ts, 2026-11-18): no banner ads. The sponsored banners, the inline block and the phone dock go;
-   price tables and their pinned rows are untouched. */
-html[data-adfree] [data-ad="banners"],
-html[data-adfree] [data-ad="inline"] {
-  display: none;
-}
 
 /* The dock A/B (lib/dock-arm.ts, 2026-11-18): in the "on" arm the phone dock stays up while the bottom nav shows, lifted just above it
    (the nav is 56px plus its 1px border; the dock's own safe-area padding sits under the nav). Moved with `translate` only (CLS 0). */
