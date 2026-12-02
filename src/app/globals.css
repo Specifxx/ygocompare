@@ -90,6 +90,9 @@
 }
 
 html {
+  /* The body's overflow:clip below belongs to the viewport and does not stop a phone laying the page out wider than the
+     screen (402px on 390, found by the QA guard 2026-12-02): clip the root as well. */
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
   /* An in-page link (#prices) or a focused element lands below the sticky header, not under it. */
