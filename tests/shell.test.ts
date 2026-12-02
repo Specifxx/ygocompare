@@ -19,7 +19,7 @@ test("the shell is one header row over one centred column: no sidebar, no ad in 
   assert.doesNotMatch(layout, /max-w-shell|SideNav|navGroups|shopNav/, "no shell beside a sidebar");
   assert.ok(!existsSync("src/components/SideNav.tsx"), "the sidebar is deleted, not hidden");
   // The ad-intensity test (lib/ad-heavy.ts, owner 2026-11-19) may put the banner pair above the content, behind AD_HEAVY only.
-  assert.match(layout, /<main id="main" className="relative min-w-0 flex-1">\s*<div className="page py-6">\{children\}<\/div>\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?<AdRouteGate>\s*<GutterAds [^\n]*\/>\s*<\/AdRouteGate>\s*<\/main>/);
+  assert.match(layout, /<main id="main" className="relative min-w-0 flex-1">\s*<div className="page py-6">\{children\}<\/div>\s*(?:\{\/\*[\s\S]*?\*\/\}\s*)?<LayoutBanner [^\n]*\/>\s*<GutterAds [^\n]*\/>\s*<\/main>/);
   assert.match(layout, /<DockAds /);
   assert.doesNotMatch(layout, /sidenav-w|fonts\.googleapis/);
   // One line under the header at most: the sale's strip in its season, else the release on pre-order (its link is in the Deals menu).
@@ -70,7 +70,8 @@ test("the dock below 1280px; the gutter ads (owner, 2026-11-25) only in the empt
   assert.deepEqual(pastBanner([1, 2, 3, 4, 5]), [1, 2, 3, 4, 5], "too few left: all of them");
   const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
   assert.match(layout, /<main id="main" className="relative /, "the columns sit inside main, so they end where the content ends");
-  assert.match(layout, /<AdRouteGate>\s*<GutterAds /, "never on the ad-free pages");
+  assert.match(layout, /<GutterAds /, "on every page");
+  assert.doesNotMatch(layout, /AdRouteGate/, "no page is ad-free");
   const t = (id: number) => ({ id, slug: `s${id}`, name: "x", image: null, cents: 100, currency: "USD", url: "https://www.ebay.com/itm/1", ref: null });
   const ads: CardAds = { ebay: { US: [t(1), t(2), t(3)], UK: [t(4)] }, tcgplayer: [] };
   assert.equal(ebayTilesFor(ads, "UK").market, "US");
