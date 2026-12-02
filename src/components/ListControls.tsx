@@ -28,6 +28,9 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
   const [ed, setEd] = useState("");
   const [band, setBand] = useState("");
   const [limit, setLimit] = useState(first);
+  // BUG-04 (2026-12-02): on a phone the sort, set and filter controls fill the first screen, so no result is visible. They
+  // sit behind a Filters button there; the search box and the result count stay on screen. Desktop is unchanged.
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [count, setCount] = useState(total);
   const rows = useRef<Row[] | null>(null);
   const ready = useRef(false);
@@ -114,6 +117,7 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
 
   const change = <T,>(set: (v: T) => void) => (v: T) => { set(v); setLimit(first); };
   const filtered = !!(q || stock || game || set || era || ed || band);
+  const activeFilters = [stock, game, set, era, ed, band].filter(Boolean).length;
   const hasEd = useHasEditions(target);
   const shown = Math.min(limit, count);
   return (
@@ -124,14 +128,14 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
           <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-faint" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="9" r="6" /><path d="m14 14 4 4" strokeLinecap="round" /></svg>
           <input type="search" value={q} onChange={(e) => change(setQ)(e.target.value)} placeholder="Filter by name" aria-label={`Filter ${total.toLocaleString()} ${noun} by name`} autoComplete="off" enterKeyHint="search" />
         </label>
-        <label className="lc-sort">
+        <label className={`lc-sort ${filtersOpen ? "" : "max-sm:hidden"}`}>
           <span className="sr-only">Sort by</span>
           <select value={sort} onChange={(e) => change(setSort)(e.target.value as Sort)}>
             {SORTS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
           </select>
         </label>
         {sets.length > 1 && (
-          <label className="lc-sort">
+          <label className={`lc-sort ${filtersOpen ? "" : "max-sm:hidden"}`}>
             <span className="sr-only">Set</span>
             <select value={set} onChange={(e) => change(setSet)(e.target.value)}>
               <option value="">All sets</option>
@@ -140,7 +144,7 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
           </label>
         )}
       </div>
-      <div className="scroller lc-chips" role="group" aria-label="Filters">
+      <div className={`scroller lc-chips ${filtersOpen ? "" : "max-sm:hidden"}`} role="group" aria-label="Filters">
         <button type="button" aria-pressed={stock} onClick={() => change(setStock)(!stock)} className={`chip min-h-10 whitespace-nowrap ${stock ? "chip-on" : ""}`}>
           <span aria-hidden="true" className="lc-dot" />In stock now
         </button>
@@ -167,6 +171,9 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
           </select>
         </label>
       </div>
+      <button type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((v) => !v)} className="btn-soft order-1 mt-3 min-h-11 shrink-0 px-4 sm:hidden">
+          Filters{activeFilters > 0 ? ` (${activeFilters})` : ""}
+        </button>
       <p className="lc-count" aria-live="polite">
         {count === 0 ? `No ${noun} match.` : `Showing ${shown.toLocaleString()} of ${count.toLocaleString()}${filtered ? ` (${total.toLocaleString()} in all)` : ""}`}
         {filtered && <button type="button" className="lc-clear" onClick={() => { setQ(""); setStock(false); setGame(""); setSet(""); setEra(""); setEd(""); setBand(""); setLimit(first); }}>Clear filters</button>}
