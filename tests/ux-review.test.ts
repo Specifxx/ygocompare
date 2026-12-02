@@ -41,14 +41,12 @@ test("P0 3: listings sort by % under market and filter by set, era, edition and 
   assert.match(read("src/app/sets/[slug]/page.tsx"), /<FilterGrid items=\{sealed\}/);
 });
 
-test("P1 10: on the product page the stores lead and the marketplaces sit in a labelled block below", () => {
+test("P1 10 (reversed 2026-12-02, owner): the marketplaces lead the one table, never a block below the stores", () => {
   const t = read("src/components/PriceTable.tsx");
-  // Mobile test BUG-02 (2026-12-02): the cheapest row leads whatever its source, on the full page AND in the quick view;
-  // the old `below` split (quick view kept pinned rows first) is gone.
-  assert.match(t, /cheapest first, whatever its source, on the full page AND in the quick view/);
   assert.doesNotMatch(t, /const below = /);
-  assert.match(t, /data-marketplaces/);
-  assert.ok(t.indexOf("{storeRows.map(") < t.indexOf("{marketRows.map("), "stores before marketplaces");
+  assert.doesNotMatch(t, /data-marketplaces/);
+  assert.ok(t.indexOf("{marketRows.map(") < t.indexOf("{storeRows.map("), "marketplaces before stores");
+  assert.ok(t.indexOf("{amazonRow}") < t.indexOf("{storeRows.map("), "Amazon before stores");
 });
 
 test("P1 12: the cart is the Shortlist and says we sell nothing", () => {

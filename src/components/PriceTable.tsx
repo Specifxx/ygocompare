@@ -76,9 +76,8 @@ export function StockAge({ at }: { at: string | null | undefined }) {
 export function PriceTable({ offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, cartTitle, checkedAt }: { /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows, cheapest first; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string; /** when the prices were last checked (Meta.updatedAt): the fallback age for rows without their own checkedAt */ checkedAt?: string | null }) {
   const { market, setMarket } = useMarket();
   const [showOut, setShowOut] = useState(false);
-  // Cheapest first, whatever its source (mobile test BUG-02, 2026-12-02): the cheapest row leads with the loud Best price
-  // tag, then the other in-stock stores by delivered total; eBay, TCGplayer and Amazon sit in a labelled
-  // "Marketplaces · Ad" block below them. Amazon is drawn exactly like a store row, with the same button, tagged "Ad"
+  // eBay, TCGplayer and Amazon lead the one table (owner, 2026-12-02), then the stores by delivered total; the cheapest row, whichever
+  // it is, wears the Best price tag. Amazon is drawn exactly like a store row, with the same button, tagged "Ad"
   // (owner, 2026-11-01), and with no Amazon price there is no row (owner, 2026-11-12); Amazon is never ranked and
   // never the cheapest. Both marketplaces keep the store row's thumbs and cart button (lib/cart-list.ts: manual lines
   // on their tagged links).
@@ -118,8 +117,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
   const live = [...inStock, ...refs, ...stale];
   // Out-of-stock rows show when asked, or when nothing is in stock at all.
   const unfold = showOut || live.length === 0;
-  // BUG-02 (2026-12-02): cheapest first, whatever its source, on the full page AND in the quick view; the marketplaces sit in
-  // a labelled block below the cheapest stores. `display` (lib/price-rows.ts) already leads with the cheapest row.
+  // The marketplaces lead (owner, 2026-12-02), on the full page AND in the quick view; `display` (lib/price-rows.ts) puts the pinned rows first.
   const uncapped = compact ? rows.slice(0, maxRows ?? 6) : unfold ? rows : rows.filter((o) => live.includes(o));
   const shown = maxRows ? uncapped.slice(0, maxRows) : uncapped;
   const moreRows = maxRows ? uncapped.length - shown.length + (compact || unfold ? 0 : outOfStock.length) : 0;
@@ -149,13 +147,12 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
       </td>
     </tr>
   ) : null;
-  // The table leads with the cheapest row (whatever its source), then the other in-stock stores by delivered total; eBay,
-  // TCGplayer and Amazon sit in a labelled "Marketplaces · Ad" block below them — except a cheapest eBay / TCGplayer row,
-  // which leads the table with the loud Best price tag (owner, 2026-12-02).
+  // eBay, TCGplayer and Amazon lead the one table (owner, 2026-12-02: "eBay and TCGplayer should behave exactly like the other store
+  // prices … except they have an extra best price tag, are always shown on top, and have coloured buttons"), then the in-stock stores by
+  // delivered total, then out of stock. The cheapest row, whichever it is, wears the Best price tag.
   const isMarket = (o: Offer) => o.source === "ebay" || o.source === "tcgplayer";
-  const leadRows = cheapest && shown.includes(cheapest) ? [cheapest] : [];
-  const storeRows = shown.filter((o) => !isMarket(o) && o.inStock && o !== cheapest);
-  const marketRows = shown.filter((o) => isMarket(o) && o !== cheapest);
+  const marketRows = shown.filter((o) => isMarket(o));
+  const storeRows = shown.filter((o) => !isMarket(o) && o.inStock);
   const outRows = shown.filter((o) => !isMarket(o) && !o.inStock);
   const row = (o: Offer, i: number) => {
     const c = conv(o);
@@ -223,17 +220,9 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
           </tr>
         </thead>
         <tbody>
-          {leadRows.map((o) => row(o, shown.indexOf(o)))}
-          {storeRows.map((o) => row(o, shown.indexOf(o)))}
-          {(marketRows.length > 0 || amazonRow) && (
-            <tr className="border-t border-line bg-raised" data-marketplaces>
-              <th colSpan={4} scope="rowgroup" className="px-3 py-1.5 text-left text-xs font-semibold uppercase tracking-wide text-muted">
-                Marketplaces <span className="ad-pill ml-1 normal-case">Ad</span>
-              </th>
-            </tr>
-          )}
           {marketRows.map((o) => row(o, shown.indexOf(o)))}
           {amazonRow}
+          {storeRows.map((o) => row(o, shown.indexOf(o)))}
           {outRows.map((o) => row(o, shown.indexOf(o)))}
         </tbody>
       </table>
