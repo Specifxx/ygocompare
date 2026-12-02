@@ -54,7 +54,7 @@ export default function PremiumPage() {
           {SITE_NAME} <span className="text-amber-300">Premium</span>
         </h1>
         <p className="mt-3 max-w-2xl text-lg text-white/90">
-          For collectors: watch what your Yu-Gi-Oh! collection is worth, get told the moment a price drops or a box is back, and browse without banners.
+          For collectors: watch what your Yu-Gi-Oh! collection is worth, get told the moment a price drops or a box is back.
           Comparing prices stays free for everyone, and so do price alerts and the weekly biggest-drops email.
         </p>
         <a href="#plans" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-white px-6 font-bold text-[#173a8f] shadow-lg hover:bg-white/90">

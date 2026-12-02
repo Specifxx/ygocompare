@@ -28,8 +28,6 @@ import { BuyClickTracker } from "@/components/BuyClickTracker";
 import { ReturnNudge } from "@/components/ReturnNudge";
 import { LeaveNudge } from "@/components/LeaveNudge";
 import { ImageFallback } from "@/components/ImageFallback";
-import { AdFreeSync } from "@/components/premium/AdFreeSync";
-import { ADFREE_BOOT_SCRIPT } from "@/lib/premium-member";
 import { ShareArrival } from "@/components/ShareArrival";
 import { DockAds } from "@/components/DockAds";
 import { GutterAds } from "@/components/GutterAds";
@@ -81,7 +79,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The boot scripts stamp data-theme and data-season on this element before React hydrates; React must not report that.
     <html lang="en" className={`${display.variable} ${sans.variable}`} data-festive={CHRISTMAS_FESTIVE_LAYER ? "on" : undefined} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT + SEASON_BOOT_SCRIPT + ADFREE_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT + SEASON_BOOT_SCRIPT }} />
         <link rel="preconnect" href="https://tcgplayer-cdn.tcgplayer.com" />
         {/* Impact's verifier reads the tag exactly as it issues it: `value`, not `content`. */}
         {SITE.impactSiteVerification && <meta name="impact-site-verification" {...{ value: SITE.impactSiteVerification }} />}
@@ -129,7 +127,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ReturnNudge />
         <SignInCorner />
         <LeaveNudge />
-        <AdFreeSync />
         <ShareArrival />
         <ReturnBeacon />
         <ImageFallback />

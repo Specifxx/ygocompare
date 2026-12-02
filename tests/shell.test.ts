@@ -60,7 +60,7 @@ test("the dock below 1280px; the gutter ads (owner, 2026-11-25) only in the empt
   assert.equal(GUTTER_MIN, 1440);
   assert.ok(GUTTER_MIN >= 1152 + 2 * (100 + 28), "a column of at least 100px fits from GUTTER_MIN, even beside a scrollbar");
   const gutter = readFileSync(new URL("../src/components/GutterAds.tsx", import.meta.url), "utf8");
-  assert.match(gutter, /data-adfree/, "never for ad-free members");
+  assert.doesNotMatch(gutter, /data-adfree/, "members see the gutter ads too");
   assert.match(gutter, /rel="sponsored nofollow noopener"/);
   assert.match(gutter, /"gutter-ebay"/);
   assert.match(gutter, /"gutter-tcg"/);
