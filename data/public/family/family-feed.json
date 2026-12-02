@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-01T16:11:11.570Z",
+ "generatedAt": "2026-12-02T06:06:56.620Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -27,6 +27,20 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
+   "title": "Battles of Legend: Chapter 1 Box Display",
+   "url": "https://ygocompare.com/card/battles-of-legend-chapter-1-box-display",
+   "cents": 4500,
+   "currency": "USD",
+   "store": "Unplugged Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/529790_200w.jpg",
+   "refCents": 7243,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 38
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
    "title": "Master of Pendulum Structure Deck",
    "url": "https://ygocompare.com/card/master-of-pendulum-structure-deck",
    "cents": 4449,
@@ -47,9 +61,9 @@
    "currency": "USD",
    "store": "Cosmic Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/605103_200w.jpg",
-   "refCents": 16110,
+   "refCents": 16001,
    "refLabel": "TCGplayer market price",
-   "savingPct": 26
+   "savingPct": 25
   },
   {
    "kind": "deal",
@@ -80,28 +94,14 @@
    "savingPct": 13
   },
   {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Rarity Collection 5 Booster Box",
-   "url": "https://ygocompare.com/card/rarity-collection-5-booster-box",
-   "cents": 9999,
-   "currency": "USD",
-   "store": "Mystic TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/668522_200w.jpg",
-   "refCents": 10993,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 9
-  },
-  {
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
    "title": "Glorious Victors Booster Box",
    "url": "https://ygocompare.com/preorders/glorious-victors",
-   "cents": 9495,
+   "cents": 6600,
    "currency": "USD",
-   "store": "Digital Heroes",
+   "store": "Skybox Collectibles",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/713238_200w.jpg",
    "releaseDate": "2026-12-04"
   }
