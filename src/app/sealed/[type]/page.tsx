@@ -34,14 +34,14 @@ export default function SealedHub({ params }: { params: { type: string } }) {
   const items = h.items;
   const others = sealedHubs().filter((x) => x.slug !== h.slug);
   return (
-    <div className="flex flex-col gap-8 sm:gap-10">
+    <div className="flex flex-col gap-6 sm:gap-10">
       <header>
         <Breadcrumbs items={[{ name: "Sealed", href: "/sealed" }, { name: h.label }]} />
         <h1 className="list-h1 font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} {h.label.toLowerCase()}</h1>
         {/* One line plus "How it works" (owner's UX review, 2026-11-23, P1 14). */}
         <p className="mt-3 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. <Link href="/methodology" className="link">How it works</Link></p>
         {others.length > 0 && (
-          <nav aria-label="Other product types" className="mt-5">
+          <nav aria-label="Other product types" className="mt-3">
             {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}
             <ul className="scroller -mx-4 scroll-px-4 gap-2 px-4 sm:mx-0 sm:px-0">
               <li>
