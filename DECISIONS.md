@@ -3434,3 +3434,13 @@ root layout mounts the gutter columns, the dock and the pop-up unwrapped. A page
 About…) now gets one from the layout (`LayoutBanner`, `lib/ad-pages.ts` lists the pages that already carry theirs, so none shows two).
 `tests/every-visitor-sees-ads.test.ts` pins it, including that no ad component reads who the visitor is. Rules unchanged: one prompt per
 visit, never while typing, no eBay in pop-ups, no Amazon in pop-ups or the strip, never in the app.
+
+## 2026-12-03: eBay, TCGplayer and Amazon lead the one price table again (owner)
+
+Owner, 2 Dec (all sites): "eBay and TCGplayer should behave exactly like the other store prices … except they have an extra best price tag
+(if they are), are always shown on top, and have coloured buttons." This reverses the 2026-12-02 "cheapest first, marketplaces in a labelled
+block below the stores" (BUG-02, `data-marketplaces` in `PriceTable.tsx`), on the full page and in the quick view. `lib/price-rows.ts`
+`display` puts the pinned eBay and TCGplayer rows first, then a stale marketplace row, then the stores by delivered total, then out of stock;
+Amazon (a live price from its own API only, never a non-API number) sits right under them. The Best price tag stays on the truly cheapest
+row, whichever it is. Rows keep the store layout, cart button and stock age; eBay and TCGplayer keep their blue buttons and "Ad" label.
+Links, tags and rel="sponsored" unchanged.
