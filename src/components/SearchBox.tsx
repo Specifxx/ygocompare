@@ -19,6 +19,9 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
   const [open, setOpen] = useState(false);
+  // BUG-03 (2026-12-02): the header box is ~130px wide on a phone, so typed text is cut off. While it has focus it takes
+  // the full width under the header, like its suggestions panel already does, so the whole text is visible.
+  const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(-1);
   // The query the hits on screen answer: "nothing matches" is only said once the answer for the typed words is in.
   const [answered, setAnswered] = useState("");
@@ -67,12 +70,12 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
   const hrefOf = (h: Hit) => h.href ?? `/card/${h.slug}`;
   const listed = open && hits.length > 0;
   // The header's box is about 130px wide on a phone: its panel takes the screen's width under the header, not the field's.
-  const panel = `z-50 rounded-2xl border border-line bg-surface text-left shadow-lift ${size === "sm" ? "max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(var(--hdr)+4px)] sm:absolute sm:left-0 sm:right-0 sm:mt-2 lg:left-auto lg:w-[26rem] lg:max-w-[calc(100vw-2rem)]" : "absolute left-0 right-0 mt-2"}`;
+  const panel = `z-50 rounded-2xl border border-line bg-surface text-left shadow-lift ${size === "sm" ? (focused ? "max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(var(--hdr)+52px)] sm:absolute sm:left-0 sm:right-0 sm:mt-2 lg:left-auto lg:w-[26rem] lg:max-w-[calc(100vw-2rem)]" : "max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(var(--hdr)+4px)] sm:absolute sm:left-0 sm:right-0 sm:mt-2 lg:left-auto lg:w-[26rem] lg:max-w-[calc(100vw-2rem)]") : "absolute left-0 right-0 mt-2"}`;
   const none = open && !listed && key.length >= 2 && answered === key;
   return (
     <form
       role="search"
-      className="relative w-full"
+      className={`relative w-full ${size === "sm" && focused ? "max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(var(--hdr)+4px)] max-sm:z-50" : ""}`}
       onSubmit={async (e) => {
         e.preventDefault();
         if (active >= 0 && hits[active]) {
@@ -105,10 +108,10 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onFocus={() => { setFocused(true); setOpen(true); }}
+        onBlur={() => setTimeout(() => { setOpen(false); setFocused(false); }, 150)}
         onKeyDown={(e) => {
-          if (e.key === "Escape") return setOpen(false);
+          if (e.key === "Escape") { setOpen(false); setFocused(false); return; }
           if (!listed) return;
           if (e.key === "ArrowDown") {
             e.preventDefault();
@@ -127,7 +130,7 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
         aria-controls={`${id}-list`}
         aria-autocomplete="list"
         aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined}
-        className={`w-full rounded-full border border-line bg-surface text-ink text-ellipsis placeholder:text-ellipsis placeholder:text-muted focus:border-brand focus:outline-none ${big ? "py-4 pl-12 pr-5 text-lg shadow-lift" : size === "sm" ? "h-10 pl-9 pr-3 text-sm" : "py-2.5 pl-9 pr-3 text-sm"}`}
+        className={`w-full rounded-full border border-line bg-surface text-ink placeholder:text-ellipsis placeholder:text-muted focus:border-brand focus:outline-none ${big ? "py-4 pl-12 pr-5 text-lg shadow-lift" : size === "sm" ? "h-10 pl-9 pr-3 text-sm" : "py-2.5 pl-9 pr-3 text-sm"}`}
       />
       {listed && (
         <ul id={`${id}-list`} role="listbox" aria-label={popular ? "Popular products" : "Suggestions"} className={`${panel} max-h-96 overflow-auto p-1`}>
