@@ -45,7 +45,7 @@ function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice }: { brand
     <div className="flex min-w-0 items-stretch gap-2">
       <a href={href} rel="sponsored nofollow noopener" target="_blank" className="flex w-14 shrink-0 flex-col items-center justify-center gap-1 rounded-md text-center" aria-label="See all">
         {brand}
-        <span className="text-[10px] font-bold" style={{ color: accent }}>All →</span>
+        <span className="text-xs font-bold" style={{ color: accent }}>All →</span>
       </a>
       <div className="flex min-w-0 flex-1 snap-x gap-2 overflow-x-auto pb-1">
         {tiles.map((t) => (
@@ -56,13 +56,13 @@ function MiniRow({ brand, tiles, href, accent, tileHref, sub, noPrice }: { brand
             target="_blank"
             title={`${t.name}${noPrice ? "" : ` · ${money(t.cents, t.currency)}`}${sub ? ` · ${sub}` : ""}`}
             aria-label={`${t.name}${noPrice ? "" : `, ${money(t.cents, t.currency)}`}${sub ? `, ${sub}` : ""}`}
-            className="group flex w-[56px] shrink-0 snap-start flex-col overflow-hidden rounded-md border border-line bg-surface hover:border-[var(--ad-accent)]"
+            className="group flex w-[96px] shrink-0 snap-start flex-col overflow-hidden rounded-md border border-line bg-surface hover:border-[var(--ad-accent)]"
             style={{ ["--ad-accent" as string]: accent }}
           >
             <span className="relative block aspect-[5/7] overflow-hidden bg-raised">
               {t.image && <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-0.5" />}
             </span>
-            <span className="truncate px-1 py-0.5 text-center text-[10px] font-black text-white" style={{ background: accent }}>
+            <span className="truncate px-1 py-1 text-center text-[13px] font-black text-white" style={{ background: accent }}>
               {noPrice ? "View" : money(t.cents, t.currency)}
             </span>
           </a>
@@ -126,7 +126,7 @@ export function CompactCardAds({ ads, page, ebayQuery, tcgplayerUrl, limit = 10 
           sub="on Amazon"
         />
       )}
-      <p className="flex items-center gap-2 text-[10px] leading-tight text-muted lg:col-span-2">
+      <p className="flex items-center gap-2 text-xs leading-tight text-muted lg:col-span-2">
         <AdLabel />
         <span>Sponsored: {SITE.name} may earn a commission from eBay{showAmazon ? ", Amazon" : ""} and TCGplayer purchases, at no cost to you.{showAmazon ? " As an Amazon Associate we earn from qualifying purchases." : ""}{ebayMarket !== market && showEbay ? " eBay tiles from eBay US." : ""}{market !== "US" && showTcg ? " TCGplayer prices in US$." : ""}</span>
       </p>
