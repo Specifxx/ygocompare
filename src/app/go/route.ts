@@ -6,7 +6,7 @@
 import { NextResponse } from "next/server";
 import { SITE } from "@/site.config";
 import { subId, tagged } from "@/lib/affiliate";
-import { looksLikeBot } from "@/lib/bot-click";
+import { looksLikeBot, stripAffiliateParams } from "@/lib/bot-click";
 
 export const dynamic = "force-dynamic";
 
@@ -31,10 +31,18 @@ export function GET(req: Request) {
   // BUG-01 (2026-12-02): buy links go to the product page, never to the cart. The old `c=1` flag is ignored (an old link
   // keeps working, landing on the product page); only the cart feature asks tagged() for a cart link, never /go.
   // A bot still reaches the shop, untagged, so the affiliate network never counts it as our click (lib/bot-click.ts).
-  const target = looksLikeBot(req.headers) ? dest : tagged(dest, subId(market, page, pid));
+  const target = looksLikeBot(req.headers) ? stripAffiliateParams(dest) : tagged(dest, subId(market, page, pid));
   const res = NextResponse.redirect(target, 302);
   res.headers.set("X-Robots-Tag", "noindex, nofollow");
   // Affiliate links must be non-indexed and non-cacheable (Amazon Associates Operating Agreement, 2026-11-02).
   res.headers.set("Cache-Control", "private, no-store");
   return res;
+}
+
+// A HEAD probe (a link checker or crawler: no browser follows a link with HEAD) is answered with the same redirect but never
+// tagged, so it cannot reach an affiliate network as our click.
+export function HEAD(req: Request) {
+  const headers = new Headers(req.headers);
+  headers.set("user-agent", "HEAD-probe bot");
+  return GET(new Request(req.url, { method: "GET", headers }));
 }
