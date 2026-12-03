@@ -29,6 +29,10 @@ test("P0 2: two imports a day, and an alarm when the data is over 12 hours old",
   const wf = read(".github/workflows/refresh-prices.yml");
   assert.match(wf, /cron: "17 12 \* \* \*"/);
   assert.match(wf, /cron: "17 0 \* \* \*"/);
+  // Four a day since 2026-12-04; eBay is spent only by the 12:17 run.
+  assert.match(wf, /cron: "17 6 \* \* \*"/);
+  assert.match(wf, /cron: "17 18 \* \* \*"/);
+  assert.match(wf, /github\.event\.schedule != '17 12 \* \* \*'/);
   const fresh = read(".github/workflows/freshness.yml");
   assert.match(fresh, /data_h" -ge 12/);
   assert.match(fresh, /gh workflow run refresh-prices.yml -f ebay=false/, "a restart never spends eBay calls twice");

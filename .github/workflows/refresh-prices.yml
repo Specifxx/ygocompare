@@ -18,6 +18,10 @@ on:
   schedule:
     - cron: "17 12 * * *"
     - cron: "17 0 * * *"
+    # Every six hours since 2026-12-04 (owner: flagship prices a day old are unacceptable). The 06:17 and 18:17 runs read
+    # stores and TCGplayer only, like 00:17: eBay stays on the 12:17 run, so no extra eBay calls.
+    - cron: "17 6 * * *"
+    - cron: "17 18 * * *"
   workflow_dispatch:
     inputs:
       ebay:
@@ -49,7 +53,7 @@ jobs:
         env:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
-          EBAY_REFRESH: ${{ ((github.event_name == 'schedule' && github.event.schedule == '17 0 * * *') || (github.event_name == 'workflow_dispatch' && !inputs.ebay)) && 'false' || 'true' }}
+          EBAY_REFRESH: ${{ ((github.event_name == 'schedule' && github.event.schedule != '17 12 * * *') || (github.event_name == 'workflow_dispatch' && !inputs.ebay)) && 'false' || 'true' }}
         run: npx tsx scripts/import-all.ts
       # Amazon ASINs for the sealed pages' Amazon row (Creators API searchItems, matched by the store matcher; ASINs only,
       # prices are fetched by each Vercel build and never committed: DECISIONS.md 2026-11-05). A no-op until the secrets exist.
