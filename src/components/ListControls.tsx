@@ -4,6 +4,9 @@
 // without scripts. This bar only hides tiles (.lc-x) and sets their CSS `order`; it never fetches, never navigates and never
 // changes the URL's path or query (one CDN copy per URL). The choice lives in the hash, so a filtered list can be shared.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePremium } from "@/components/premium/usePremium";
+import { LockedHint, LockGlyph } from "@/components/premium/LockedHint";
+import { pressLocked, readViews, writeViews, type LockedFeature, type SavedView } from "@/lib/feature-lock";
 
 // Owner's UX review (2026-11-23, P0 3): sort by price, % under market and newest, filter by set, era, edition and price band. Price
 // per pack is left out on purpose: TCGplayer files no pack count for YGO sealed, and a pack count is never guessed (CLAUDE.md).
@@ -27,6 +30,14 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
   const [era, setEra] = useState("");
   const [ed, setEd] = useState("");
   const [band, setBand] = useState("");
+  // Premium (owner, 2026-12-03): "% under market" as a sort and as a floor, and saved views. Visible and padlocked for everyone else
+  // (lib/feature-lock.ts); the effects below ignore them unless the browser's membership says Premium, whatever a shared link carries.
+  const [minUnder, setMinUnder] = useState(0);
+  const [hint, setHint] = useState<LockedFeature | null>(null);
+  const [views, setViews] = useState<SavedView[]>([]);
+  const pm = usePremium();
+  const adv = pm.status === "member";
+  const lockedUi = pm.status === "out" || pm.status === "free";
   const [limit, setLimit] = useState(first);
   // BUG-04 (2026-12-02): on a phone the sort, set and filter controls fill the first screen, so no result is visible. They
   // sit behind a Filters button there; the search box and the result count stay on screen. Desktop is unchanged.
@@ -65,11 +76,21 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
     if (e && EDITIONS.some(([k]) => k === e)) setEd(e);
     const b = h.get("price");
     if (b && BANDS.some(([k]) => k === b)) setBand(b);
+    const u = Number(h.get("under"));
+    if (u === 10 || u === 20) setMinUnder(u);
     ready.current = true;
   }, [games, sets]);
 
+  useEffect(() => setViews(readViews(window.location.pathname)), []);
+  const lock = (f: LockedFeature) => {
+    pressLocked(f, pm.status === "free");
+    setHint(f);
+  };
+
   useEffect(() => {
     const all = read();
+    const sortNow: Sort = sort === "under" && !adv ? "pop" : sort;
+    const floor = adv ? minUnder : 0;
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     const bandOf = BANDS.find(([k]) => k === band);
     const eraOf = ERAS.find(([k]) => k === era);
@@ -77,6 +98,7 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
       (r) =>
         (!game || r.game === game) &&
         (!stock || (r.stores > 0 && !r.pre)) &&
+        (!floor || r.under >= floor) &&
         (!set || r.set === set) &&
         (!ed || r.ed === ed) &&
         (!eraOf || eraOf[2](Number(r.date.slice(0, 4)) || 0)) &&
@@ -92,7 +114,7 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
       under: (a, b) => b.under - a.under || a.i - b.i,
       stores: (a, b) => b.stores - a.stores || a.i - b.i,
     };
-    keep.sort(by[sort]);
+    keep.sort(by[sortNow]);
     const pos = new Map(keep.map((r, n) => [r, n]));
     for (const r of all) {
       const n = pos.get(r);
@@ -102,7 +124,8 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
     setCount(keep.length);
     if (ready.current) {
       const h = new URLSearchParams();
-      if (sort !== "pop") h.set("sort", sort);
+      if (sortNow !== "pop") h.set("sort", sortNow);
+      if (floor) h.set("under", String(floor));
       if (stock) h.set("stock", "1");
       if (game) h.set("game", game);
       if (q) h.set("q", q);
@@ -113,11 +136,11 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
       const s = h.toString();
       if (s || window.location.hash) history.replaceState(null, "", s ? `#${s}` : window.location.pathname + window.location.search);
     }
-  }, [q, sort, stock, game, set, era, ed, band, limit, read]);
+  }, [q, sort, stock, game, set, era, ed, band, minUnder, adv, limit, read]);
 
   const change = <T,>(set: (v: T) => void) => (v: T) => { set(v); setLimit(first); };
-  const filtered = !!(q || stock || game || set || era || ed || band);
-  const activeFilters = [stock, game, set, era, ed, band].filter(Boolean).length;
+  const filtered = !!(q || stock || game || set || era || ed || band || (adv && minUnder));
+  const activeFilters = [stock, game, set, era, ed, band, adv && minUnder].filter(Boolean).length;
   const hasEd = useHasEditions(target);
   const shown = Math.min(limit, count);
   return (
@@ -130,8 +153,8 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
         </label>
         <label className={`lc-sort ${filtersOpen ? "" : "max-sm:hidden"}`}>
           <span className="sr-only">Sort by</span>
-          <select value={sort} onChange={(e) => change(setSort)(e.target.value as Sort)}>
-            {SORTS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+          <select value={sort === "under" && !adv ? "pop" : sort} onChange={(e) => (e.target.value === "under" && lockedUi ? lock("under_market") : e.target.value === "under" && !adv ? undefined : change(setSort)(e.target.value as Sort))}>
+            {SORTS.map(([k, label]) => <option key={k} value={k}>{k === "under" && lockedUi ? `${label} · Premium` : label}</option>)}
           </select>
         </label>
         {sets.length > 1 && (
@@ -170,13 +193,52 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
             {BANDS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
           </select>
         </label>
+        {[10, 20].map((n) => (
+          <button
+            key={`u${n}`}
+            type="button"
+            aria-pressed={adv && minUnder === n}
+            aria-label={`${n}% or more under market${lockedUi ? ", a Premium filter" : ""}`}
+            onClick={() => (lockedUi ? lock("under_market") : adv ? change(setMinUnder)(minUnder === n ? 0 : n) : undefined)}
+            className={`chip min-h-10 whitespace-nowrap ${adv && minUnder === n ? "chip-on" : ""}`}
+          >
+            {lockedUi && <LockGlyph />}{n}%+ under market
+          </button>
+        ))}
       </div>
+      {/* Saved views (Premium): this device's list of filter hashes for this page; free visitors see the padlocked button. */}
+      <div className="lc-views" role="group" aria-label="Saved views">
+        <button
+          type="button"
+          className="chip min-h-10 whitespace-nowrap"
+          aria-label={`Save this view${lockedUi ? ", a Premium feature" : ""}`}
+          onClick={() => {
+            if (lockedUi) return lock("saved_views");
+            if (!adv) return;
+            const hash = window.location.hash.slice(1);
+            if (!hash || views.some((v) => v.hash === hash)) return;
+            const name = [sort !== "pop" ? SORTS.find(([k]) => k === sort)?.[1] : "", minUnder ? `${minUnder}%+ under` : "", band ? BANDS.find(([k]) => k === band)?.[1] : "", stock ? "In stock" : "", q].filter(Boolean).join(" · ") || "My view";
+            const next = [{ name: name.slice(0, 48), hash }, ...views].slice(0, 8);
+            setViews(next);
+            writeViews(window.location.pathname, next);
+          }}
+        >
+          {lockedUi && <LockGlyph />}Save this view
+        </button>
+        {adv && views.map((v) => (
+          <span key={v.hash} className="lc-view">
+            <button type="button" className="chip min-h-10 whitespace-nowrap" onClick={() => { history.replaceState(null, "", `#${v.hash}`); window.location.reload(); }}>{v.name}</button>
+            <button type="button" className="lc-clear px-1" aria-label={`Remove saved view ${v.name}`} onClick={() => { const next = views.filter((x) => x.hash !== v.hash); setViews(next); writeViews(window.location.pathname, next); }}>✕</button>
+          </span>
+        ))}
+      </div>
+      {hint && lockedUi && <LockedHint feature={hint} signedIn={pm.status === "free"} onClose={() => setHint(null)} />}
       <button type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((v) => !v)} className="btn-soft order-1 mt-3 min-h-11 shrink-0 px-4 sm:hidden">
           Filters{activeFilters > 0 ? ` (${activeFilters})` : ""}
         </button>
       <p className="lc-count" aria-live="polite">
         {count === 0 ? `No ${noun} match.` : `Showing ${shown.toLocaleString()} of ${count.toLocaleString()}${filtered ? ` (${total.toLocaleString()} in all)` : ""}`}
-        {filtered && <button type="button" className="lc-clear" onClick={() => { setQ(""); setStock(false); setGame(""); setSet(""); setEra(""); setEd(""); setBand(""); setLimit(first); }}>Clear filters</button>}
+        {filtered && <button type="button" className="lc-clear" onClick={() => { setQ(""); setStock(false); setGame(""); setSet(""); setEra(""); setEd(""); setBand(""); setMinUnder(0); setLimit(first); }}>Clear filters</button>}
       </p>
       {/* The grid sits between the bar and this foot in the page; `order` in the wrapper (globals.css .lc-wrap) puts it last. */}
       {count > limit && (
