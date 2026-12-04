@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-03T15:23:26.274Z",
+ "generatedAt": "2026-12-04T01:13:43.296Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -61,7 +61,7 @@
    "currency": "USD",
    "store": "Cosmic Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/605103_200w.jpg",
-   "refCents": 16001,
+   "refCents": 15973,
    "refLabel": "TCGplayer market price",
    "savingPct": 25
   },
@@ -97,13 +97,12 @@
    "kind": "preorder",
    "cluster": "cards",
    "region": "US",
-   "title": "Glorious Victors Booster Box",
-   "url": "https://ygocompare.com/preorders/glorious-victors",
-   "cents": 5000,
+   "title": "Immortal Phoenix Booster Box",
+   "url": "https://ygocompare.com/preorders/immortal-phoenix",
+   "cents": 6000,
    "currency": "USD",
-   "store": "GuuBuu Hobby",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/713238_200w.jpg",
-   "releaseDate": "2026-12-04"
+   "store": "Skybox Collectibles",
+   "releaseDate": "2027-01-29"
   }
  ]
 }
