@@ -160,7 +160,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
     const loud = best && treatment.loud;
     return (
               <Fragment key={i}>
-                <tr className={`border-t border-line ${loud ? "bg-open-soft/40" : ""} ${o.inStock || o.stale ? "" : "opacity-60"} ${best && inStock.length > 1 ? PIN_OUTLINE.cheapest : o.source === "ebay" && pinned.includes(o) ? PIN_OUTLINE.ebay : ""}`}>
+                <tr className={`border-t border-line ${loud && !pinned.includes(o) ? "bg-open-soft/40" : ""} ${o.inStock || o.stale ? "" : "opacity-60"} ${best && inStock.length > 1 ? PIN_OUTLINE.cheapest : o.source === "ebay" && pinned.includes(o) ? PIN_OUTLINE.ebay : ""}`}>
                   <td className="px-3 py-2.5">
                     <span className="font-medium text-ink [overflow-wrap:anywhere]">{sourceName(o)}</span>
                     {o.source === "tcgplayer" ? <TcgSaleChip className="ml-2" /> : null}{" "}
@@ -198,7 +198,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
                     {!compact && o.inStock && (
                       <CartAddButton href={tagged(o.url, subId(o.market, `${page}_cart`, productId), { checkout: true })} productUrl={o.url} storeName={sourceName(o)} title={product ?? cartTitle ?? o.title} detail={o.printing && o.printing !== "Normal" ? o.printing : null} priceCents={o.cents} currency={o.currency} image={image} className="hidden text-muted sm:inline-flex" />
                     )}
-                    <a href={goHref(o, productId, pinned.includes(o) ? `${page}_pinned` : page)} rel="sponsored nofollow noopener" target="_blank" className={`min-h-11 whitespace-nowrap ${o.source === "tcgplayer" && o.inStock ? "btn-tcg px-3 py-1.5" : loud ? "btn-primary px-3 py-1.5" : pinned.includes(o) && o.inStock ? "btn-ad px-3 py-1.5" : o.inStock ? "btn-soft px-3 py-1.5" : "btn-ghost px-3 py-1.5 opacity-80"}`}>
+                    <a href={goHref(o, productId, pinned.includes(o) ? `${page}_pinned` : page)} rel="sponsored nofollow noopener" target="_blank" className={`min-h-11 whitespace-nowrap ${loud ? "btn-primary px-3 py-1.5" : o.inStock ? "btn-soft px-3 py-1.5" : "btn-ghost px-3 py-1.5 opacity-80"}`}>
                       {loud ? "Buy now" : o.inStock ? "View deal" : "View"} <span aria-hidden="true">↗</span>
                     </a>
                     </span>

@@ -3527,3 +3527,9 @@ So `offerBarDue` (lib/offer-calendar.ts) now decides whether the bar shows at al
 on a named sale day (Black Friday, Cyber Monday, Boxing Day), or, on a TCGplayer site, while TCGplayer's Christmas
 order-by date is still ahead. Any other day there is no bar. `offerBarPaid` allows the paid button only beside that
 order-by date. The TCGplayer sale card (pop-up) is unchanged. This replaces the 28 Nov rule that the bar runs all year.
+
+## 2026-12-05: Paid rows blend in as ordinary price rows
+
+2026-12-05, owner (Bill): paid rows blend in as ordinary price rows at the top; only the Best price tag and a small Ad tag remain; no coloured or larger pinned rows.
+
+The eBay, TCGplayer and Amazon rows keep their place above the stores and wear the store rows' button classes. A paid row is never tinted, and the blue TCGplayer and "Ad" buttons are gone from the table. The "Sponsored" labels on the strips near the table are now "Ad".

@@ -76,7 +76,7 @@ function InlineAdsOn({ ads, search, kit, page }: { ads?: CardAds; search?: Inlin
           sub="Live Buy It Now listings"
           cta="Browse on eBay"
           ctaHref={ebayAll}
-          note={`Sponsored: ${SITE.name} may earn a commission from eBay purchases, at no cost to you.${ebayMarket !== market ? " Listings from eBay US." : ""}`}
+          note={`Ad: ${SITE.name} may earn a commission from eBay purchases, at no cost to you.${ebayMarket !== market ? " Listings from eBay US." : ""}`}
         >
           {ebay.map((t) => (
             <BannerTile key={`e-${t.id}`} name={t.name} image={t.image!} price={money(t.cents, t.currency)} line="Buy It Now"
@@ -92,7 +92,7 @@ function InlineAdsOn({ ads, search, kit, page }: { ads?: CardAds; search?: Inlin
           sub="Market prices from TCGplayer"
           cta="Browse on TCGplayer"
           ctaHref={tcgAll}
-          note={`Sponsored: ${SITE.name} may earn a commission from TCGplayer purchases, at no cost to you.${!us ? " Prices in US$." : ""}`}
+          note={`Ad: ${SITE.name} may earn a commission from TCGplayer purchases, at no cost to you.${!us ? " Prices in US$." : ""}`}
         >
           {tcgplayer.map((t) => (
             <BannerTile key={`t-${t.id}`} name={t.name} image={t.image!} price={us ? money(t.cents, t.currency) : `US${money(t.cents, t.currency)}`} line="Market price"
@@ -106,7 +106,7 @@ function InlineAdsOn({ ads, search, kit, page }: { ads?: CardAds; search?: Inlin
 
 function Banner({ brand, page, headline, sub, cta, ctaHref, note, children }: { brand: string; page: string; headline: string; sub: string; cta: string; ctaHref: string; note: string; children: React.ReactNode }) {
   return (
-    <aside data-ad="inline" data-ad-page={page} aria-label={`Sponsored: ${headline}`} className="bnr-box bnr">
+    <aside data-ad="inline" data-ad-page={page} aria-label={`Ad: ${headline}`} className="bnr-box bnr">
       <div className="bnr-head">
         <div className="min-w-0">
           <p className="flex items-center gap-2">
@@ -155,7 +155,7 @@ function KitBlock({ tiles, page, market }: { tiles: KitAdTile[]; page: string; m
       sub="Search eBay for each"
       cta="Browse on eBay"
       ctaHref={href("", undefined, `${page}-banner-ebay-all`)}
-      note={`Sponsored: ${SITE.name} may earn a commission from eBay purchases, at no cost to you.`}
+      note={`Ad: ${SITE.name} may earn a commission from eBay purchases, at no cost to you.`}
     >
       {tiles.slice(0, 6).map((t) => (
         <BannerTile key={t.jan} name={t.name} image={t.image} price="Search eBay" line="eBay" href={href(t.name, t.jan, `${page}-banner-ebay`)} />
