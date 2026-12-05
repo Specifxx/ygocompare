@@ -29,7 +29,7 @@ export function EbayCallout({ offers, productId, query }: { offers: Offer[]; pro
     null;
   const searchMarket = market === "UK" || market === "AU" || market === "CA" ? market : "US";
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 promo-box px-4 py-3">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line px-4 py-3">
       <EbayWord className="text-2xl" />
       {stalePick ? (
         <p className="flex-1 text-sm">
@@ -49,7 +49,7 @@ export function EbayCallout({ offers, productId, query }: { offers: Offer[]; pro
         <p className="flex-1 text-sm text-muted">No matching Buy It Now listing on our last check.</p>
       )}
       {stalePick && (
-        <a href={goHref(stalePick, productId, "card-ebay")} rel="sponsored nofollow noopener" target="_blank" className="btn-ad min-h-11">
+        <a href={goHref(stalePick, productId, "card-ebay")} rel="sponsored nofollow noopener" target="_blank" className="btn-ghost min-h-11">
           Buy on eBay
         </a>
       )}

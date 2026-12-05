@@ -115,7 +115,7 @@ function Banner({ brand, page, headline, sub, cta, ctaHref, note, children }: { 
           </p>
           <p className="mt-0.5 truncate text-xs text-muted">{headline} · {sub}</p>
         </div>
-        <a href={ctaHref} rel="sponsored nofollow noopener" target="_blank" className="btn-ad shrink-0 !px-4 !py-2 text-xs sm:text-sm">
+        <a href={ctaHref} rel="sponsored nofollow noopener" target="_blank" className="btn-ghost shrink-0 !px-4 !py-2 text-xs sm:text-sm">
           {cta} →
         </a>
       </div>
