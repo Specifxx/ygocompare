@@ -38,6 +38,10 @@ const X = (
   </svg>
 );
 
+/** The TCGplayer pop-up is OFF (owner, 2026-12-06: pop-ups cause annoyance and earn almost nothing; pop-ups off on every site since 3 Dec).
+ *  Set true to bring it back. */
+export const HEAVY_POPUP_ON = false;
+
 /** The pop-up (the slide-in card was removed 2026-11-24), mounted once in the root layout. `tiles`: TCGplayer's tiles from lib/card-ads.ts (the server's). */
 export function HeavyPopups({ tiles, tcgplayerUrl }: { tiles: AdTile[]; tcgplayerUrl: string }) {
   const path = usePathname() || "";
@@ -46,7 +50,7 @@ export function HeavyPopups({ tiles, tcgplayerUrl }: { tiles: AdTile[]; tcgplaye
 
   useEffect(() => {
     watchTyping();
-    if (!AD_HEAVY || picks.length < 3 || heavyBlocked() || heavyPhone()) return;
+    if (!HEAVY_POPUP_ON || !AD_HEAVY || picks.length < 3 || heavyBlocked() || heavyPhone()) return;
     const view = countView();
     if (!popupDue(view, popupsShown()) || promptSlotHolder()) return;
     // A beat after the page draws, so the visitor sees where they are first. Never over a visitor who is typing or has a field
@@ -77,9 +81,9 @@ export function HeavyPopups({ tiles, tcgplayerUrl }: { tiles: AdTile[]; tcgplaye
     };
   }, [popup, close]);
 
-  if (!AD_HEAVY) return null;
+  if (!AD_HEAVY || !HEAVY_POPUP_ON) return null;
   return (
-    <>
+    <>{/* pop-up off, see HEAVY_POPUP_ON */}
       {popup && (
         <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Recommended for you" data-heavy-popup>
           <button type="button" aria-label="Close" tabIndex={-1} className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" onClick={close} />
