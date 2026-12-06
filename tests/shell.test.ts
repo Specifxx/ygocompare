@@ -66,7 +66,7 @@ test("the dock below 1280px; the gutter ads (owner, 2026-11-25) only in the empt
   assert.match(gutter, /className="gutter-ad-label">Ad</, "the label is tiny fine print, not a pill");
   assert.match(gutter, /<Rail side="left"/);
   assert.match(gutter, /<Rail side="right"/);
-  assert.match(gutter, /PER_SIDE = 3/, "three tiles on the left and three on the right");
+  assert.match(gutter, /PER_SIDE = 5/, "five tiles on the left and five on the right");
   assert.doesNotMatch(gutter, /gutter-ebay|amazon/i, "TCGplayer only, never eBay or Amazon");
   assert.deepEqual(pastBanner([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), [5, 6, 7, 8, 9, 10], "after the banner's four");
   assert.deepEqual(pastBanner([1, 2, 3, 4, 5]), [1, 2, 3, 4, 5], "too few left: all of them");
