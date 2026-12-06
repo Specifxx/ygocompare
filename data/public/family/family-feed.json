@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-06T15:46:46.059Z",
+ "generatedAt": "2026-12-06T20:54:51.836Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -9,6 +9,19 @@
   }
  },
  "items": [
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Immortal Phoenix Booster Box  [1st Edition]",
+   "url": "https://ygocompare.com/card/immortal-phoenix-booster-box-1st-edition",
+   "cents": 6000,
+   "currency": "USD",
+   "store": "Skybox Collectibles",
+   "refCents": 11935,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 50
+  },
   {
    "kind": "deal",
    "cluster": "cards",
@@ -78,20 +91,6 @@
    "refCents": 15163,
    "refLabel": "TCGplayer market price",
    "savingPct": 21
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Kaiba Evolution Starter Deck [Unlimited Edition]",
-   "url": "https://ygocompare.com/card/kaiba-evolution-starter-deck-unlimited-edition",
-   "cents": 10000,
-   "currency": "USD",
-   "store": "Gamer's Gauntlet",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/212809_200w.jpg",
-   "refCents": 11499,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 13
   },
   {
    "kind": "preorder",
