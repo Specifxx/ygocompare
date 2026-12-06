@@ -184,7 +184,7 @@ export function QuickView() {
           ) : data ? (
             <>
               {/* The small eBay + TCGplayer pair leads the price table (2026-12-02): the ad sits at the point of decision, above the rows, as on the card page (owner, 2026-11-03). Never Amazon here. */}
-              {data.ads && data.adSearch && <div className="mb-4"><CompactCardAds ads={data.ads} page="quickview" limit={8} {...data.adSearch} /></div>}
+              {data.ads && data.adSearch && <div className="mb-4"><CompactCardAds ads={data.ads} page="quickview" limit={4} {...data.adSearch} /></div>}
               <PriceTable offers={data.offers} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} image={data.img} cartTitle={data.name} checkedAt={data.checkedAt ?? null} />
             </>
           ) : (
