@@ -15,11 +15,14 @@ import type { Series } from "@/lib/series";
 
 // Loaded only when a panel has a series to draw: the chart's code is not in the page's first load.
 const PriceHistory = dynamic(() => import("./PriceHistory").then((m) => m.PriceHistory), { ssr: false });
-import { CompactCardAds } from "./CardAds";
-import type { CardAds } from "@/lib/card-ads";
 import { ShareButton } from "./ShareButton";
 import { closeQuickViewUrl, onQuickViewHistory, openQuickViewUrl } from "@/lib/quick-view-url";
 
+import type { CardAds } from "@/lib/card-ads";
+import { goHref } from "@/lib/affiliate";
+import { money } from "@/lib/format";
+import { SITE } from "@/site.config";
+import { useMarket } from "./ClientPrefs";
 interface Head {
   slug: string;
   name: string;
@@ -41,6 +44,7 @@ interface Data {
   name: string;
   sub: string;
   img: string | null;
+  /** The ad pair's tiles; absent in a response the CDN kept from before. */
   ads?: CardAds;
   adSearch?: { ebayQuery: string; tcgplayerUrl: string };
 }
@@ -78,6 +82,7 @@ function load(slug: string): Promise<Data | null> {
 }
 
 export function QuickView() {
+  const { market } = useMarket();
   const [head, setHead] = useState<Head | null>(null);
   const [data, setData] = useState<Data | null | "loading">(null);
 
@@ -158,44 +163,76 @@ export function QuickView() {
   const name = got?.name || head.name;
   const sub = got?.sub || head.sub;
   const img = head.img || got?.img || null;
+  const ownTiles = got?.ads?.ebay[market] ?? [];
+  const ebayMarket = ownTiles.length >= 2 ? market : "US";
+  const eTiles = (got?.ads ? (ownTiles.length >= 2 ? ownTiles : got.ads.ebay.US ?? []) : []).filter((t) => t.image).slice(0, 4);
+  const ebay = eTiles.length ? { market: ebayMarket } : null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={name}>
       <button type="button" aria-label="Close" tabIndex={-1} className="qv-backdrop absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={close} />
-      <div className="qv-panel relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-lift sm:rounded-2xl">
-        <div className="flex items-start gap-4 border-b border-line p-4 sm:p-5">
-          <div className="grid h-32 w-24 shrink-0 place-items-center plate overflow-hidden rounded-lg">
-            {img ? <img src={img} alt="" className="h-full w-full object-contain p-1" /> : <span className="p-2 text-center text-[11px] text-muted">No image yet</span>}
-          </div>
-          <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-bold leading-snug text-fg">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
-            {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
-            {name && <ShareButton path={href} name={name} medium="card" offers={got?.offers} className="mt-2" />}
-          </div>
-          <button ref={closeRef} type="button" onClick={close} aria-label="Close" className="-mr-1 -mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted hover:bg-raised hover:text-ink">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto p-4 sm:p-5">
-          <h3 className="mb-3 text-base font-semibold text-fg">Compare prices</h3>
-          {data === "loading" ? (
-            <Skeleton />
-          ) : data ? (
-            <>
-              {/* The small eBay + TCGplayer pair leads the price table (2026-12-02): the ad sits at the point of decision, above the rows, as on the card page (owner, 2026-11-03). Never Amazon here. */}
-              {data.ads && data.adSearch && <div className="mb-4"><CompactCardAds ads={data.ads} page="quickview" limit={4} {...data.adSearch} /></div>}
-              <PriceTable offers={data.offers} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} image={data.img} cartTitle={data.name} checkedAt={data.checkedAt ?? null} />
-            </>
-          ) : (
-            <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every price.</p>
-          )}
-          {/* The price history sits below the rows (owner, 2026-11-17: moved from the top); the rows and ads above it are untouched. */}
-          {got && ((got.history?.length ?? 0) >= 2 || Object.keys(got.lows ?? {}).length > 0) && (
-            <div className="mt-4 shrink-0 rounded-xl border border-ink-700 p-3 [min-height:12rem]">
-              <PriceHistory tcg={got.history} lows={got.lows} fx={got.fx} through={got.through ?? Math.floor(Date.now() / 86_400_000)} days={365} compact />
+      <div className="qv-panel relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-2xl sm:rounded-2xl">
+        <button ref={closeRef} type="button" onClick={close} aria-label="Close" className="absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-raised hover:text-ink">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+        {/* RiftCompare's open layout (copied 2026-12-06, owner): the big image on the left, the name, the eBay ad tiles and the
+            price rows on the right. Phones stack it: image on top, then everything else. */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 md:grid md:grid-cols-[13rem_1fr] md:gap-5">
+          <div className="md:sticky md:top-0 md:self-start">
+            <div className="mx-auto grid aspect-[3/4] w-40 place-items-center overflow-hidden rounded-xl bg-raised md:w-full">
+              {img ? <img src={img} alt="" className="h-full w-full object-contain p-2" /> : <span className="p-2 text-center text-[11px] text-muted">No image yet</span>}
             </div>
-          )}
+            {name && <ShareButton path={href} name={name} medium="card" offers={got?.offers} className="mt-3" />}
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-xl font-bold leading-snug text-ink">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
+            {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
+
+            {/* The eBay ad tiles: live listings from the day's import (no extra eBay call), boxed, four across, labelled Ad. */}
+            {eTiles.length > 0 && (
+              <div className="mt-4" data-ad="">
+                <div className="mb-2 flex items-center gap-2">
+                  <span className="text-sm font-extrabold tracking-tight" aria-label="eBay">
+                    <span className="text-[#e53238]">e</span><span className="text-[#0064d2]">b</span><span className="text-[#f5af02]">a</span><span className="text-[#86b817]">y</span>
+                  </span>
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Ad · live listings on eBay</span>
+                </div>
+                <ul role="list" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {eTiles.map((t) => (
+                    <li key={t.id}>
+                      <a href={goHref({ url: t.url, source: "ebay", market: ebay!.market }, t.id, "quickview-ebay")} rel="sponsored nofollow noopener" target="_blank" title={`${t.name} · ${money(t.cents, t.currency)}`} className="flex h-full flex-col rounded-lg border border-line bg-raised p-2 transition-colors hover:border-[#0064d2]/60">
+                        <span className="relative block aspect-[3/4] w-full overflow-hidden rounded bg-raised">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={t.image!} alt={t.name} width={120} height={160} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-1" />
+                        </span>
+                        <span className="mt-1.5 block text-sm font-extrabold tabular-nums text-ink">{money(t.cents, t.currency)}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-1.5 text-[11px] leading-snug text-muted">Ad: {SITE.name} may earn a commission from eBay purchases, at no cost to you.{ebay!.market !== market ? " Listings from eBay US." : ""}</p>
+              </div>
+            )}
+
+            <h3 className="mb-3 mt-4 text-base font-semibold text-ink">Compare prices</h3>
+            {data === "loading" ? (
+              <Skeleton />
+            ) : data ? (
+              <>
+                {/* No ad box above the rows (owner, 2026-12-05): eBay and TCGplayer are ordinary rows at the top of the price table. */}
+                <PriceTable offers={data.offers} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} image={data.img} cartTitle={data.name} checkedAt={data.checkedAt ?? null} />
+              </>
+            ) : (
+              <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every price.</p>
+            )}
+            {/* The price history sits below the rows (owner, 2026-11-17: moved from the top); the rows above it are untouched. */}
+            {got && ((got.history?.length ?? 0) >= 2 || Object.keys(got.lows ?? {}).length > 0) && (
+              <div className="mt-4 shrink-0 rounded-xl border border-line p-3 [min-height:12rem]">
+                <PriceHistory tcg={got.history} lows={got.lows} fx={got.fx} through={got.through ?? Math.floor(Date.now() / 86_400_000)} days={365} compact />
+              </div>
+            )}
+          </div>
         </div>
         <div className="border-t border-line p-4 sm:px-5">
           <Link href={href} onClick={hide} data-qv-full-page className="btn-primary flex min-h-12 w-full justify-center px-5 py-3.5 text-base">
@@ -209,14 +246,14 @@ export function QuickView() {
 
 function Skeleton() {
   return (
-    <div className="divide-y divide-line overflow-hidden rounded-xl border border-line" aria-label="Loading prices" aria-busy="true">
+    <div className="divide-y divide-ink-800 overflow-hidden rounded-xl border border-line" aria-label="Loading prices" aria-busy="true">
       {[0, 1, 2, 3, 4].map((i) => (
-        <div key={i} className="flex items-center gap-3 px-3 py-3.5">
+        <div key={i} className="flex items-center gap-3 px-4 py-4">
           <div className="flex-1 space-y-1.5">
             <div className="qv-shimmer h-3.5 w-1/3 rounded" />
             <div className="qv-shimmer h-2.5 w-1/4 rounded" />
           </div>
-          <div className="qv-shimmer h-10 w-24 rounded-lg" />
+          <div className="qv-shimmer h-11 w-24 rounded-lg" />
         </div>
       ))}
     </div>
