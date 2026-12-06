@@ -21,7 +21,7 @@ export const GUTTER_MIN = 1440;
 /** Up to this many tiles before the split, popular first. */
 export const GUTTER_TILES = 8;
 /** Tiles per side. */
-export const PER_SIDE = 2;
+export const PER_SIDE = 3;
 
 /** ON since 2026-12-06 (owner: side rails on the empty wide-screen sides of every TCG compare site). */
 export const GUTTER_ADS_ON = true;
