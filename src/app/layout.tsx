@@ -104,9 +104,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               before the title; ads below content). The pair stays below the content, as on every site. */}
           <main id="main" className="relative min-w-0 flex-1">
             <div className="page py-6">{children}</div>
-            {/* The gutter ads (owner, 2026-11-25): a labelled eBay and TCGplayer column in each empty side of a wide window, from 1480px. */}
+            {/* The side rails (owner, 2026-12-06): two labelled TCGplayer tiles in each empty side of a wide window, from 1440px. */}
             <LayoutBanner ads={cardAds({ limit: 10 })} search={adSearch()} />
-            <GutterAds ads={cardAds({ limit: 14 })} search={adSearch()} sides={AD_HEAVY ? "both" : "right"} />
+            <GutterAds ads={cardAds({ limit: 14 })} />
           </main>
           <Footer />
           <QuickView />
