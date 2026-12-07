@@ -14,6 +14,7 @@ on:
 permissions:
   contents: read
   actions: write
+  statuses: read
 
 concurrency:
   group: freshness
@@ -31,15 +32,19 @@ jobs:
       - name: Data and release age
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           now=$(date -u +%s)
           gen=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("data/public/meta.json","utf8")).updatedAt)')
           data_h=$(( (now - $(date -u -d "$gen" +%s)) / 3600 ))
-          rel=$(git log -200 --format='%ct %s' | grep -iF '[deploy]' | head -1 | cut -d' ' -f1 || true)
-          rel_h=$([ -n "$rel" ] && echo $(( (now - rel) / 3600 )) || echo 999)
-          echo "Data ${gen} (${data_h}h old); last release commit ${rel_h}h ago."
-          echo "### YGO Compare freshness: data ${data_h}h old, last release ${rel_h}h ago" >> "$GITHUB_STEP_SUMMARY"
+          # The LIVE build: the newest commit Vercel finished building for production (not the newest [deploy] commit on main,
+          # which the build gate can skip; 2026-12-07 incident).
+          built="" built_ts=""
+          read -r built built_ts <<< "$(bash scripts/last-build.sh) " || true
+          rel_h=$([ -n "${built_ts:-}" ] && echo $(( (now - built_ts) / 3600 )) || echo 999)
+          echo "Data ${gen} (${data_h}h old); live build ${built:0:7} ${rel_h}h ago."
+          echo "### YGO Compare freshness: data ${data_h}h old, live build ${rel_h}h ago" >> "$GITHUB_STEP_SUMMARY"
           bad=0
           if [ "$data_h" -ge 12 ]; then
             running=$(gh run list -w refresh-prices.yml -s in_progress --json databaseId -q 'length')
@@ -54,7 +59,7 @@ jobs:
             bad=1
           fi
           if [ "$rel_h" -ge 26 ]; then
-            echo "::error::YGO Compare's prices were last released ${rel_h} hours ago (over 26): check the build gate and the release job."
+            echo "::error::YGO Compare's live build is ${rel_h} hours old (over 26): check the build gate and the release job."
             bad=1
           fi
           exit $bad
