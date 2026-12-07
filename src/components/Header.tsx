@@ -58,7 +58,7 @@ export function Header() {
   const items = headerNavItems(navGroups({ history, sale, preorder, shop: [] }), shop.menus);
   return (
     <header className="hdr sticky top-0 z-40 h-[var(--hdr)] border-b border-line bg-bg/80 backdrop-blur-xl">
-      <div className="page flex h-full items-center gap-2 sm:gap-3 xl:gap-4">
+      <div className="page flex h-full items-center gap-2 max-[379px]:gap-1 max-[379px]:px-2 sm:gap-3 xl:gap-4">
         <Link href="/" className="flex h-11 shrink-0 items-center rounded-lg" aria-label={`${SITE.name} home`}>
           <Logo wordmark="hidden sm:inline" />
         </Link>
@@ -71,7 +71,8 @@ export function Header() {
         </div>
         <ThemeToggle className="hidden sm:inline-flex" />
         {/* Premium (owner, 2026-11-19: "premium should also be visible"): the gold pill from md; phones have it atop the menu. */}
-        <PremiumHeaderLink className="hidden md:inline-flex" />
+        {/* It steps aside between 1024 and 1280px, where the search had 61px left (2026-12-07); it is first in the account menu and the footer. */}
+        <PremiumHeaderLink className="hidden md:inline-flex lg:hidden xl:inline-flex" />
         <MarketPicker />
         {/* The cart list (components/cart, owner 2026-11-06): every width, with its count. */}
         {/* Sign in / account (owner, 2026-11-19: "the login/signup button should be visible for all sites"): every width. */}

@@ -341,9 +341,32 @@ h1, h2, h3 { letter-spacing: -0.01em; }
     font-size: 16px;
   }
 }
+/* Below lg the header row is crowded: while the search is typed in, the other items step aside so the whole field is readable
+   (as TCG Prices, 6 Dec 2026). */
+@media (max-width: 1023.98px) {
+  .page:has(.hdr-search input:focus) > :not(.hdr-search) {
+    display: none;
+  }
+}
 @media (min-width: 1024px) {
   .hdr-search form[role="search"] {
     min-height: 2.5rem;
+  }
+}
+/* A phone's row has no room for a search field at rest (it was 7px wide at 360px and 61px at 1024px): until it is tapped it is a
+   round 44px search button; tapped, it takes the row. 2026-12-07. */
+@media (max-width: 639.98px) {
+  .hdr-search:not(:focus-within) {
+    flex: 0 1 2.75rem;
+    min-width: 2.25rem;
+    margin-left: auto;
+  }
+  .hdr-search:not(:focus-within) input {
+    padding-right: 0;
+    color: transparent;
+  }
+  .hdr-search:not(:focus-within) input::placeholder {
+    color: transparent;
   }
 }
 
@@ -1686,10 +1709,7 @@ body::before {
   .hero-search::before { animation: foil-run 6s linear infinite alternate; }
   .hero-meta .live { animation: live-pulse 2.2s ease-out infinite; }
   .pp-frame { animation: pp-turn 9s linear infinite; }
-  .way:hover::after,
-  .set-tile:hover::after,
-  .group:hover .pc-plate::after { transform: translateX(120%); transition: transform 0.75s ease-out; }
-  .group:hover .pc-plate { transform: translateY(-6px) perspective(700px) rotateX(3deg); }
+  /* 2026-12-07: no light sweep and no tilt on hover (owner, 6 Dec: no hover shine). */
 }
 @keyframes hc-spin { to { transform: rotate(360deg); } }
 @keyframes hc-breathe { to { opacity: calc(var(--hc-o) * 1.4); } }

@@ -93,11 +93,9 @@ test("the hero: a section of words, a pill, a search and ways in; server markup,
       React.createElement(WaysIn, { label: "Popular pages", links: [{ href: "/sealed/booster-box", label: "Booster boxes", icon: "box" }, { href: "/tools/deal-finder", label: "Deals", icon: "tag" }] }),
     ),
   );
-  // The ground, then the art (the lively look, 2026-11-26: a summoning circle and four face-down cards of our own drawing), then the words.
-  assert.match(html, /^<section class="hero"><div class="hero-bg" aria-hidden="true"><\/div><div class="hero-art" aria-hidden="true"><svg class="hero-circle"[\s\S]*?<\/svg>(?:<span class="hero-card hero-card-\d"><\/span>){4}<\/div><div class="hero-in">/);
-  const art = html.slice(html.indexOf('<div class="hero-art"'), html.indexOf('<div class="hero-in">'));
-  assert.ok(art.length < 1500, `the art is ${art.length} bytes of markup`);
-  assert.doesNotMatch(art, /<a\b|<img|href=|<text|<image/, "decoration only: no link, no photo, no words");
+  // The ground, then the words. No art (2026-12-07, owner 6 Dec: very simple, nothing clunky): the summoning circle and the floating cards are gone.
+  assert.match(html, /^<section class="hero"><div class="hero-bg" aria-hidden="true"><\/div><div class="hero-in">/);
+  assert.doesNotMatch(html, /hero-art|hero-circle|hero-card/);
   assert.match(html, /<a (?=[^>]*class="hero-pill rise")(?=[^>]*href="\/preorders\/glorious-victors")[^>]*><span class="hero-pill-dot" aria-hidden="true"><\/span>Glorious Victors pre-orders/);
   assert.match(html, /<ul class="ways rise" style="--i:4" aria-label="Popular pages">/);
   assert.match(html, /<li class="flex"><a (?=[^>]*class="way flex-1")(?=[^>]*href="\/sealed\/booster-box")[^>]*><span class="way-icon" aria-hidden="true"><svg /);
