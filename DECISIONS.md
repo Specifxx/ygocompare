@@ -3535,3 +3535,15 @@ order-by date. The TCGplayer sale card (pop-up) is unchanged. This replaces the 
 The eBay, TCGplayer and Amazon rows keep their place above the stores and wear the store rows' button classes. A paid row is never tinted, and the blue TCGplayer and "Ad" buttons are gone from the table. The "Sponsored" labels on the strips near the table are now "Ad".
 
 2026-12-05, owner (Bill), round 3: the leftover paid buttons match the store rows. The card buy bar, eBay and TCGplayer nudges, eBay callout, sealed quick-buy and the gutter and inline ads use the store button classes with only the small Ad tag. Paid links no longer take eBay blue or the loud green. Arm CSS and "Ad:" aria labels are unchanged.
+
+## 2026-12-07: A plain home hero, no hover sweep, and a header search a phone can use
+
+Owner (6 Dec, on every site: "very simple", one big hero, no hover shine, nothing clunky; 7 Dec: review the non-flagship sites and ship the
+major fixes). The lively look of 2026-11-26 keeps its colours (midnight violet and gold), but its moving parts go: the turning summoning
+circle and the four floating cards are no longer drawn in the hero (`components/home/Hero.tsx`), and a product plate, a set tile and a way-in
+tile no longer tilt or catch a band of light on hover. Their CSS is left unused in the lively-look block.
+
+The header: the search field was 7px wide on a 360px phone and 61px at 1024px. Under 640px it is now a round 44px button until tapped,
+then the rest of the row steps aside and it takes the row (the two rules TCG Prices has); Premium steps aside between 1024 and 1280px;
+the row's gaps and side padding tighten under 380px so the cart icon fits. `tests/minimal-look.test.ts` pins the hero without art.
+No URL, title, h1 or copy changed.
