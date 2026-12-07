@@ -8,6 +8,8 @@ import { post as whereToBuy } from "./where-to-buy";
 import { post as giftGuide } from "./gift-guide";
 import { post as blackFriday } from "./black-friday";
 import { post as maestros } from "./magnificent-maestros";
+import { post as rarityCollection5 } from "./rarity-collection-5";
+import { post as gloriousVictors } from "./glorious-victors";
 
 // Sealed only (2026-11-06): the posts that were card price tables are retired and 301 (next.config.js).
-export const POSTS: Post[] = [maestros, blackFriday, fakeCards, giftGuide, schedule, rarities, editions, cardValue, whereToBuy];
+export const POSTS: Post[] = [gloriousVictors, rarityCollection5, maestros, blackFriday, fakeCards, giftGuide, schedule, rarities, editions, cardValue, whereToBuy];
