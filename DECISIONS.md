@@ -3548,6 +3548,14 @@ then the rest of the row steps aside and it takes the row (the two rules TCG Pri
 the row's gaps and side padding tighten under 380px so the cart icon fits. `tests/minimal-look.test.ts` pins the hero without art.
 No URL, title, h1 or copy changed.
 
+## 2026-12-07: Two posts from this week's demand (Rarity Collection 5, Glorious Victors)
+
+Owner, 7 Dec: publish posts on what is hot now and get them indexed. The Rarity Collection 5 booster box is the most-clicked product
+of the week (`data/demand.json`) and had no guide; Glorious Victors released on 4 December. Both are decision posts over live tables
+(`{{sealed}}`, `{{price}}`): box, mini box or packs; buy now or wait. Glorious Victors' set facts are the ICv2-reported ones already
+in `preorders.ts`; Immortal Phoenix and Maze of Machines carry TCGplayer's listed dates only. Rarity Collection 5 states no contents
+or pack counts: we have no source for them here.
+
 ## 2026-12-07 — Advertise with us: Bronze, Silver and Gold packages for companies
 
 Owner: "an advertise with us page and tiers for companies ... priced appropriately for pretty much all of our websites ...

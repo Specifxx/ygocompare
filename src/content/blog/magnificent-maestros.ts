@@ -43,7 +43,7 @@ export const post: Post = {
 <h2>What comes next: Glorious Victors, 4 December</h2>
 <p>The next set is <b>Glorious Victors</b>, a classic 60-card booster set with 7-card packs at a suggested US$4.49, out on 4 December 2026. It has 15 Collector's Rares and 10 Starlight Rares, and introduces the Zenet strategy and Trirealm Rift monsters (<a href="https://icv2.com/articles/news/view/63153/new-yu-gi-oh-tcg-booster-set-revealed" rel="nofollow">ICv2</a>). Pre-orders today:</p>
 {{sealed:24822}}
-<p>Every store taking pre-orders is on the <a href="/preorders/glorious-victors">Glorious Victors pre-order page</a>, and the full calendar is in our <a href="/blog/yu-gi-oh-tcg-release-schedule-late-2026">Yu-Gi-Oh! release schedule</a>. Black Friday is a week before it lands: our <a href="/blog/yugioh-black-friday-2026">Black Friday prices to beat</a> have the other recent sets.</p>
+<p>Now that it is out, see the <a href="/blog/glorious-victors-booster-box-price">Glorious Victors price guide</a>. Every store taking pre-orders is on the <a href="/preorders/glorious-victors">Glorious Victors pre-order page</a>, and the full calendar is in our <a href="/blog/yu-gi-oh-tcg-release-schedule-late-2026">Yu-Gi-Oh! release schedule</a>. Black Friday is a week before it lands: our <a href="/blog/yugioh-black-friday-2026">Black Friday prices to beat</a> have the other recent sets.</p>
 `,
   faq: [
     { q: "When did Magnificent Maestros come out?", a: "13 November 2026, in the Yu-Gi-Oh! TCG." },
