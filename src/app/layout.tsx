@@ -1,3 +1,4 @@
+import { SiteSponsorAds } from "@/components/advertise/SiteSponsorAds";
 import { NavBoost } from "@/components/NavBoost";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
@@ -108,6 +109,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <LayoutBanner ads={cardAds({ limit: 10 })} search={adSearch()} />
             <GutterAds ads={cardAds({ limit: 14 })} />
           </main>
+          {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
+          <SiteSponsorAds />
           <Footer />
           <QuickView />
           {/* Rate us (owner, 2026-11-03): the corner card, asking only after real use; RiftCompare keeps the ratings. */}
