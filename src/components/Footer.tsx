@@ -30,6 +30,7 @@ export function footerColumns(history: boolean): { title: string; links: FooterL
       title: SITE.name,
       links: [
         { href: "/about", label: "Who runs this site" },
+        { href: "/advertise", label: "Advertise" },
         { href: "/methodology", label: "How prices work" },
         { href: "/how-we-pick-stores", label: "How we pick stores" },
         { href: "/blog", label: "Guides" },
