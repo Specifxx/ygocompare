@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-08T18:24:07.986Z",
+ "generatedAt": "2026-12-08T23:48:36.091Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -74,9 +74,9 @@
    "currency": "USD",
    "store": "Cosmic Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/605103_200w.jpg",
-   "refCents": 15944,
+   "refCents": 15888,
    "refLabel": "TCGplayer market price",
-   "savingPct": 25
+   "savingPct": 24
   },
   {
    "kind": "deal",
