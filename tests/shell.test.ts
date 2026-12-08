@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { navGroups, phoneNav } from "@/lib/nav";
 import { isActivePath } from "@/components/NavLink";
 import { MIN_WIDTH, MAX_TILES } from "@/components/DockAds";
-import { GUTTER_MIN, pastBanner } from "@/components/GutterAds";
+import { GUTTER_MIN, splitSides } from "@/components/GutterAds";
 import { ebayTilesFor } from "@/lib/inline-ads";
 import type { CardAds } from "@/lib/card-ads";
 
@@ -68,11 +68,11 @@ test("the dock below 1280px; the gutter ads (owner, 2026-11-25) only in the empt
   assert.match(gutter, /<Rail side="right"/);
   assert.match(gutter, /PER_SIDE = 5/, "five tiles on the left and five on the right");
   assert.doesNotMatch(gutter, /gutter-ebay|amazon/i, "TCGplayer only, never eBay or Amazon");
-  assert.deepEqual(pastBanner([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), [5, 6, 7, 8, 9, 10], "after the banner's four");
-  assert.deepEqual(pastBanner([1, 2, 3, 4, 5]), [1, 2, 3, 4, 5], "too few left: all of them");
+  assert.deepEqual(splitSides([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), { left: [1, 3, 5, 7, 9], right: [2, 4, 6, 8, 10] }, "most popular at the top of both sides (owner, 2026-12-08)");
   const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
   assert.match(layout, /<main id="main" className="relative /, "the columns sit inside main, so they end where the content ends");
   assert.match(layout, /<GutterAds /, "on every page");
+  assert.match(layout, /<GutterAds ads=\{sealedRailAds\(/, "sealed products, most popular first (owner, 2026-12-08)");
   assert.doesNotMatch(layout, /AdRouteGate/, "no page is ad-free");
   const t = (id: number) => ({ id, slug: `s${id}`, name: "x", image: null, cents: 100, currency: "USD", url: "https://www.ebay.com/itm/1", ref: null });
   const ads: CardAds = { ebay: { US: [t(1), t(2), t(3)], UK: [t(4)] }, tcgplayer: [] };

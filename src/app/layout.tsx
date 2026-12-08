@@ -32,7 +32,7 @@ import { ImageFallback } from "@/components/ImageFallback";
 import { ShareArrival } from "@/components/ShareArrival";
 import { DockAds } from "@/components/DockAds";
 import { GutterAds } from "@/components/GutterAds";
-import { adSearch, cardAds } from "@/lib/card-ads";
+import { adSearch, cardAds, sealedRailAds } from "@/lib/card-ads";
 import { HeavyPopups } from "@/components/heavy/HeavyAds";
 import { AD_HEAVY } from "@/lib/ad-heavy";
 import { LayoutBanner } from "@/components/LayoutBanner";
@@ -107,7 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="page py-6">{children}</div>
             {/* The side rails (owner, 2026-12-06): two labelled TCGplayer tiles in each empty side of a wide window, from 1440px. */}
             <LayoutBanner ads={cardAds({ limit: 10 })} search={adSearch()} />
-            <GutterAds ads={cardAds({ limit: 14 })} />
+            <GutterAds ads={sealedRailAds(14)} />
           </main>
           {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
           <SiteSponsorAds />
