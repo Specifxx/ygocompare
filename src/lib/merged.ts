@@ -14,3 +14,10 @@ export function mergedUrl(path: string): string {
   const clean = path.split("?")[0] || "/";
   return `${MERGED_HOST}${MAP[clean] ?? clean}`;
 }
+
+/** The TCG Prices URL the frozen map gives a path, or null when the map does not list it. The card page asks this first, so a
+ *  product that has since left this site's catalogue still lands on its twin (next.config.js leaves /card/ to the page). */
+export function mappedUrl(path: string): string | null {
+  const to = MAP[path.split("?")[0] || "/"];
+  return to ? `${MERGED_HOST}${to}` : null;
+}
