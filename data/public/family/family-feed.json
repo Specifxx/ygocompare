@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-09T11:25:34.297Z",
+ "generatedAt": "2026-12-09T20:59:30.834Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -18,9 +18,9 @@
    "cents": 6000,
    "currency": "USD",
    "store": "Skybox Collectibles",
-   "refCents": 11935,
+   "refCents": 11713,
    "refLabel": "TCGplayer market price",
-   "savingPct": 50
+   "savingPct": 49
   },
   {
    "kind": "deal",
@@ -54,27 +54,13 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Master of Pendulum Structure Deck",
-   "url": "https://ygocompare.com/card/master-of-pendulum-structure-deck",
-   "cents": 4449,
-   "currency": "USD",
-   "store": "Realgoodeal",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/108780_200w.jpg",
-   "refCents": 5999,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 26
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Quarter Century Stampede Booster Box",
    "url": "https://ygocompare.com/card/quarter-century-stampede-booster-box",
    "cents": 12000,
    "currency": "USD",
    "store": "Cosmic Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/605103_200w.jpg",
-   "refCents": 15888,
+   "refCents": 15837,
    "refLabel": "TCGplayer market price",
    "savingPct": 24
   },
@@ -91,6 +77,20 @@
    "refCents": 15163,
    "refLabel": "TCGplayer market price",
    "savingPct": 21
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "THE CHRONICLES DECK: The Fallen & the Virtuous (All-Foil Edition) Deck Display",
+   "url": "https://ygocompare.com/card/the-chronicles-deck-the-fallen-and-the-virtuous-all-foil-edition-deck-display",
+   "cents": 12999,
+   "currency": "USD",
+   "store": "GuuBuu Hobby",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/653377_200w.jpg",
+   "refCents": 14684,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 11
   },
   {
    "kind": "preorder",
