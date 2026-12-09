@@ -72,7 +72,9 @@ module.exports = {
     return [
       { source: "/deals", destination: mergedUrl("/tools/deal-finder"), statusCode: 301 },
       ...RETIRED.map((r) => ({ source: r.source, destination: mergedUrl(r.destination), statusCode: 301 })),
-      ...Object.entries(MERGE.paths).map(([source, to]) => ({ source, destination: `${MERGE.host}${to}`, statusCode: 301 })),
+      // Not the map's /card/ entries (1,346 of its 2,037): with them this list was 2,074 rules, over Vercel's limit of routes
+      // per deployment, and the release would not have built. The card page redirects those from the same map (lib/merged.ts).
+      ...Object.entries(MERGE.paths).filter(([source]) => !source.startsWith("/card/")).map(([source, to]) => ({ source, destination: `${MERGE.host}${to}`, statusCode: 301 })),
       ...["/games/:path*", "/sets/:path*", "/sealed/:path*", "/preorders/:path*", "/forum/:path*", "/forum", "/kit/:path*", "/kits/:path*", "/kits", "/creators"].map((source) => ({ source, destination: hub, statusCode: 301 })),
       { source: "/blog/:path*", destination: mergedUrl("/blog"), statusCode: 301 },
       { source: `/:path((?!${STAYS}).+)`, destination: `${MERGE.host}/:path`, statusCode: 301 },

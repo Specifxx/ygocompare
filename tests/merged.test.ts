@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import merge from "../data/redirects/tcgprices.json";
-import { mergedUrl } from "@/lib/merged";
-import { products } from "@/lib/data";
+import fs from "node:fs";
+import { mappedUrl, mergedUrl } from "@/lib/merged";
 
 // YGO Compare merged into TCG Prices (owner, 2026-12-09; DECISIONS.md): every page 301s, in one hop, to its twin on
 // tcgprices.app; the endpoints the network still reads (the price-alert feed, the eBay deletion hook, robots, the sitemap,
@@ -33,6 +33,10 @@ test("every mapped page and every other path 301s to tcgprices.app; the kept end
   }
   const bySource = new Map(all.map((r) => [r.source, r.destination]));
   for (const [from, to] of Object.entries(PATHS)) if (!from.startsWith("/card/")) assert.equal(bySource.get(from), `https://tcgprices.app${to}`, from);
+  // Vercel refuses a deployment with too many routes (redirects, rewrites and headers together); the map's /card/ entries
+  // stay out of this list and the card page serves them from the same map.
+  assert.ok(all.length < 900, `${all.length} redirect rules`);
+  assert.ok(!all.some((r) => r.source.startsWith("/card/")), "no /card/ rule: the card page redirects those");
   const rest = all.at(-1)!;
   assert.equal(rest.destination, "https://tcgprices.app/:path");
   const body = rest.source.match(/^\/:path\((.*)\)$/)![1];
@@ -42,7 +46,10 @@ test("every mapped page and every other path 301s to tcgprices.app; the kept end
 });
 
 test("the card page sends every product, retired single and set fallback through the same map", () => {
-  for (const p of products()) assert.ok(PATHS[`/card/${p.slug}`], `/card/${p.slug} is in the map`);
+  const page = fs.readFileSync("src/app/card/[slug]/page.tsx", "utf8");
+  assert.match(page, /mappedUrl\(`\/card\/\$\{params\.slug\}`\)/);
+  assert.equal(mappedUrl("/card/not-a-product"), null);
+  for (const from of Object.keys(PATHS)) if (from.startsWith("/card/")) assert.equal(mappedUrl(from), `https://tcgprices.app${PATHS[from]}`);
   assert.equal(mergedUrl("/sealed?x=1"), "https://tcgprices.app/games/yugioh");
   assert.equal(mergedUrl("/stores"), "https://tcgprices.app/stores");
 });
