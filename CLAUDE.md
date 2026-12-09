@@ -1,5 +1,10 @@
 # Working in this repo
 
+**Merged into TCG Prices (owner, 2026-12-09; DECISIONS.md).** ygocompare.com 301s every page to its twin on tcgprices.app
+(`data/redirects/tcgprices.json`, frozen; `next.config.js`, `lib/merged.ts`). This repo now exists for its daily store import and
+eBay pass, which TCG Prices reads as the Yu-Gi-Oh! price feed, and for the alert feed RiftCompare reads. Site work goes to
+`Specifxx/tcgcompare`; here only keep the import and the redirects working.
+
 Read `README.md` first. This is YGO Compare (Yu-Gi-Oh! TCG), **sealed only** since
 2026-11-06 (owner): booster boxes, packs, tins, decks and collections, no single cards.
 It runs the **Dex / MTG Compare engine's look** on its own data layer, as Gundam Compare

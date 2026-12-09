@@ -33,6 +33,6 @@ test("sealed only: the card hub pages are gone and every /cards URL 301s to /sea
   assert.ok(!fs.existsSync("src/app/cards"));
   const config = (await import(NEXT_CONFIG as string)).default as { redirects: () => Promise<{ source: string; destination: string; statusCode?: number }[]> };
   const rules = await config.redirects();
-  for (const source of ["/cards", "/cards/:path*"]) assert.deepEqual(rules.find((r) => r.source === source), { source, destination: "/sealed", statusCode: 301 });
+  for (const source of ["/cards", "/cards/:path*"]) assert.deepEqual(rules.find((r) => r.source === source), { source, destination: "https://tcgprices.app/games/yugioh", statusCode: 301 });
   assert.equal(attrFacets().length, 0, "a sealed-only catalogue has no attribute hubs");
 });

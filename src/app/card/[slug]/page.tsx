@@ -4,6 +4,7 @@ import Link from "@/components/Link";
 import { Fragment } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { retiredCardTarget } from "@/lib/card-redirects";
+import { MERGED, mergedUrl } from "@/lib/merged";
 import { SITE } from "@/site.config";
 import { byValue, historyOf, looseSingleSetId, meta, priceOf, productBySlug, productsInSet, refCents, setById, setBySlug, storeLowsOf, historyThrough } from "@/lib/data";
 import { imageAt } from "@/lib/image";
@@ -71,15 +72,17 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 
 export default function CardPage({ params }: { params: { slug: string } }) {
   const p = productBySlug(params.slug);
+  // Merged into TCG Prices (owner, 2026-12-09): a product still listed here goes to its twin there.
+  if (p && MERGED) permanentRedirect(mergedUrl(`/card/${p.slug}`));
   if (!p) {
     // A single card from before the site went sealed-only: a permanent redirect to its set (lib/card-redirects.ts).
     const to = retiredCardTarget(params.slug, (s) => (setBySlug(s)?.productCount ?? 0) > 0);
-    if (to) permanentRedirect(to);
+    if (to) permanentRedirect(mergedUrl(to));
     // A single that TCGplayer filed as sealed (lib/data.ts isLooseSingle): its set, or the sealed hub.
     const loose = looseSingleSetId(params.slug);
     if (loose != null) {
       const set = setById(loose);
-      permanentRedirect(set && set.productCount > 0 ? `/sets/${set.slug}` : "/sealed");
+      permanentRedirect(mergedUrl(set && set.productCount > 0 ? `/sets/${set.slug}` : "/sealed"));
     }
     notFound();
   }
