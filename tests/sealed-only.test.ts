@@ -43,7 +43,7 @@ test("every retired card URL goes to its set's sealed page, or /sealed; anything
 
 test("the card page redirects a retired card permanently and the redirect file ships with the functions", () => {
   const page = fs.readFileSync("src/app/card/[slug]/page.tsx", "utf8");
-  assert.match(page, /permanentRedirect\(to\)/);
+  assert.match(page, /permanentRedirect\(mergedUrl\(to\)\)/);
   assert.match(fs.readFileSync("next.config.js", "utf8"), /\.\/data\/redirects\/\*\.json/);
 });
 
@@ -64,9 +64,10 @@ test("retired guides 301 and the kept ones still render", async () => {
   const rules = await config.redirects();
   const retired = rules.filter((r) => r.source.startsWith("/blog/"));
   assert.ok(retired.length >= 17);
+  // Since the merge (2026-12-09) every guide 301s to TCG Prices: the retired ones to a hub, the kept ones to the same guide there.
   for (const r of retired) {
     assert.equal(r.statusCode, 301);
-    assert.ok(!POSTS.some((p) => `/blog/${p.slug}` === r.source), `${r.source} is still a post`);
+    assert.ok(r.destination.startsWith("https://tcgprices.app/"), r.source);
   }
   const ids = new Set(products().map((p) => String(p.id)));
   for (const p of POSTS) {

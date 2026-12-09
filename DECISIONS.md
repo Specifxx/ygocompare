@@ -3604,3 +3604,24 @@ of the drop on the end of TCGplayer's Black Friday sale; this closes the phone g
   The server sends an empty box of its height, hidden from 1440px up by CSS (CLS 0, nothing for crawlers). Kit pages get none.
 - READ 22 Dec: phone-tcg clicks per 1,000 narrow visitors against the 3 Dec bar (2 clicks per 100 viewers or A$20 a week). If it
   is under the bar, `PHONE_TCG_ON = false` turns it off. `tests/phone-tcg-ads.test.ts` pins it.
+
+## 2026-12-09: Merged into TCG Prices
+
+The owner asked on 26 Nov whether sealed-only had sunk this site. It had not: Google impressions held at 160-280 a day after the
+switch (6-8 Nov) and fell to about zero on 10 Nov with the November core update, the same day as Gundam, Figure, KaeYoung, Scent
+and Wargame. On the 8 Dec recheck they were still about zero (4 impressions, 1 click in the week to 6 Dec), so the owner picked
+"Fold into TCG Prices" on 9 Dec, as BandaiCompare did on 26 Nov. TCG Prices already carries the same products and prices on the
+stronger domain.
+
+- Every page 301s, one hop, to its TCG Prices twin: `data/redirects/tcgprices.json` (frozen, built on 9 Dec after TCG Prices
+  began reading every TCGplayer group this site had in stock, tcgcompare #351): each product to the same TCGplayer product
+  there, else its set, else `/games/yugioh`; each set to the same set or the hub; each sealed hub to the Yu-Gi-Oh! type hub;
+  `/` and `/sealed` to `/games/yugioh`; the guides to the same guides, which moved there (tcgcompare #352). Then the routes TCG
+  Prices has no twin for go to the hub, and every other path to the same path there (`next.config.js`). `/card/<slug>` stays
+  with the card page, which sends a product or a retired single through the same map (`lib/merged.ts`).
+  `tests/merged.test.ts` pins it.
+- Stays on this host: `/alert-feed.json` (RiftCompare's sister alerts still read it for alerts people already have),
+  `/account-service/*` and `/account/verify` (links already emailed), `/api/*` (the eBay deletion hook), `robots.txt`,
+  `sitemap.xml` (so search engines recrawl the old URLs and see the 301s), `/go`, `ads.txt`, the IndexNow key.
+- The daily import, eBay pass and ops monitor keep running: TCG Prices reads this repo's prices and store list for Yu-Gi-Oh!
+  (`sisters.ts` there). The ops monitor's "Merged into TCG Prices" check fails if `/`, a sealed hub or a product stops 301ing.
