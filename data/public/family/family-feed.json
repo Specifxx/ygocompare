@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-09T20:59:30.834Z",
+ "generatedAt": "2026-12-10T03:30:49.377Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -28,13 +28,13 @@
    "region": "US",
    "title": "Fire Kings Structure Deck Display [1st Edition]",
    "url": "https://ygocompare.com/card/fire-kings-structure-deck-display-1st-edition",
-   "cents": 7500,
+   "cents": 8000,
    "currency": "USD",
-   "store": "On-Board Gaming",
+   "store": "Unplugged Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/516552_200w.jpg",
    "refCents": 13995,
    "refLabel": "TCGplayer market price",
-   "savingPct": 46
+   "savingPct": 43
   },
   {
    "kind": "deal",
