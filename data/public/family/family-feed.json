@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-11T15:10:51.090Z",
+ "generatedAt": "2026-12-11T23:33:43.532Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -18,9 +18,9 @@
    "cents": 6000,
    "currency": "USD",
    "store": "Skybox Collectibles",
-   "refCents": 11583,
+   "refCents": 11180,
    "refLabel": "TCGplayer market price",
-   "savingPct": 48
+   "savingPct": 46
   },
   {
    "kind": "deal",
@@ -46,7 +46,7 @@
    "currency": "USD",
    "store": "Unplugged Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/529790_200w.jpg",
-   "refCents": 7355,
+   "refCents": 7329,
    "refLabel": "TCGplayer market price",
    "savingPct": 39
   },
@@ -82,15 +82,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Rarity Collection 5 Booster Box",
-   "url": "https://ygocompare.com/card/rarity-collection-5-booster-box",
-   "cents": 8999,
+   "title": "THE CHRONICLES DECK: The Fallen & the Virtuous (All-Foil Edition) Deck Display",
+   "url": "https://ygocompare.com/card/the-chronicles-deck-the-fallen-and-the-virtuous-all-foil-edition-deck-display",
+   "cents": 12999,
    "currency": "USD",
-   "store": "Mystic TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/668522_200w.jpg",
-   "refCents": 10945,
+   "store": "GuuBuu Hobby",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/653377_200w.jpg",
+   "refCents": 14928,
    "refLabel": "TCGplayer market price",
-   "savingPct": 18
+   "savingPct": 13
   },
   {
    "kind": "preorder",
