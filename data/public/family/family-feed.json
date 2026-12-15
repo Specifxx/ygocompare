@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-14T14:10:10.671Z",
+ "generatedAt": "2026-12-15T01:40:22.842Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -9,19 +9,6 @@
   }
  },
  "items": [
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Immortal Phoenix Booster Box  [1st Edition]",
-   "url": "https://ygocompare.com/card/immortal-phoenix-booster-box-1st-edition",
-   "cents": 6000,
-   "currency": "USD",
-   "store": "Skybox Collectibles",
-   "refCents": 10542,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 43
-  },
   {
    "kind": "deal",
    "cluster": "cards",
@@ -35,6 +22,19 @@
    "refCents": 13995,
    "refLabel": "TCGplayer market price",
    "savingPct": 43
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Immortal Phoenix Booster Box  [1st Edition]",
+   "url": "https://ygocompare.com/card/immortal-phoenix-booster-box-1st-edition",
+   "cents": 6000,
+   "currency": "USD",
+   "store": "Skybox Collectibles",
+   "refCents": 10124,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 41
   },
   {
    "kind": "deal",
@@ -60,7 +60,7 @@
    "currency": "USD",
    "store": "Cosmic Games",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/605103_200w.jpg",
-   "refCents": 15743,
+   "refCents": 15713,
    "refLabel": "TCGplayer market price",
    "savingPct": 24
   },
