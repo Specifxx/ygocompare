@@ -27,7 +27,7 @@ type WinnerCard = {
 type Pending = { giveaway: string; title: string; prizeShort: string; imageUrl: string; closesAt: string; drawOn: string };
 /** An approved winner proof (RiftCompare lib/giveaway-proof.ts, 2026-12-16): checked by hand; the name only when the winner chose it. */
 type Proof = { giveaway: string; prizeShort: string; photo: string | null; review: string | null; rating: number | null; name: string | null };
-type Data = { winners: WinnerCard[]; pending: Pending[]; open?: Open[]; proofs?: Proof[] };
+type Data = { winners: WinnerCard[]; pending: Pending[]; proofs?: Proof[] };
 
 const fmt = (n: number) => n.toLocaleString("en-AU");
 const day = (iso: string) => new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
