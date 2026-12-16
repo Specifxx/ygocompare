@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-16T17:19:53.847Z",
+ "generatedAt": "2026-12-16T21:26:44.865Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -27,19 +27,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Immortal Phoenix Booster Box  [1st Edition]",
-   "url": "https://ygocompare.com/card/immortal-phoenix-booster-box-1st-edition",
-   "cents": 6000,
-   "currency": "USD",
-   "store": "Skybox Collectibles",
-   "refCents": 10124,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 41
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Battles of Legend: Chapter 1 Box Display",
    "url": "https://ygocompare.com/card/battles-of-legend-chapter-1-box-display",
    "cents": 4500,
@@ -47,6 +34,19 @@
    "store": "Unplugged Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/529790_200w.jpg",
    "refCents": 7258,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 38
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Immortal Phoenix Booster Box  [1st Edition]",
+   "url": "https://ygocompare.com/card/immortal-phoenix-booster-box-1st-edition",
+   "cents": 6000,
+   "currency": "USD",
+   "store": "Skybox Collectibles",
+   "refCents": 9659,
    "refLabel": "TCGplayer market price",
    "savingPct": 38
   },
@@ -88,9 +88,9 @@
    "currency": "USD",
    "store": "GuuBuu Hobby",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/653377_200w.jpg",
-   "refCents": 14928,
+   "refCents": 15125,
    "refLabel": "TCGplayer market price",
-   "savingPct": 13
+   "savingPct": 14
   },
   {
    "kind": "preorder",
