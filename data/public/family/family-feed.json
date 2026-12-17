@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-17T18:13:41.306Z",
+ "generatedAt": "2026-12-17T22:21:56.629Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -46,6 +46,7 @@
    "cents": 6000,
    "currency": "USD",
    "store": "Skybox Collectibles",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/736402_200w.jpg",
    "refCents": 9659,
    "refLabel": "TCGplayer market price",
    "savingPct": 38
@@ -101,7 +102,20 @@
    "cents": 6000,
    "currency": "USD",
    "store": "Skybox Collectibles",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/736402_200w.jpg",
    "releaseDate": "2027-01-29"
+  },
+  {
+   "kind": "preorder",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Structure Deck: HERO Force (All Foil Edition) Structure Deck",
+   "url": "https://ygocompare.com/preorders/structure-deck-hero-force-all-foil-edition",
+   "cents": 1249,
+   "currency": "USD",
+   "store": "Holo Horse Games LLC",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/739111_200w.jpg",
+   "releaseDate": "2027-02-26"
   }
  ]
 }
