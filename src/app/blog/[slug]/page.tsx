@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
+import { blogOgPhoto, blogPhotoUrls } from "@/content/blog/photos";
 import { SITE } from "@/site.config";
 import { morePosts, postBySlug, posts } from "@/lib/posts";
 import { TOOLS } from "@/lib/tool-list";
@@ -19,8 +20,9 @@ export const generateStaticParams = () => posts().map((p) => ({ slug: p.slug }))
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const p = postBySlug(params.slug);
   if (!p) return {};
-  const image = p.image?.src ?? "/opengraph-image.jpg";
-  return { title: p.title, description: p.description, keywords: p.keywords, alternates: { canonical: `/blog/${p.slug}` }, openGraph: { type: "article", siteName: SITE.name, url: `/blog/${p.slug}`, title: p.title, description: p.description, publishedTime: p.date, images: [{ url: image, width: 1200, height: 630, alt: p.image?.alt ?? p.title }] }, twitter: { card: "summary_large_image", images: [image] } };
+  // A real product photo (content/blog/photos.ts, owner 2026-12-18), never a drawn cover.
+  const image = blogOgPhoto(p.slug) ?? "/opengraph-image.jpg";
+  return { title: p.title, description: p.description, keywords: p.keywords, alternates: { canonical: `/blog/${p.slug}` }, openGraph: { type: "article", siteName: SITE.name, url: `/blog/${p.slug}`, title: p.title, description: p.description, publishedTime: p.date, images: [{ url: image, width: 1000, height: 1000, alt: p.title }] }, twitter: { card: "summary_large_image", images: [image] } };
 }
 
 export default function PostPage({ params }: { params: { slug: string } }) {
@@ -28,7 +30,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
   if (!p) notFound();
   return (
     <article className="mx-auto max-w-3xl">
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated ?? p.date, image: abs(p.image?.src ?? "/opengraph-image.jpg"), author: { "@type": "Organization", name: SITE.name, url: abs("/about") }, publisher: { "@type": "Organization", name: SITE.name, url: abs("/"), logo: { "@type": "ImageObject", url: abs("/icon.svg") } }, mainEntityOfPage: abs(`/blog/${p.slug}`) }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated ?? p.date, image: blogOgPhoto(p.slug) ?? abs("/opengraph-image.jpg"), author: { "@type": "Organization", name: SITE.name, url: abs("/about") }, publisher: { "@type": "Organization", name: SITE.name, url: abs("/"), logo: { "@type": "ImageObject", url: abs("/icon.svg") } }, mainEntityOfPage: abs(`/blog/${p.slug}`) }} />
       {p.faq && <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: p.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />}
       <Breadcrumbs items={[{ name: "Guides", href: "/blog" }, { name: p.title }]} />
       <PageHead eyebrow={p.updated ? `Updated ${shortDate(p.updated)}` : shortDate(p.date)} title={p.title} sub={p.description} size="article" />
@@ -40,10 +42,14 @@ export default function PostPage({ params }: { params: { slug: string } }) {
         </Link>
         , {SITE.name} · prices from our daily store check (<Link className="link" href="/methodology">how we check</Link>)
       </p>
-      {p.image && (
-        // The post's own thumbnail, a static file in public/blog: no optimiser, no function.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={p.image.src} alt={p.image.alt} width={1200} height={630} className="mt-8 aspect-[1200/630] w-full rounded-2xl border border-line object-cover" />
+      {blogPhotoUrls(p.slug).length > 0 && (
+        // The post's real products (content/blog/photos.ts), hotlinked from TCGplayer: no optimiser, no function.
+        <div className="mt-8 flex aspect-[1200/630] w-full items-center justify-center gap-4 rounded-2xl border border-line bg-white p-4">
+          {blogPhotoUrls(p.slug).map((src, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={src} src={src} alt={i === 0 ? p.title : `${p.title}: product ${i + 1}`} width={1000} height={1000} className="h-full w-auto min-w-0 object-contain" />
+          ))}
+        </div>
       )}
       <div className="prose-site mt-8" dangerouslySetInnerHTML={{ __html: renderPost(p.html) }} />
       <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE} className="my-6" />

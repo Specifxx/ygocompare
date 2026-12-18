@@ -3641,3 +3641,13 @@ built across the network in one pass; RiftCompare TCGEmpire #1104 holds the read
   `<head>` before paint with the Vercel Analytics queue so on-load events are not dropped). Event `bx` k=<arm>:seen|sealed|buy|paid|case;
   `buy_tier` {k, placement} beside `buy_click`, which is already at Vercel's property cap. `.bx-only` blocks are hidden for the hold arm.
 - Read: TCGEmpire `lib/earnings/experiments.ts` line `bx-all` (sequential); remove anything whose paid clicks per visitor fall.
+
+## 2026-12-18: Guide pictures are real product photos; the photo card's helper moves out of its route
+
+Owner, 18 Dec: every guide and blog post shows a real product or card photo as its picture and link preview, never a drawn cover.
+`src/content/blog/photos.ts` gives each post one to three TCGplayer product ids (the same as TCG Prices' copies of these guides);
+the post page shows them on a white plate, the blog list shows the first, and the first is og:image. The drawn covers in public/blog
+are no longer shown. `tests/blog-photos.test.ts` fails a post without photos.
+
+Also: `cheapestStore` moved from `app/og/p/[slug]/route.tsx` to `lib/og-cheapest.ts`. A route file may export only route fields;
+`next build` failed its type check on #376 (local typecheck and tests had passed, the build did not). `next build` passes now.

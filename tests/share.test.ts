@@ -73,7 +73,7 @@ test("the thank-you file is static and the share button is on the set pages and 
 });
 
 test("photo card price: the cheapest in-stock US store only, never eBay, TCGplayer or Amazon", async () => {
-  const { cheapestStore } = await import("../src/app/og/p/[slug]/route");
+  const { cheapestStore } = await import("../src/lib/og-cheapest");
   const o = (source: string, cents: number, inStock = true, market = "US", currency = "USD") => ({ source, cents, inStock, market, currency }) as never;
   const r = cheapestStore([o("ebay", 5000), o("tcgplayer", 5100), o("amazon", 5200), o("shopa", 6000, false), o("shopb", 6500), o("shopc", 6200), o("shopd", 4000, true, "UK", "GBP")]);
   assert.equal(r.best && (r.best as { source: string }).source, "shopc");

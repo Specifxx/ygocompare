@@ -99,6 +99,13 @@ title, never guessed; foreign-language products are never matched; a store price
 quarter or over four times TCGplayer's is dropped. Add a test in
 `tests/match.test.ts` for every new title format.
 
+## Guide and blog thumbnails: a real product photo, always (owner, 2026-12-18)
+
+"Make sure all the guides we output have an image thumbnail of an actual product or card or item ... a requirement for any guide
+or blog we write in the future." Every post gets one to three TCGplayer product ids in `src/content/blog/photos.ts` (`BLOG_PHOTOS`):
+the boxes, decks or cards it is about, hotlinked from TCGplayer's CDN, never copied. They are its picture and its link preview. Never a
+drawn text-only cover, a generic illustration or AI art. `tests/blog-photos.test.ts` fails a post without one.
+
 ## The site watches itself
 
 `ops-monitor.yml` runs `scripts/ops-monitor.ts` every three hours; a failing

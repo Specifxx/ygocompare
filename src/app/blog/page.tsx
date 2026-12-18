@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/Link";
+import { blogOgPhoto } from "@/content/blog/photos";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
 import { posts } from "@/lib/posts";
@@ -31,9 +32,10 @@ export default function Blog() {
               </p>
               <p className="mt-1.5 line-clamp-3 text-sm leading-6 text-muted">{p.description}</p>
             </div>
-            {p.image && (
+            {blogOgPhoto(p.slug) && (
+              // The post's first real product photo (content/blog/photos.ts), hotlinked from TCGplayer.
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.image.src} alt={p.image.alt} width={1200} height={630} loading="lazy" decoding="async" className="hidden aspect-[1200/630] w-48 shrink-0 self-start rounded-xl border border-line object-cover transition-transform duration-200 group-hover:-translate-y-0.5 sm:block" />
+              <img src={blogOgPhoto(p.slug)} alt={p.title} width={1000} height={1000} loading="lazy" decoding="async" className="hidden aspect-[1200/630] w-48 shrink-0 self-start rounded-xl border border-line bg-white object-contain p-1 transition-transform duration-200 group-hover:-translate-y-0.5 sm:block" />
             )}
           </li>
         ))}
