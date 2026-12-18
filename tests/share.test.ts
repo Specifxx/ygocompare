@@ -41,9 +41,14 @@ test("the share button and the arrival counter are on the card page, the quick v
   assert.match(fs.readFileSync("src/app/card/[slug]/page.tsx", "utf8"), /<ShareButton /);
   assert.match(fs.readFileSync("src/components/QuickView.tsx", "utf8"), /<ShareButton /);
   assert.match(fs.readFileSync("src/app/layout.tsx", "utf8"), /<ShareArrival \/>/);
-  assert.match(fs.readFileSync("src/app/card/[slug]/opengraph-image.tsx", "utf8"), /export const generateStaticParams = \(\) => \[\];/);
-  // Text only: card art made each PNG ~580 KB of ISR writes (DECISIONS.md, 2026-11-08).
-  assert.doesNotMatch(fs.readFileSync("src/app/card/[slug]/opengraph-image.tsx", "utf8"), /<img|imageAt/);
+  // The product's link preview is the photo card at /og/p/<slug> (2026-12-18): never ISR (photo PNGs were most of the ISR bill,
+  // DECISIONS.md 2026-11-08), so a CDN-cached force-dynamic route, and no opengraph-image file to override it.
+  assert.ok(!fs.existsSync("src/app/card/[slug]/opengraph-image.tsx"));
+  const og = fs.readFileSync("src/app/og/p/[slug]/route.tsx", "utf8");
+  assert.match(og, /export const dynamic = "force-dynamic"/);
+  assert.doesNotMatch(og, /export const revalidate/);
+  assert.match(og, /Vercel-CDN-Cache-Control/);
+  assert.match(fs.readFileSync("src/app/card/[slug]/page.tsx", "utf8"), /images: \[\{ url: `\/og\/p\/\$\{p\.slug\}`/);
 });
 
 // Share-for-a-deal (owner, 2026-11-18).
@@ -65,4 +70,13 @@ test("the thank-you deal is a store row only, one per product, biggest saving fi
 test("the thank-you file is static and the share button is on the set pages and Deal Finder", () => {
   for (const f of ["src/app/sets/[slug]/page.tsx", "src/app/tools/deal-finder/page.tsx"]) assert.match(fs.readFileSync(f, "utf8"), /<ShareButton /, f);
   assert.match(fs.readFileSync("src/app/share-deal.json/route.ts", "utf8"), /force-static/);
+});
+
+test("photo card price: the cheapest in-stock US store only, never eBay, TCGplayer or Amazon", async () => {
+  const { cheapestStore } = await import("../src/app/og/p/[slug]/route");
+  const o = (source: string, cents: number, inStock = true, market = "US", currency = "USD") => ({ source, cents, inStock, market, currency }) as never;
+  const r = cheapestStore([o("ebay", 5000), o("tcgplayer", 5100), o("amazon", 5200), o("shopa", 6000, false), o("shopb", 6500), o("shopc", 6200), o("shopd", 4000, true, "UK", "GBP")]);
+  assert.equal(r.best && (r.best as { source: string }).source, "shopc");
+  assert.equal(r.stores, 2);
+  assert.equal(cheapestStore([o("ebay", 5000)]).best, null);
 });
