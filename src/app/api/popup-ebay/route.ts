@@ -13,14 +13,16 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   const asked = new URL(req.url).searchParams.get("m") ?? "US";
+  // ?k=takeover (the takeover pop-up, components/SiteTakeover.tsx, 2026-12-16): eight tiles, tagged takeover-ebay.
+  const takeover = new URL(req.url).searchParams.get("k") === "takeover";
   const market: Market = (MARKETS as string[]).includes(asked) ? (asked as Market) : "US";
-  const { tiles, market: ebayMarket } = ebayTilesFor(cardAds({ limit: 10 }), market);
+  const { tiles, market: ebayMarket } = ebayTilesFor(cardAds({ limit: takeover ? 12 : 10 }), market);
   const out = tiles
     .filter((t) => t.image)
-    .slice(0, 4)
+    .slice(0, takeover ? 8 : 4)
     .map((t) => ({
       key: String(t.id),
-      href: goHref({ url: t.url, source: "ebay", market: ebayMarket }, t.id, "ebay_popup"),
+      href: goHref({ url: t.url, source: "ebay", market: ebayMarket }, t.id, takeover ? "takeover-ebay" : "ebay_popup"),
       image: t.image as string,
       name: t.name,
       price: money(t.cents, t.currency),

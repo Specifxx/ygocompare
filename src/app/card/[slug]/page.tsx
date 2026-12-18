@@ -4,7 +4,6 @@ import Link from "@/components/Link";
 import { Fragment } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { retiredCardTarget } from "@/lib/card-redirects";
-import { MERGED, mappedUrl, mergedUrl } from "@/lib/merged";
 import { SITE } from "@/site.config";
 import { byValue, historyOf, looseSingleSetId, meta, priceOf, productBySlug, productsInSet, refCents, setById, setBySlug, storeLowsOf, historyThrough } from "@/lib/data";
 import { imageAt } from "@/lib/image";
@@ -72,24 +71,15 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 
 export default function CardPage({ params }: { params: { slug: string } }) {
   const p = productBySlug(params.slug);
-  // Merged into TCG Prices (owner, 2026-12-09): a product still listed here goes to its twin there.
-  // The frozen map first, whether or not the product is still in this catalogue; a product added since the freeze has no
-  // twin by slug there, so it goes to its set's page (by the map) or the Yu-Gi-Oh! hub, never to a path that may 404.
-  const mapped = MERGED ? mappedUrl(`/card/${params.slug}`) : null;
-  if (mapped) permanentRedirect(mapped);
-  if (p && MERGED) {
-    const set = setById(p.setId);
-    permanentRedirect((set && mappedUrl(`/sets/${set.slug}`)) ?? mergedUrl("/sealed"));
-  }
   if (!p) {
     // A single card from before the site went sealed-only: a permanent redirect to its set (lib/card-redirects.ts).
     const to = retiredCardTarget(params.slug, (s) => (setBySlug(s)?.productCount ?? 0) > 0);
-    if (to) permanentRedirect(mergedUrl(to));
+    if (to) permanentRedirect(to);
     // A single that TCGplayer filed as sealed (lib/data.ts isLooseSingle): its set, or the sealed hub.
     const loose = looseSingleSetId(params.slug);
     if (loose != null) {
       const set = setById(loose);
-      permanentRedirect(mergedUrl(set && set.productCount > 0 ? `/sets/${set.slug}` : "/sealed"));
+      permanentRedirect(set && set.productCount > 0 ? `/sets/${set.slug}` : "/sealed");
     }
     notFound();
   }
