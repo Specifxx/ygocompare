@@ -9,6 +9,7 @@
 // the token, kept in this browser. Checkout and billing open Stripe straight from here. Browser-only: no page here reads a cookie,
 // header or the session.
 import { track as vercelTrack } from "@vercel/analytics";
+import { popupUpsellFunnel } from "./popup-upsell";
 
 export const PREMIUM_SERVICE = "https://riftcompare.com";
 /** YGO Compare's Google sign-in client (public by design; Google checks the page's origin). Empty: the Google button is hidden. */
@@ -254,4 +255,6 @@ export function trackPremium(event: string, params: Record<string, unknown> = {}
   } catch {
     /* analytics is best-effort */
   }
+  // A checkout the pop-up's Premium line started also reads in the pop-up's own funnel (lib/popup-upsell.ts).
+  popupUpsellFunnel(event, params);
 }

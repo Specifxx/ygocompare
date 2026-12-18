@@ -3604,3 +3604,18 @@ of the drop on the end of TCGplayer's Black Friday sale; this closes the phone g
   The server sends an empty box of its height, hidden from 1440px up by CSS (CLS 0, nothing for crawlers). Kit pages get none.
 - READ 22 Dec: phone-tcg clicks per 1,000 narrow visitors against the 3 Dec bar (2 clicks per 100 viewers or A$20 a week). If it
   is under the bar, `PHONE_TCG_ON = false` turns it off. `tests/phone-tcg-ads.test.ts` pins it.
+
+## 2026-12-18: YGO Compare is its own site again (the 9 Dec fold into TCG Prices is undone)
+
+Owner, 18 Dec: "ygocompare was earning us money before - can we please put it back up, but make it run on the dexcompare/mtgcompare
+engine with sealed products only." #368 and #369 are reverted: no frozen map, no 301s to tcgprices.app, the card page renders its
+product again, and the ops check "Merged into TCG Prices" is gone. The site already runs the Dex / MTG Compare engine's look on its own
+data layer, sealed only (2026-11-06), so URLs are the ones it had before 9 Dec; nothing is re-slugged. TCG Prices drops "ygo" from
+`SITE.family.merged` in the same change (tcgcompare), and keeps reading this import as its Yu-Gi-Oh! feed.
+
+- The takeover pop-up comes with it (Gundam Compare's port of lib/takeover-kit.ts, the same file): TCGplayer or eBay 50/50, booster
+  boxes and cases first (`boxesFirst`), never Amazon, never for Premium (`NoPopupsForPremium`). The heavy "Recommended" pop-up stays
+  off while the takeover runs, so a visit never gets two. This site keeps no exchange rates: TCGplayer tiles show US$ outside the US.
+- Deploys unchanged: a 12-hour gap for code, the daily price commit always builds, `claude/*` never deploys, no previews.
+- Expect little Google traffic at first: impressions fell to ~0 on 10 Nov with the November core update and the domain spent nine days
+  redirecting. Visitors come from Reddit, Discord and Instagram under the network's quality rules.

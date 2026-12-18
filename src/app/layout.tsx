@@ -32,6 +32,7 @@ import { ImageFallback } from "@/components/ImageFallback";
 import { ShareArrival } from "@/components/ShareArrival";
 import { DockAds } from "@/components/DockAds";
 import { GutterAds } from "@/components/GutterAds";
+import { SITE_TAKEOVER_ON, SiteTakeover } from "@/components/SiteTakeover";
 import { PhoneTcgProvider } from "@/components/PhoneTcgAds";
 import { adSearch, cardAds, sealedRailAds } from "@/lib/card-ads";
 import { HeavyPopups } from "@/components/heavy/HeavyAds";
@@ -117,6 +118,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
           <SiteSponsorAds />
           <Footer />
+          {/* The takeover pop-up (owner, 2026-12-16; back with the site 2026-12-18): browser only, never Premium (SiteTakeover.tsx). */}
+          <SiteTakeover sealed={railTiles.tcgplayer} tcgAll={adSearch().tcgplayerUrl} />
           <QuickView />
           {/* Rate us (owner, 2026-11-03): the corner card, asking only after real use; RiftCompare keeps the ratings. */}
           <RateCard />
@@ -124,7 +127,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* Every page carries the dock and pop-up, whoever is visiting: Premium, account, sign-in, collection, watches and giveaway
               pages too (owner, 2026-12-02; the 2026-11-19 ad-free pages are gone). */}
           <DockAds ads={cardAds({ limit: 10 })} />
-          {AD_HEAVY && <HeavyPopups tiles={cardAds({ limit: 10 }).tcgplayer} tcgplayerUrl={adSearch().tcgplayerUrl} />}
+          {AD_HEAVY && !SITE_TAKEOVER_ON && <HeavyPopups tiles={cardAds({ limit: 10 }).tcgplayer} tcgplayerUrl={adSearch().tcgplayerUrl} />}
           {/* The phone bottom nav (BottomNav.tsx, owner 2026-11-18): SITE.bottomNav "optin" (?bn=1 only), "on" or "off" (the rollback). */}
           {(SITE.bottomNav ?? "off") !== "off" && <BottomNav mode={SITE.bottomNav ?? "off"} />}
         </PrefsProvider>
