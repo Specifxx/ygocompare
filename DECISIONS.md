@@ -3659,3 +3659,9 @@ those redirects, and the daily IndexNow ping sends only about 40 URLs (the hubs,
 `COMEBACK_UNTIL` (2026-12-28) `scripts/indexnow-submit.ts` also sends every URL in the sitemap (941 today), once a day
 inside the daily price run, so Bing re-crawls the product pages. No extra job and no extra build. Google already re-read
 the sitemap on 18 Dec (Search Console: 941 discovered).
+
+## 2026-12-18: Advertising prices cut to the rate rule (owner: "way too expensive ... around $50 a month")
+
+The copy in `src/lib/advertise/` follows RiftCompare (TCGEmpire DECISIONS.md, same date): Bronze US$1.50 per 1,000 monthly
+visits, ending in 9, min US$19 (Silver 2x+1, Gold 3x+2, all nine 40% off); single listing US$19 a week; Store spotlight US$49;
+shops may pay on results through their own affiliate programme. Prices only change in RiftCompare first, then here byte-for-byte.
