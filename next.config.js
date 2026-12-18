@@ -57,7 +57,15 @@ module.exports = {
     },
   },
   async redirects() {
-    return [{ source: "/deals", destination: "/tools/deal-finder", permanent: true }, ...RETIRED.map((r) => ({ ...r, statusCode: 301 }))];
+    return [
+      // The Vercel project alias ygocompare.vercel.app 308s to https://ygocompare.com (AEO audit 2026-12-18: it answered 200, a
+      // duplicate of the whole site). Only the project's own alias: deployment URLs keep serving for the deploy probes, and /api/* is
+      // left alone so a webhook or eBay POST is never sent through a redirect. (Next anchors a host value: exact match only.)
+      { source: "/", has: [{ type: "host", value: "ygocompare\\.vercel\\.app" }], destination: "https://ygocompare.com/", permanent: true },
+      { source: "/:path((?!api/).+)", has: [{ type: "host", value: "ygocompare\\.vercel\\.app" }], destination: "https://ygocompare.com/:path", permanent: true },
+      { source: "/deals", destination: "/tools/deal-finder", permanent: true },
+      ...RETIRED.map((r) => ({ ...r, statusCode: 301 })),
+    ];
   },
   // The shared account and alert service, on THIS site's own address (owner, 2026-11-19: sign-in never sends a visitor to another
   // site). Vercel proxies these three paths to the service; the browser's address bar never leaves this site. Only these paths.
