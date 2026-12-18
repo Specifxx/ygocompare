@@ -7,6 +7,11 @@ import path from "node:path";
 import type { Catalog } from "@/lib/site-types";
 import { SITE_URL } from "@/lib/site";
 import { posts } from "@/lib/posts";
+import sitemap from "@/app/sitemap";
+
+// Comeback (owner, 2026-12-18: YGO Compare is its own site again after nine days of 301s to TCG Prices): until this
+// date every sitemap URL is sent each day, so Bing re-crawls the pages it saw redirect. After it, the daily set below.
+export const COMEBACK_UNTIL = "2026-12-28";
 
 // The sale pages change with every import and are what people search for in season (2026-11-07, Black Friday push).
 const SEASON_HUBS = ["/black-friday", "/cyber-monday", "/boxing-day", "/january-sales", "/lunar-new-year"];
@@ -25,7 +30,8 @@ async function main() {
   const guides = posts().map((p) => `${site}/blog/${p.slug}`);
   // Sealed only (2026-11-06): the catalogue holds sealed products, so these are the new sets' boxes, packs and decks.
   const newCards = cat.products.filter((p) => p.kind === "sealed" && p.sealedType !== "Insert" && fresh.has(p.setId)).map((p) => `${site}/card/${p.slug}`);
-  const urls = [...new Set([...hubs, ...recent, ...guides, ...newCards])].slice(0, 1000);
+  const comeback = new Date().toISOString().slice(0, 10) < COMEBACK_UNTIL ? sitemap().map((e) => e.url) : [];
+  const urls = [...new Set([...hubs, ...recent, ...guides, ...newCards, ...comeback])].slice(0, comeback.length ? 5000 : 1000);
   const res = await fetch("https://api.indexnow.org/indexnow", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

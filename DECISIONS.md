@@ -3651,3 +3651,11 @@ are no longer shown. `tests/blog-photos.test.ts` fails a post without photos.
 
 Also: `cheapestStore` moved from `app/og/p/[slug]/route.tsx` to `lib/og-cheapest.ts`. A route file may export only route fields;
 `next build` failed its type check on #376 (local typecheck and tests had passed, the build did not). `next build` passes now.
+
+## 2026-12-18 — IndexNow sends the whole sitemap for ten days after the comeback
+
+The owner brought YGO Compare back as its own site on 18 Dec, after nine days of 301s to TCG Prices. Bing had crawled
+those redirects, and the daily IndexNow ping sends only about 40 URLs (the hubs, recent sets and guides). Until
+`COMEBACK_UNTIL` (2026-12-28) `scripts/indexnow-submit.ts` also sends every URL in the sitemap (941 today), once a day
+inside the daily price run, so Bing re-crawls the product pages. No extra job and no extra build. Google already re-read
+the sitemap on 18 Dec (Search Console: 941 discovered).
