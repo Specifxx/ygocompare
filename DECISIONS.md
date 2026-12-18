@@ -3619,3 +3619,12 @@ data layer, sealed only (2026-11-06), so URLs are the ones it had before 9 Dec; 
 - Deploys unchanged: a 12-hour gap for code, the daily price commit always builds, `claude/*` never deploys, no previews.
 - Expect little Google traffic at first: impressions fell to ~0 on 10 Nov with the November core update and the domain spent nine days
   redirecting. Visitors come from Reddit, Discord and Instagram under the network's quality rules.
+
+## 2026-12-18: Product link previews show the product photo and the cheapest store price
+
+Owner, 18 Dec: "good link thumbnails for these new websites" (Reddit link posts show only the title and this picture). The product
+page's og:image is now `/og/p/<slug>` (MTG Compare's and DexCompare's 2026-12-09 photo card): the product's own photo on a white
+plate, the cheapest in-stock US STORE price and that store (never eBay, TCGplayer or Amazon, never converted), and how many US stores
+have it in stock; no store in stock draws no price. It is a force-dynamic route with a week of CDN cache, never ISR, so the
+2026-11-08 reason for text-only images (photo PNGs billed as ISR writes) does not apply. `card/[slug]/opengraph-image.tsx` is gone so
+it cannot override the metadata. A photo that fails draws the text card, held one minute so Reddit's crawler retries.

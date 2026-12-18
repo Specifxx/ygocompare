@@ -63,9 +63,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     // Only a real comparison (3+ stores, one in stock), an upcoming set's product or a page people find in search asks to
     // be indexed (lib/indexing.ts sealedAsksIndex, 2026-11-19); the rest stay live, noindex, follow.
     ...(productAsksIndex(p) ? {} : { robots: { index: false, follow: true } }),
-    // The image is ./opengraph-image.tsx: the card and its real price gap (lib/share.ts).
-    openGraph: { type: "website", siteName: SITE.name, url: `/card/${p.slug}`, title, description },
-    twitter: { card: "summary_large_image" },
+    // The link preview is /og/p/<slug> (2026-12-18): the product's photo and the cheapest in-stock store price, CDN-cached, never ISR.
+    openGraph: { type: "website", siteName: SITE.name, url: `/card/${p.slug}`, title, description, images: [{ url: `/og/p/${p.slug}`, width: 1200, height: 630, alt: `${name}: price comparison on ${SITE.name}` }] },
+    twitter: { card: "summary_large_image", images: [`/og/p/${p.slug}`] },
   };
 }
 
