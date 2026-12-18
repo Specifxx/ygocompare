@@ -1,4 +1,5 @@
 "use client";
+import { bxArmNow } from "@/lib/bx";
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { track } from "@vercel/analytics";
@@ -47,7 +48,9 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
     try {
       // Lower-cased so "Dark Magician" and "dark magician" share one CDN entry.
       const r = await fetch(`/api/search?q=${encodeURIComponent(k)}`);
-      const body = (await r.json()) as { hits: Hit[]; fixed?: string; popular?: boolean };
+      const body = (await r.json()) as { hits: Hit[]; fixed?: string; popular?: boolean; lead?: Hit[] };
+      // Boxes and cases (api/search `lead`): the set's case and box first, for the programme's "on" arm only.
+      if (body.lead?.length && body.hits?.length && bxArmNow() === "on") body.hits = [...body.lead, ...body.hits.filter((h) => !body.lead!.some((l) => l.slug === h.slug))].slice(0, Math.max(8, body.hits.length));
       const found = body.hits ?? [];
       setFixed(body.fixed ?? null);
       setPopular(!!body.popular);

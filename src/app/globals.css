@@ -1802,3 +1802,6 @@ body::before {
     bottom: calc(64px + env(safe-area-inset-bottom)) !important;
   }
 }
+
+/* Boxes and cases programme (lib/bx-boot.ts): the 20% holdout never sees a bx-only block. */
+html:not([data-bx="on"]) .bx-only { display: none !important; }
