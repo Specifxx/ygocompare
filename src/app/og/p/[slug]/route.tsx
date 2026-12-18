@@ -14,7 +14,7 @@ import { money } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { storeName } from "@/lib/share";
 import { ogPhoto } from "@/lib/og-photo";
-import type { Offer } from "@/lib/site-types";
+import { cheapestStore } from "@/lib/og-cheapest";
 
 export const dynamic = "force-dynamic";
 
@@ -22,15 +22,6 @@ const CDN = "public, s-maxage=604800, stale-while-revalidate=86400";
 const MISSED = "public, s-maxage=60";
 const SIZE = { width: 1200, height: 630 };
 const PLATE = 534;
-const NOT_STORES = new Set(["ebay", "tcgplayer", "amazon"]);
-
-/** The cheapest in-stock store offer in the US and how many stores have it in stock (eBay, TCGplayer and Amazon never count). */
-export function cheapestStore(offers: readonly Offer[]): { best: Offer | null; stores: number } {
-  const open = offers.filter((o) => o.market === "US" && o.inStock && o.cents > 0 && !NOT_STORES.has(o.source) && o.currency === "USD");
-  open.sort((a, b) => a.cents - b.cents);
-  return { best: open[0] ?? null, stores: new Set(open.map((o) => o.source)).size };
-}
-
 /** The photo at a rendition big enough for the plate: TCGplayer's 1000-pixel square, a Shopify file 700 pixels wide. */
 function plateUrl(url: string): string {
   if (/tcgplayer-cdn\.tcgplayer\.com\/product\//.test(url)) return url.replace(/_(in_\d+x\d+|\d+w)\.(jpg|png)$/, "_in_1000x1000.jpg");
