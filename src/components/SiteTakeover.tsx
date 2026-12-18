@@ -23,10 +23,13 @@ export const SITE_TAKEOVER_ON = true;
 type EbayMarket = "US" | "UK" | "AU" | "CA";
 const ebayMarketOf = (m: Market): EbayMarket => (m === "UK" || m === "AU" || m === "CA" ? m : "US");
 
-/** Booster boxes and cases first (owner, 2026-12-18), then the rest in the rails' popularity order (a stable sort). */
-const BIG = /\b(booster box|display|case)\b/i;
+/** Cases first, then booster boxes and displays (owner, 2026-12-18: "boxes and cases everywhere"), then the rest in the rails'
+ *  popularity order (a stable sort). Read from the title only: a case's box count is never guessed. */
+const CASE = /\bcase\b/i;
+const BOX = /\b(booster box|display)\b/i;
 export function boxesFirst<T extends { name: string }>(tiles: T[]): T[] {
-  return tiles.map((t, i) => ({ t, i, b: BIG.test(t.name) ? 0 : 1 })).sort((a, b) => a.b - b.b || a.i - b.i).map((x) => x.t);
+  const tier = (n: string) => (CASE.test(n) ? 0 : BOX.test(n) ? 1 : 2);
+  return tiles.map((t, i) => ({ t, i, b: tier(t.name) })).sort((a, b) => a.b - b.b || a.i - b.i).map((x) => x.t);
 }
 
 const live = new Map<string, Promise<KitTile[]>>();
