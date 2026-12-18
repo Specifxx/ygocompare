@@ -3619,3 +3619,17 @@ data layer, sealed only (2026-11-06), so URLs are the ones it had before 9 Dec; 
 - Deploys unchanged: a 12-hour gap for code, the daily price commit always builds, `claude/*` never deploys, no previews.
 - Expect little Google traffic at first: impressions fell to ~0 on 10 Nov with the November core update and the domain spent nine days
   redirecting. Visitors come from Reddit, Discord and Instagram under the network's quality rules.
+
+## 2026-12-18: Boxes and cases everywhere (owner)
+
+Owner, 2026-12-18: "yes we need boxes and cases everywhere please" (plan `/mnt/project-files/strategy/boxes-cases-plan-2026-12-18.md`,
+built across the network in one pass; RiftCompare TCGEmpire #1104 holds the reader and the full write-up).
+
+- `src/lib/sealed-rank.ts` (byte copy in every card repo): popular SET first, then case, box, bundle inside the set; only products
+  with a live paid price; a case's box count only from its own title (`caseCount`), never guessed.
+- The side rails (`sealedRailAds` in `card-ads.ts`) follow it. Search (`/api/search`) also returns `lead`, that set's case and box,
+  which the browser puts first for the programme's "on" arm only: one CDN copy for everyone.
+- The holdout: `bx-arm` in localStorage, on 80 / hold 20, from Tue 22 Dec to 16 Jan, then hold 5% (`lib/bx-boot.ts`, set in
+  `<head>` before paint with the Vercel Analytics queue so on-load events are not dropped). Event `bx` k=<arm>:seen|sealed|buy|paid|case;
+  `buy_tier` {k, placement} beside `buy_click`, which is already at Vercel's property cap. `.bx-only` blocks are hidden for the hold arm.
+- Read: TCGEmpire `lib/earnings/experiments.ts` line `bx-all` (sequential); remove anything whose paid clicks per visitor fall.

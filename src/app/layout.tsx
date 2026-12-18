@@ -1,4 +1,6 @@
 import { SiteSponsorAds } from "@/components/advertise/SiteSponsorAds";
+import { BX_BOOT_SCRIPT } from "@/lib/bx-boot";
+import { BxTracker } from "@/components/BxTracker";
 import { NavBoost } from "@/components/NavBoost";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
@@ -40,6 +42,8 @@ import { AD_HEAVY } from "@/lib/ad-heavy";
 import { LayoutBanner } from "@/components/LayoutBanner";
 import { ReturnBeacon } from "@/components/ReturnBeacon";
 import { SinceLastVisit } from "@/components/SinceLastVisit";
+
+const VA_QUEUE = "(function(){try{window.va=window.va||function(){(window.vaq=window.vaq||[]).push([].slice.call(arguments))};}catch(e){}})();";
 
 // The engine's two faces (DexCompare and MTG Compare: Bricolage Grotesque for headings, Inter for text), bundled as the latin
 // subsets of the variable fonts (OFL, src/app/fonts): no font request at build or at runtime. Display is optional, not swap:
@@ -84,6 +88,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The boot scripts stamp data-theme and data-season on this element before React hydrates; React must not report that.
     <html lang="en" className={`${display.variable} ${sans.variable}`} data-festive={CHRISTMAS_FESTIVE_LAYER ? "on" : undefined} suppressHydrationWarning>
       <head>
+        {/* Boxes and cases programme holdout (lib/bx-boot.ts): 80% on, 20% hold, from 22 Dec; `bx-only` blocks hide for the hold. The
+            Vercel queue first, so an event sent on mount is never dropped. */}
+        <script dangerouslySetInnerHTML={{ __html: VA_QUEUE + BX_BOOT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT + SEASON_BOOT_SCRIPT }} />
         <link rel="preconnect" href="https://tcgplayer-cdn.tcgplayer.com" />
         {/* Impact's verifier reads the tag exactly as it issues it: `value`, not `content`. */}
@@ -138,6 +145,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LeaveNudge />
         <ShareArrival />
         <ReturnBeacon />
+        <BxTracker />
         <ImageFallback />
       </body>
     </html>
