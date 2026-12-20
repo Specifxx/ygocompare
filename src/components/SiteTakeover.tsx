@@ -18,7 +18,7 @@ import type { Market } from "@/lib/site-types";
 import type { KitStore } from "@/lib/takeover-kit";
 import { SITE } from "@/site.config";
 
-export const SITE_TAKEOVER_ON = true;
+export const SITE_TAKEOVER_ON = false; // OFF (owner, 2026-12-20: pop-ups hurt the sites; reversible)
 
 type EbayMarket = "US" | "UK" | "AU" | "CA";
 const ebayMarketOf = (m: Market): EbayMarket => (m === "UK" || m === "AU" || m === "CA" ? m : "US");
