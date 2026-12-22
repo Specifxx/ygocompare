@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-22T14:04:33.588Z",
+ "generatedAt": "2026-12-22T19:41:21.252Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -55,15 +55,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Quarter Century Stampede Booster Box",
-   "url": "https://ygocompare.com/card/quarter-century-stampede-booster-box",
-   "cents": 12000,
+   "title": "Master of Pendulum Structure Deck",
+   "url": "https://ygocompare.com/card/master-of-pendulum-structure-deck",
+   "cents": 4449,
    "currency": "USD",
-   "store": "Cosmic Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/605103_200w.jpg",
-   "refCents": 15559,
+   "store": "Realgoodeal",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/108780_200w.jpg",
+   "refCents": 5999,
    "refLabel": "TCGplayer market price",
-   "savingPct": 23
+   "savingPct": 26
   },
   {
    "kind": "deal",
