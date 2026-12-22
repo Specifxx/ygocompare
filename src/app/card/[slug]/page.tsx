@@ -44,6 +44,7 @@ import { AnswerLine } from "@/components/AnswerLine";
 import { gtinLabel, gtinLd } from "@/lib/gtin";
 import { buyerRead } from "@/lib/buyer-read";
 import { sourceNameServer } from "@/lib/sources";
+import { shippedOffers } from "@/lib/store-shipping";
 import { MARKETS, marketInSentence, type Market, type Offer } from "@/lib/site-types";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
@@ -201,7 +202,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <AnswerLine lines={byMarket((mk) => productAnswer(answer, mk))} className="order-2 mt-2 text-sm text-muted" />
               <div className="order-1 mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
                 {best ? (
-                  <p><span className="pp-price tabular font-display text-4xl font-extrabold text-ink">{money(totalCents(best))}</span> <span className="text-sm text-muted">cheapest at {sourceNameServer(best)}</span>{ref ? <span className="ml-2 text-sm text-muted">· TCGplayer market {money(ref)}</span> : null}</p>
+                  <p><span className="pp-price tabular font-display text-4xl font-extrabold text-ink">{money(totalCents(best))}</span> <span className="text-sm text-muted">cheapest at {sourceNameServer(best)}{best.shippingCents == null ? " before shipping" : ""}</span>{ref ? <span className="ml-2 text-sm text-muted">· TCGplayer market {money(ref)}</span> : null}</p>
                 ) : ref ? (
                   <p><span className="pp-price tabular font-display text-4xl font-extrabold text-ink">{money(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
                 ) : (
@@ -234,10 +235,10 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <CheckedAgo at={m?.updatedAt} />
             </div>
             <div className="mb-3"><EbayCallout offers={e.offers} productId={p.id} query={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} /></div>
-            <PriceTable offers={e.offers} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checkedAt={m?.updatedAt ?? null} />
+            <PriceTable {...shippedOffers(e.offers)} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checkedAt={m?.updatedAt ?? null} />
             {/* Fiverr usability review, 2026-11-25: "is this looking at all the pricing, or only the sites you get a commission from?" */}
             <p className="mt-2 text-xs text-muted">
-              Every store we track is listed, whether it pays us or not, cheapest first by total price including shipping. <Link className="link" href="/methodology">How we compare</Link>
+              Every store we track is listed, whether it pays us or not: cheapest first by total price where we know the shipping, then by item price. <Link className="link" href="/methodology">How we compare</Link>
             </p>
             {SITE.priceAlerts && <PriceAlert site={SITE.key} productId={p.id} prices={lowestByMarket(e.offers)} />}
             {/* TCGplayer's Cyber Weekend banner (lib/tcgplayer-cyber.ts): under the price table, 22 Nov to 1 Dec, labelled Ad. */}

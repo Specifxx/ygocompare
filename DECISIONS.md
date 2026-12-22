@@ -3743,3 +3743,23 @@ product's long name stood before it, and on 196 of 449 set pages the price did. 
 - **Set and pre-order pages** leave the set's name to the heading where saying it twice would push the first price out. With no US store in stock, an
   American reads TCGplayer's market price first, because it is a US price.
 - Titles, headings and descriptions are unchanged (title freeze to 25 Dec). `tests/answer-lines.test.ts`.
+
+## 2026-12-22: Prices with their shipping, and a table that agrees with the top of the page
+
+This site came back on 18 December while an old note still said it only redirects, so the passes of 18 to 22 December over the other sites on this
+engine skipped it. This brings over the ones that touch prices (Lorcana Compare #400, #402, #405, #417), with one rule added:
+
+- **Delivered totals** (Reddit feedback, 21 December). A store row carries the shipping DexCompare and MTG Compare measured at that store's own checkout
+  (`lib/store-shipping.ts`: one item at this price, a range where cities differ, never older than 30 days, never a typed rate). "Price + shipping" is the
+  default and "Item price" the other way; the visitor's choice is kept (`lib/ship-mode.ts`). A store whose shipping we don't know ranks after the totals we do
+  know. Until now it ranked as if it posted for free.
+- **Two shops can be the cheapest, and the table says which is which** (`bestNote`, `lowestItem` in `lib/price-rows.ts`). The big price, the first line and the
+  phone's "Cheapest in" block name the lowest ITEM price, because it is the one figure we have for every shop. On 352 of 1,638 product and country pairs
+  another shop has the lowest delivered total. There the tag reads "Best price delivered" (or "before shipping" when comparing by item), and the shop the page
+  names is marked "Lowest item price". A shop that wins both ways keeps the plain tag. No headline changed.
+- **eBay's 75% floor is read against the stores' lowest item price.** An eBay price far under the stores is taken for another product. Measured against the tagged
+  store's delivered total, a dear postage made a right eBay price look wrong.
+- The quick view puts the first buy button on a phone's first screen, the report form gives the sender a reference, `/embed` shows a product that exists.
+- Held until Google's freeze ends (26 December): type lists in release order, and links to the price widgets and the sale pages. Not taken over: the
+  folded "Questions" block (above).
+- Undo: `shippedOffers` in the product page and the quick view's route returns the offers as they came. Tests: `price-rows`, `store-shipping`, `reports-github`.

@@ -14,7 +14,8 @@ import { ago, money } from "@/lib/format";
 import { Flag } from "./Flag";
 import { goHref, subId, tagged } from "@/lib/affiliate";
 import { CartAddButton } from "./cart/CartAddButton";
-import { priceRows, totalCents } from "@/lib/price-rows";
+import { priceRows, totalCents, type ShipMode } from "@/lib/price-rows";
+import { setShipMode, useShipMode } from "@/lib/ship-mode";
 import { useMarket } from "./ClientPrefs";
 import { ReportPrice } from "./ReportForms";
 import { StoreVote } from "./StoreVote";
@@ -73,7 +74,7 @@ export function StockAge({ at }: { at: string | null | undefined }) {
   );
 }
 
-export function PriceTable({ offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, cartTitle, checkedAt }: { /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows, cheapest first; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string; /** when the prices were last checked (Meta.updatedAt): the fallback age for rows without their own checkedAt */ checkedAt?: string | null }) {
+export function PriceTable({ offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, cartTitle, checkedAt, shipTo }: { /** where each market's measured shipping was quoted to (lib/store-shipping.ts) */ shipTo?: Partial<Record<Market, string[]>>; /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows, cheapest first; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string; /** when the prices were last checked (Meta.updatedAt): the fallback age for rows without their own checkedAt */ checkedAt?: string | null }) {
   const { market, setMarket } = useMarket();
   const [showOut, setShowOut] = useState(false);
   // eBay, TCGplayer and Amazon lead the one table (owner, 2026-12-02), then the stores by delivered total; the cheapest row, whichever
@@ -81,12 +82,17 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
   // (owner, 2026-11-01), and with no Amazon price there is no row (owner, 2026-11-12); Amazon is never ranked and
   // never the cheapest. Both marketplaces keep the store row's thumbs and cart button (lib/cart-list.ts: manual lines
   // on their tagged links).
-  const { inStock, refs, outOfStock, stale, cheapest, display, pinned } = priceRows(offers, market);
+  // "Price + shipping" (default) or "Item price" (Reddit feedback, 2026-12-21; lib/ship-mode.ts): the paid rows stay pinned on top in both.
+  const mode = useShipMode();
+  const { inStock, refs, outOfStock, stale, cheapest, bestNote, lowestItem, display, pinned } = priceRows(offers, market, mode);
+  const measured = offers.some((o) => o.market === market && o.shippingMeasuredAt);
+  // The price a row shows: what the visitor chose to compare by.
+  const shownCents = (o: Offer) => (mode === "price" ? o.cents : totalCents(o));
   const rows = display;
   // A cheapest row that pays nothing gets a plain tag, not the loud highlight (lib/best-price.ts, owner 2026-11-18).
   const treatment = bestTreatment(cheapest, rows);
   const cur = CURRENCY[market];
-  const conv = (o: Offer) => (o.currency === cur ? null : Math.round((totalCents(o) / (fx[o.currency] ?? 1)) * (fx[cur] ?? 1)));
+  const conv = (o: Offer) => (o.currency === cur ? null : Math.round((shownCents(o) / (fx[o.currency] ?? 1)) * (fx[cur] ?? 1)));
   // DexCompare's conversion layout (its buy-click rate is the family's highest, ~44%): the market the prices are for is stated and
   // switchable right above the rows, the best price is the one loud button, every other row says "View deal".
   const storesIn = new Set(inStock.filter((o) => o.source !== "tcgplayer" && o.source !== "ebay").map((o) => o.source)).size;
@@ -95,8 +101,9 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
       <span>
         Prices for <Flag code={market} /> <b className="text-ink">{MARKET_LABEL[market]}</b>
         {storesIn > 0 && <> · {storesIn} store{storesIn === 1 ? "" : "s"} in stock</>}
-        {" · Sorted by total incl. shipping"}
+        {mode === "price" ? " · Sorted by item price" : measured ? " · Sorted by total where shipping is known" : " · Sorted by price, shipping at checkout"}
       </span>
+      {measured && !compact && !maxRows && <ShipModeSwitch mode={mode} />}
       {!compact && <span className="grid w-full grid-cols-6 gap-1 sm:flex sm:w-auto sm:flex-wrap" role="group" aria-label="Show prices for">
         {MARKETS.map((m) => (
           <button key={m} type="button" onClick={() => setMarket(m)} aria-pressed={m === market} className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-full border px-2 text-xs font-semibold transition-colors sm:min-h-10 sm:px-2.5 ${m === market ? "border-ink bg-ink text-surface" : "border-line bg-surface text-ink hover:border-ink/30"}`}>
@@ -161,7 +168,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
     return (
               <Fragment key={i}>
                 <tr className={`border-t border-line ${loud && !pinned.includes(o) ? "bg-open-soft/40" : ""} ${o.inStock || o.stale ? "" : "opacity-60"} ${best && inStock.length > 1 ? PIN_OUTLINE.cheapest : o.source === "ebay" && pinned.includes(o) ? PIN_OUTLINE.ebay : ""}`}>
-                  <td className="px-3 py-2.5">
+                  <td className="px-2 py-2.5 min-[360px]:px-3">
                     <span className="font-medium text-ink [overflow-wrap:anywhere]">{sourceName(o)}</span>
                     {o.source === "tcgplayer" ? <TcgSaleChip className="ml-2" /> : null}{" "}
                     {o.stale ? <StaleAge at={o.checkedAt ?? checkedAt} /> : o.inStock ? <StockAge at={o.checkedAt ?? checkedAt} /> : <span className="block text-xs text-muted sm:hidden">Out of stock</span>}
@@ -171,7 +178,8 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
                       <span className={compact ? "block" : "block sm:hidden"}><CartAddButton href={tagged(o.url, subId(o.market, `${page}_cart`, productId), { checkout: true })} productUrl={o.url} storeName={sourceName(o)} title={product ?? cartTitle ?? o.title} detail={o.printing && o.printing !== "Normal" ? o.printing : null} priceCents={o.cents} currency={o.currency} image={image} inline className="text-xs" /></span>
                     )}
                     {o.source === "ebay" && <span className="ad-pill ml-2">Ad</span>}
-                    {best && <BestPriceTag treatment={treatment} />}
+                    {best && <BestPriceTag treatment={treatment} note={bestNote} />}
+                    {o === lowestItem && <span className="block text-xs text-muted" data-lowest-item="">Lowest item price</span>}
                   </td>
                   <td className="hidden px-3 py-2.5 text-xs text-muted sm:table-cell">
                     {o.printing && o.printing !== "Normal" && <span className="tag mr-1">{o.printing}</span>}
@@ -179,27 +187,27 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
                     {o.stale && <span className="tag mr-1">Stale price</span>}
                     {!o.inStock && !o.stale && <span className="tag mr-1">Out of stock</span>}
                     {o.source === "tcgplayer" && <span>Lowest listing</span>}
-                    {o.shippingCents != null && <span>+{money(o.shippingCents, o.currency)} shipping</span>}
-                    {o.shippingCents != null && o.shippingCents > 0 && <span className="ml-1 font-semibold text-ink">· ≈ {money(o.cents + o.shippingCents, o.currency)} total</span>}
+                    {o.shippingCents != null && <span title={o.shippingMeasuredAt ? `One item at this price, measured at the store's own checkout${shipTo?.[market]?.length ? ` to ${shipTo[market]!.join(", ")}` : ""} on ${o.shippingMeasuredAt}. Before tax; the store's checkout is final.` : undefined}>{shipWords(o)}</span>}
+                    {/* the price column gives the total itself unless the visitor compares by item price */}
+                    {mode === "price" && o.shippingCents != null && (o.shippingMaxCents ?? o.shippingCents) > 0 && <span className="ml-1 font-semibold text-ink">· {shipSpan(o) ? "from" : "≈"} {money(totalCents(o), o.currency)} total</span>}
                   </td>
                   <td className="px-2 py-2.5 text-right font-semibold tabular-nums sm:px-3">
-                    {money(totalCents(o), o.currency)}
-                    <span className="block text-xs font-normal text-muted">
-                      {o.shippingCents != null ? `${money(o.cents, o.currency)} item${o.shippingCents > 0 ? ` + ${money(o.shippingCents, o.currency)} shipping` : " · free shipping"}` : `${money(o.cents, o.currency)} · + postage`}
-                    </span>
+                    {mode === "total" && shipSpan(o) && <span className="text-xs font-normal text-muted">from </span>}
+                    {money(shownCents(o), o.currency)}
+                    <span className="block text-xs font-normal text-muted">{shipLine(o, mode)}</span>
                     {c != null && <span className="block text-xs font-normal text-muted">{o.source === "tcgplayer" ? "" : "≈ "}{money(c, cur)}</span>}
-                    {isMarket(o) && cheapest && o !== cheapest && o.currency === cheapest.currency && totalCents(cheapest) > 0 && totalCents(o) > totalCents(cheapest) && (
-                      <span className="block text-xs font-normal text-muted">+{Math.round(((totalCents(o) - totalCents(cheapest)) / totalCents(cheapest)) * 100)}% vs cheapest</span>
+                    {isMarket(o) && cheapest && o !== cheapest && o.currency === cheapest.currency && shownCents(cheapest) > 0 && shownCents(o) > shownCents(cheapest) && (
+                      <span className="block text-xs font-normal text-muted">+{Math.round(((shownCents(o) - shownCents(cheapest)) / shownCents(cheapest)) * 100)}% vs cheapest</span>
                     )}
                   </td>
-                  <td className="py-2.5 pl-1 pr-2.5 text-right sm:px-3">
+                  <td className="py-2.5 pl-1 pr-2 text-right min-[360px]:pr-2.5 sm:px-3">
                     {/* The cart list (components/cart, owner 2026-11-06): an in-stock store row, beside its button. */}
                     <span className="inline-flex items-center justify-end gap-2">
                     {!compact && o.inStock && (
                       <CartAddButton href={tagged(o.url, subId(o.market, `${page}_cart`, productId), { checkout: true })} productUrl={o.url} storeName={sourceName(o)} title={product ?? cartTitle ?? o.title} detail={o.printing && o.printing !== "Normal" ? o.printing : null} priceCents={o.cents} currency={o.currency} image={image} className="hidden text-muted sm:inline-flex" />
                     )}
                     <a href={goHref(o, productId, pinned.includes(o) ? `${page}_pinned` : page)} rel="sponsored nofollow noopener" target="_blank" className={`min-h-11 whitespace-nowrap ${loud ? "btn-primary px-3 py-1.5" : o.inStock ? "btn-soft px-3 py-1.5" : "btn-ghost px-3 py-1.5 opacity-80"}`}>
-                      {loud ? "Buy now" : o.inStock ? "View deal" : "View"} <span aria-hidden="true">↗</span>
+                      {loud ? "Buy now" : o.inStock ? "View deal" : "View"} <span aria-hidden="true" className="max-[359px]:hidden">↗</span>
                     </a>
                     </span>
                   </td>
@@ -248,4 +256,46 @@ export function LocalPrice({ offers, fallbackUsd }: { offers: Offer[]; fallbackU
   const o = offers.find((x) => x.market === market && x.inStock);
   if (o) return <span>{money(o.cents, o.currency)}</span>;
   return <span>{money(fallbackUsd, "USD")}</span>;
+}
+
+/** The measured shipping differs from one address to another (lib/store-shipping.ts). */
+const shipSpan = (o: Offer) => o.shippingMaxCents != null && o.shippingMaxCents !== o.shippingCents;
+
+/** "+$8.99 shipping", "+$7.31–$13.69 shipping", "Free–$5.99 shipping", "Free shipping": a measured range stays a range. */
+function shipWords(o: Offer): string {
+  const min = o.shippingCents ?? 0;
+  const max = o.shippingMaxCents ?? min;
+  if (max === 0) return "Free shipping";
+  if (min === max) return `+${money(max, o.currency)} shipping`;
+  return min === 0 ? `Free–${money(max, o.currency)} shipping` : `+${money(min, o.currency)}–${money(max, o.currency)} shipping`;
+}
+
+/** The small line under a row's price: what the figure above it holds. With the total above it names the item price; with the item price above it, only the shipping. */
+function shipLine(o: Offer, mode: ShipMode): string {
+  if (o.shippingCents == null) return "shipping unknown";
+  const paid = (o.shippingMaxCents ?? o.shippingCents) > 0;
+  if (mode === "price") return paid ? shipWords(o) : "free shipping";
+  return `${money(o.cents, o.currency)} item${paid ? ` + ${shipWords(o).replace(/^\+/, "")}` : " · free shipping"}`;
+}
+
+/** "Price + shipping" / "Item price": how the stores under the pinned rows rank. */
+function ShipModeSwitch({ mode }: { mode: ShipMode }) {
+  const opt = (m: ShipMode, label: string) => (
+    <button
+      type="button"
+      aria-pressed={mode === m}
+      onClick={() => {
+        if (mode !== m) setShipMode(m);
+      }}
+      className={`inline-flex min-h-10 items-center rounded-full border px-2.5 text-xs font-semibold transition-colors ${mode === m ? "border-ink bg-ink text-surface" : "border-line bg-surface text-ink hover:border-ink/30"}`}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <span className="flex flex-wrap items-center gap-1" role="group" aria-label="Rank stores by">
+      {opt("total", "Price + shipping")}
+      {opt("price", "Item price")}
+    </span>
+  );
 }

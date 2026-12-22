@@ -15,7 +15,7 @@ export default function Methodology() {
         <li><b>eBay</b> — the cheapest matching Buy It Now listing (ungraded, no lots or proxies). eBay limits how often we can search, so every search goes to sealed product: every booster box, pack, tin and deck in the US, UK, Canada and Australia: every product daily in the US, and every two to three days elsewhere.</li>
         <li><b>Currencies</b> — store prices are shown as the store charges them. Converted figures (marked ≈) use the day&apos;s European Central Bank reference rate.</li>
       </ul>
-      <p>The store&apos;s checkout price is always final. Shipping is shown where the listing publishes it.</p>
+      <p>The store&apos;s checkout price is always final. Shipping is shown where the listing publishes it or where it was measured at the store&apos;s own checkout, for one item to a few cities in each country. A store whose shipping we don&apos;t know says so and ranks after the totals we do know; the “Item price” button compares by the item alone.</p>
     </StaticPage>
   );
 }
