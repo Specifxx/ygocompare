@@ -22,8 +22,10 @@ export const GUTTER_TILES = 10;
 /** Tiles per side. */
 export const PER_SIDE = 5;
 
-/** ON since 2026-12-06 (owner: side rails on the empty wide-screen sides of every TCG compare site). */
-export const GUTTER_ADS_ON = true;
+/** OFF (owner, 2026-12-21: side rails "too much of us, repels people"; 2026-12-22: "focus on maximising new users and retention ...
+ *  people might find ads annoying so we wanna eliminate"). Missed on 21 Dec because YGO had just been restored as its own site.
+ *  Code kept: set true to restore, only with the owner. */
+export const GUTTER_ADS_ON = false;
 
 export function GutterAds({ ads }: { ads: CardAds }) {
   if (!GUTTER_ADS_ON) return null;
