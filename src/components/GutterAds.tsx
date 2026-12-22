@@ -14,6 +14,7 @@ import type { AdTile, CardAds } from "@/lib/card-ads";
 import { goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { useMarket } from "./ClientPrefs";
+import { ADS_ON } from "@/lib/traffic-gate";
 
 /** The narrowest window with room for a rail beside the page's 1152px content (about 144px each): 1440px laptops up. */
 export const GUTTER_MIN = 1440;
@@ -25,7 +26,7 @@ export const PER_SIDE = 5;
 /** OFF (owner, 2026-12-21: side rails "too much of us, repels people"; 2026-12-22: "focus on maximising new users and retention ...
  *  people might find ads annoying so we wanna eliminate"). Missed on 21 Dec because YGO had just been restored as its own site.
  *  Code kept: set true to restore, only with the owner. */
-export const GUTTER_ADS_ON = false;
+export const GUTTER_ADS_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export function GutterAds({ ads }: { ads: CardAds }) {
   if (!GUTTER_ADS_ON) return null;

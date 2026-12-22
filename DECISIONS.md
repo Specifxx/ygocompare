@@ -3789,3 +3789,18 @@ the 26th: `lib/after-freeze.ts` holds the day, and the pages change by themselve
 - `/about` said the stores are "ranked by price only"; since #394 shipping counts where it was measured, and it says so (this one shows at once).
 - Not taken over: Lorcana's price table on `/sets` (450 sets here, and the page is a finder) and its MSRP notes: none is sourced here yet.
 - Titles, headings, descriptions and the first line are unchanged. Undo: `afterFreeze` returns false. `tests/type-list.test.ts`.
+
+## 2026-12-22: Ads and pop-ups wait for traffic (the traffic gate, late here)
+
+Owner, 19 Dec 2026: "tone it down, the pop-up ads and like even ads in general on our growing websites, until it reaches ... consistently 100 visitors a day ... the usual ads. And
+then pop-ups should be like 200 visitors a day consistently." The other growing sites got it that day (Gundam Compare #392). This site was left out as a redirect, so phones
+still had a TCGplayer strip under the products, the one ad block that was on.
+
+- **The switch.** RiftCompare's daily job (TCGEmpire `traffic-gates.yml`) reads each growing site's visitors and publishes on or off per site, no counts, to its `traffic-gates` branch.
+  This repo reads it once per build (`traffic-gate.cjs`, `next.config.js`); `lib/traffic-gate.ts` gives `ADS_ON` and `POPUPS_ON`, falling back to the committed
+  `lib/traffic-gate.json` (off). `ygo` was added to the job the same day.
+- **Every ad block and pop-up carries it** (`&& ADS_ON`, `&& POPUPS_ON`; `tests/traffic-gate.test.ts`). It only turns things off: a switch that is false stays false. The paid rows of a
+  price table, the quick view's eBay tiles, buy buttons and Premium are not ads here and are never switched.
+- **No tiles in the page while the gate is shut** (`pageAds`, `pageRailAds` in `lib/card-ads.ts`). The strips' product lists sat in every page's HTML for blocks nobody saw: 37 to
+  50 KB, more than a quarter of `/about` and `/preorders`.
+- The site switches on by itself at the first build after it passes a line. Never hand-edit the JSON to force ads on.

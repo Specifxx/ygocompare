@@ -23,7 +23,7 @@ import { TileGrid } from "@/components/ProductTile";
 import { JsonLd } from "@/components/JsonLd";
 import { AdSlot } from "@/components/AdSlot";
 import { InlineAds } from "@/components/InlineAds";
-import { adSearch, cardAds } from "@/lib/card-ads";
+import { adSearch, pageAds } from "@/lib/card-ads";
 import { amazonSearchUrls, goHref } from "@/lib/affiliate";
 import { TcgplayerCyberBanner } from "@/components/TcgplayerCyberBanner";
 import { tcgplayerSlugOf } from "@/lib/lines";
@@ -275,7 +275,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
       {/* The page's one ad block (owner, 2026-11-13): native and horizontal, below the price table and everything else; never beside a buy button. */}
       <CardStickyBuyBar offers={e.offers} productId={p.id} />
       {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds ads={cardAds({ setId: p.setId, kind: p.kind, exclude: p.id, fill: true, limit: 10 })} search={adSearch(set?.name, set)} page="card" />
+      <InlineAds ads={pageAds({ setId: p.setId, kind: p.kind, exclude: p.id, fill: true, limit: 10 })} search={adSearch(set?.name, set)} page="card" />
     </article>
   );
 }

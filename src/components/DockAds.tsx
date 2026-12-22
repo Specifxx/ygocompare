@@ -9,6 +9,7 @@ import { ebayTilesFor } from "@/lib/inline-ads";
 import { useMarket } from "./ClientPrefs";
 import { EbayWord } from "./EbayCallout";
 import { AdDock, DockGate, DockTile, DOCK_LINK, type DockSide } from "./AdDock";
+import { ADS_ON } from "@/lib/traffic-gate";
 
 // The phone dock's feed (owner, 2026-11-06). The side rails that used to share this file are gone (owner, 2026-11-13: one native
 // horizontal block inside the page instead, components/InlineAds.tsx). What stays is the dock on a narrow screen: the same eBay and
@@ -20,7 +21,7 @@ export const MAX_TILES = 10;
 const MIN_TILES = 2;
 
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale. DECISIONS.md, 2026-12-03. */
-export const DOCK_ADS_ON = false;
+export const DOCK_ADS_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export function DockAds(props: { ads: CardAds }) {
   if (!DOCK_ADS_ON) return null;

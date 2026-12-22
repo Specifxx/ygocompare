@@ -20,7 +20,7 @@ test("the strip keeps the rails' order (most popular first), photos only, up to 
 test("it shows only where the rails do not, from the rails' own sealed tiles, TCGplayer only, labelled, sponsored, never floating", async () => {
   const { PHONE_TCG_UNTIL, PHONE_TCG_ON } = await import("../src/components/PhoneTcgAds");
   const { GUTTER_MIN } = await import("../src/components/GutterAds");
-  assert.equal(PHONE_TCG_ON, true);
+  assert.equal(PHONE_TCG_ON, (await import("../src/lib/traffic-gate")).ADS_ON);
   assert.equal(PHONE_TCG_UNTIL, GUTTER_MIN, "the strip hands over to the rails at exactly their width");
   const s = code("src/components/PhoneTcgAds.tsx");
   assert.match(s, new RegExp(`min-\\[${GUTTER_MIN}px\\]:hidden`));

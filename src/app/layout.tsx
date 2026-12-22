@@ -36,7 +36,7 @@ import { DockAds } from "@/components/DockAds";
 import { GutterAds } from "@/components/GutterAds";
 import { SITE_TAKEOVER_ON, SiteTakeover } from "@/components/SiteTakeover";
 import { PhoneTcgProvider } from "@/components/PhoneTcgAds";
-import { adSearch, cardAds, sealedRailAds } from "@/lib/card-ads";
+import { adSearch, pageAds, pageRailAds } from "@/lib/card-ads";
 import { HeavyPopups } from "@/components/heavy/HeavyAds";
 import { AD_HEAVY } from "@/lib/ad-heavy";
 import { LayoutBanner } from "@/components/LayoutBanner";
@@ -83,7 +83,7 @@ export const viewport: Viewport = { themeColor: "#0c0a14", colorScheme: "dark li
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   // The side rails' sealed tiles, most popular first: the rails and the phone TCGplayer strip (PhoneTcgAds) read the same list.
-  const railTiles = sealedRailAds(14);
+  const railTiles = pageRailAds(14);
   return (
     // The boot scripts stamp data-theme and data-season on this element before React hydrates; React must not report that.
     <html lang="en" className={`${display.variable} ${sans.variable}`} data-festive={CHRISTMAS_FESTIVE_LAYER ? "on" : undefined} suppressHydrationWarning>
@@ -119,7 +119,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="page py-6">{children}</div>
             </PhoneTcgProvider>
             {/* The side rails (owner, 2026-12-06): two labelled TCGplayer tiles in each empty side of a wide window, from 1440px. */}
-            <LayoutBanner ads={cardAds({ limit: 10 })} search={adSearch()} />
+            <LayoutBanner ads={pageAds({ limit: 10 })} search={adSearch()} />
             <GutterAds ads={railTiles} />
           </main>
           {/* Advertisers' box (owner, 2026-12-07): approved company ads, drawn in the browser; nothing while there are none. */}
@@ -133,8 +133,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* The phone dock (the side rails are gone, owner 2026-11-13): eBay and TCGplayer tiles along the foot of a narrow screen, after a scroll. */}
           {/* Every page carries the dock and pop-up, whoever is visiting: Premium, account, sign-in, collection, watches and giveaway
               pages too (owner, 2026-12-02; the 2026-11-19 ad-free pages are gone). */}
-          <DockAds ads={cardAds({ limit: 10 })} />
-          {AD_HEAVY && !SITE_TAKEOVER_ON && <HeavyPopups tiles={cardAds({ limit: 10 }).tcgplayer} tcgplayerUrl={adSearch().tcgplayerUrl} />}
+          <DockAds ads={pageAds({ limit: 10 })} />
+          {AD_HEAVY && !SITE_TAKEOVER_ON && <HeavyPopups tiles={pageAds({ limit: 10 }).tcgplayer} tcgplayerUrl={adSearch().tcgplayerUrl} />}
           {/* The phone bottom nav (BottomNav.tsx, owner 2026-11-18): SITE.bottomNav "optin" (?bn=1 only), "on" or "off" (the rollback). */}
           {(SITE.bottomNav ?? "off") !== "off" && <BottomNav mode={SITE.bottomNav ?? "off"} />}
         </PrefsProvider>

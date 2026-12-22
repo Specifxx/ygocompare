@@ -6,9 +6,10 @@ import { usePathname } from "next/navigation";
 import { InlineAds, type InlineSearch } from "./InlineAds";
 import type { CardAds } from "@/lib/card-ads";
 import { pageOwnsBanner } from "@/lib/ad-pages";
+import { ADS_ON } from "@/lib/traffic-gate";
 
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale. DECISIONS.md, 2026-12-03. */
-export const LAYOUT_BANNER_ON = false;
+export const LAYOUT_BANNER_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export function LayoutBanner(props: { ads: CardAds; search: InlineSearch }) {
   if (!LAYOUT_BANNER_ON) return null;
