@@ -79,6 +79,16 @@ async function main() {
         return { status: "warn", detail: "data/shipping/borrowed.json missing — Best Basket has no store shipping" };
       }
     }),
+    // Bing (and Copilot, Yahoo and DuckDuckGo, which read its index) hears of changed pages after each release (scripts/indexnow-submit.ts).
+    // Amber, never red: a wait that never sees the release live, or a key IndexNow refuses, only slows those engines down.
+    check("Bing ping", async () => {
+      let at = "";
+      try {
+        at = (JSON.parse(fs.readFileSync(path.join(process.cwd(), "data/state/indexnow.json"), "utf8")) as { at: string }).at;
+      } catch {}
+      const h = (Date.now() - Date.parse(at)) / 3_600_000;
+      return h < 72 ? { status: "ok", detail: `last accepted ${h.toFixed(1)}h ago` } : { status: "warn", detail: `no ping accepted ${at ? `since ${at}` : "yet"}: check the IndexNow steps of the Refresh prices workflow` };
+    }),
     // The Compare Empire network feed (scripts/family-sync.ts): sisters' "Also in this cluster"
     // blocks read it from GitHub, so a stale one silently empties their tiles for this site.
     check("Family feed", async () => {

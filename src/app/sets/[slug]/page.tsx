@@ -1,4 +1,7 @@
-import { setPageAsksIndex } from "@/lib/index-asks";
+import { setListing } from "@/lib/index-asks";
+import { robotsFor } from "@/lib/robots-meta";
+import { byMarket, setAnswer } from "@/lib/answer-lines";
+import { AnswerLine } from "@/components/AnswerLine";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -7,7 +10,7 @@ import { canon } from "@/lib/site";
 import { historyThrough, priceOf, refCents, setBySlug, summaryOf } from "@/lib/data";
 import { setRead } from "@/lib/buyer-read";
 import { money } from "@/lib/format";
-import { preorderSetList, sealedInSet } from "@/lib/hubs";
+import { preorderSetList, sealedInSet, setAnswerInput } from "@/lib/hubs";
 import { isPreorder, longDate, preorderPath } from "@/lib/preorders";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { shortName } from "@/lib/names";
@@ -39,7 +42,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     title,
     description: `${s.name} booster box, pack and sealed prices at every store we track: ${count} sealed product${count === 1 ? "" : "s"}, the cheapest in-stock price in the US, UK, Canada and Australia, beside TCGplayer, eBay and Amazon. Updated daily.`,
     ...canon(`/sets/${s.slug}`),
-    ...(setPageAsksIndex(s) ? {} : { robots: { index: false, follow: true } }),
+    ...robotsFor(setListing(s)),
     openGraph: { ...canon(`/sets/${s.slug}`).openGraph, title: title.absolute },
   };
 }
@@ -55,6 +58,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
   const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : null;
   const others = listed.filter((x) => x.id !== s.id).slice(0, 12);
   const guides = postsAbout([s.name, s.code]).slice(0, 4);
+  const answer = setAnswerInput(s);
   // "<set> prices at a glance", from the set's own products (lib/buyer-read.ts setRead, 2026-11-23 SEO quality pass):
   // stores only (never eBay, TCGplayer or Amazon), each market's cheapest in its own currency.
   const glance = setRead({
@@ -91,9 +95,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
           <p className="eyebrow">{s.upcoming ? "Upcoming" : "Released"}{s.releasedOn ? ` ${longDate(s.releasedOn)}` : ""}</p>
           <h1 className="mt-2 list-h1 font-display text-3xl font-bold tracking-tight sm:text-5xl">{s.name} booster box &amp; sealed prices</h1>
           <ShareButton path={`/sets/${s.slug}`} name={`${s.name} prices`} medium="set" text={`${s.name}: every price compared on ${SITE.name}`} className="mt-3" />
-          <p className="mt-3 text-sm text-muted">
-            {sealed.length} sealed product{sealed.length === 1 ? "" : "s"}, compared across every store we track, TCGplayer, eBay and Amazon.
-          </p>
+          <AnswerLine lines={byMarket((m) => setAnswer(answer, m))} tail={`${sealed.length} sealed product${sealed.length === 1 ? "" : "s"} compared.`} className="mt-3 max-w-3xl text-sm text-muted" />
           {preorderSetList().some((x) => x.id === s.id) && (
             <p className="mt-3 text-sm"><Link className="link font-semibold" href={preorderPath(s)}>{isPreorder(s) ? `${s.name} pre-order prices at every store →` : `${s.name} booster box prices at every store →`}</Link></p>
           )}

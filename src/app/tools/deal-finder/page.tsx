@@ -5,6 +5,8 @@ import { dealRows } from "@/lib/tools";
 import { shortName } from "@/lib/names";
 import { DealFinder } from "./DealFinder";
 import { ShareButton } from "@/components/ShareButton";
+import { AnswerParts } from "@/components/AnswerLine";
+import { dealLine } from "@/lib/home-line";
 
 export const revalidate = 86400; // data only changes with a release (DECISIONS.md, "Vercel cost")
 export const metadata: Metadata = {
@@ -22,6 +24,7 @@ export default function Page() {
     <div>
       <h1 className="page-h1">{SITE.gameShort} Deal Finder</h1>
       <ShareButton path="/tools/deal-finder" name={`${SITE.gameShort} Deal Finder`} medium="tool" text={`${rows.length} listings in stock below TCGplayer market today, on ${SITE.name}`} className="mt-3" />
+      <p data-answer="" className="page-sub"><AnswerParts parts={dealLine()} /></p>
       <p className="page-sub">{rows.length} in-stock listings 8–60% under TCGplayer market right now. <Link href="/methodology" className="link">How it works</Link></p>
       <DealFinder rows={rows} />
     </div>

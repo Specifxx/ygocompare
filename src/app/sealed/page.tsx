@@ -9,6 +9,8 @@ import { SEALED_ORDER as ORDER, SEALED_PLURAL as PLURAL, sealedHref } from "@/li
 import Link from "@/components/Link";
 import { TileGrid } from "@/components/ProductTile";
 import { SealedSearch } from "@/components/SealedSearch";
+import { AnswerLine } from "@/components/AnswerLine";
+import { homeLine } from "@/lib/home-line";
 
 export const revalidate = 86400; // data only changes with a release (DECISIONS.md, "Vercel cost")
 export const metadata: Metadata = {
@@ -28,7 +30,8 @@ export default function Sealed() {
     <div className="flex flex-col gap-8 sm:gap-16">
       <header>
         <h1 className="list-h1 font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} booster box and sealed prices</h1>
-        <p className="mt-3 text-sm text-muted">The most popular products of each type. <Link href="/methodology" className="link">How it works</Link></p>
+        <AnswerLine lines={homeLine()} className="mt-3 max-w-3xl text-sm text-muted" />
+        <p className="mt-1 text-sm text-muted">The most popular products of each type. <Link href="/methodology" className="link">How it works</Link></p>
         {types.length > 1 && (
           <nav aria-label="Product types" className="mt-3">
             {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}

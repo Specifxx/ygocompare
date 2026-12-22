@@ -31,6 +31,8 @@ import { Section } from "@/components/Section";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { rankBy, rankProducts } from "@/lib/home-demand";
 import { MascotGuide } from "@/components/MascotGuide";
+import { AnswerLine } from "@/components/AnswerLine";
+import { homeLine } from "@/lib/home-line";
 
 // The homepage leads with "<game> Booster Box Prices" (sealed only since 2026-11-06) and the number of stores compared.
 export function generateMetadata(): Metadata {
@@ -102,6 +104,7 @@ export default function Home() {
     (d) => d.p,
   ).slice(0, 8);
   const storeCount = SITE.stores.length;
+  const line = homeLine();
   // The hero's one pill: the Christmas gift guide in its season (owner, 2026-11-12), else the release on pre-order.
   const xmas = seasonMarkupLive("christmas");
   const preorder = openPreorder();
@@ -240,9 +243,16 @@ export default function Home() {
         <h1 className="hero-h1 rise-solid">
           <span className="text-brand">{SITE.gameShort}</span> Booster Box Prices
         </h1>
-        <p className="hero-sub rise" style={riseAt(1)}>
-          Buy {SITE.gameShort} sealed at the best price: today&rsquo;s prices from TCGplayer, eBay, Amazon and {storeCount} stores, in your own currency.
-        </p>
+        {/* A price first (2026-12-22, lib/home-line.ts): this is the page ChatGPT opens most, and it keeps about 200 characters from the h1. */}
+        <div className="rise" style={riseAt(1)}>
+          {line.US ? (
+            <AnswerLine lines={line} tail={`TCGplayer, eBay, Amazon and ${storeCount} stores compared, in your own currency.`} className="hero-sub" />
+          ) : (
+            <p className="hero-sub">
+              Buy {SITE.gameShort} sealed at the best price: today&rsquo;s prices from TCGplayer, eBay, Amazon and {storeCount} stores, in your own currency.
+            </p>
+          )}
+        </div>
         <div className="hero-search rise" style={riseAt(2)}>
           <SearchBox big />
         </div>

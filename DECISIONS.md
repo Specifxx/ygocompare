@@ -3671,3 +3671,43 @@ shops may pay on results through their own affiliate programme. Prices only chan
 After the pop-ups (2026-12-20) and the top banner (2026-12-21), a live check of every site still found cards that open on their own
 over the page. Off here behind a hard `false`: the sign-in slide in the corner (`SIGNIN_CORNER_ON`) and the return and leave nudge cards (`RETURN_CARD_ON`, `LEAVE_CARD_ON`). What stays: ads inside the page (price-table rows, in-page rows and
 strips), the bottom nav, the product page's buy bar, and alerts or sign-in a visitor asks for. Turn any back on only with the owner.
+
+## 2026-12-22: Written for AI assistants too: the first line is the answer, and three other things the sister sites got today
+
+Owner: "Im starting to realise how important AEO is so we need to focus" and "we need ai agents to come to our websites first before
+going directly to the merchant". The other card sites got this on 22 December; YGO Compare was left out by mistake, because an old note
+still said it only redirects to TCG Prices. Ported from Lorcana Compare (#407, #408, #410, #412) and TCG Prices (tcgcompare #484 to #498).
+
+- **The first line under the heading.** Free ChatGPT answers mostly from OpenAI's own index: a page's address, its title and about 200
+  characters from the heading on. Those characters were a count or a slogan here. The home page, All sealed, each product type, the list of
+  sets, every set, the pre-order pages, every product, the movers, the Hot 100, the Deal Finder and the sale pages now open with one
+  sentence that holds a price, the store, the country, the day it was read and our name (`lib/answer-lines.ts`, `lib/home-line.ts`,
+  `components/AnswerLine.tsx`). It is in the visitor's own market, and the longest of the six lines holds the height, so nothing moves.
+  - Only prices the page already shows: never TCGplayer, eBay or Amazon as the store, never converted, never a stale or sold-out row, a
+    pre-order only before release. The home and type lines name the product people open most, never "the cheapest box" (that is a mini box or
+    a misread listing), and only when a second store asks at most a fifth more. Sale pages name the most wanted deals, not the widest gaps.
+  - They say "in US stores" and "store price", not "the cheapest price": on 198 of the 271 US products a store has in stock, TCGplayer or eBay is
+    lower, and the product page's big price says so right above the line.
+  - A name keeps the edition ("Booster Box [1st Edition]") and drops only its set's words, compared word by word: TCGplayer writes the set
+    "The Legend of Blue Eyes White Dragon" and its products "Blue-Eyes".
+  - Titles, headings, meta descriptions and links are unchanged (Google's freeze to 25 December).
+- **An AI reader that opens a buy link lands on our product page** (`lib/ai-reader.ts`, `app/go/route.ts`). The redirect picks by visitor, and
+  the owner chose that on his card ("Yes, send AI readers to our page", 22 December). Readers only: ChatGPT-User, OAI-SearchBot, Claude-User
+  and the like. A person, and a browser an assistant drives for one person, still goes to the shop through our campaign. `/go` is
+  disallowed in robots.txt and noindex, so no search result changes. To undo it, delete the `isAiReader` line in the route.
+- **Pages held back because of Google are held back from Google only** (`lib/robots-meta.ts`, `productListing` and `setListing` in
+  `lib/index-asks.ts`). A product needs three stores to be listed since Google's November update; one with two stores said noindex to Bing,
+  ChatGPT and Brave as well. 228 products and 67 set pages now say it to Googlebot by name and are open to the rest. Google's own list and
+  the sitemap did not move by one page. Under two stores, and pack inserts: still nobody. To undo it, return "nobody" for "not-google".
+- **Bing hears about a page when it is live, and again when it says something new** (`scripts/indexnow-submit.ts`, `scripts/wait-release.sh`).
+  Every address of the sitemap went out four times a day, changed or not, before the release was built; engines stop listening to that, and new
+  words were not on the page yet. Now each page goes once, and again when its first line, its price (5%) or its guide changes. The first runs
+  send all of them once more, 1,000 a run, so the ten days after the comeback (above) are covered. The record is `data/state/indexnow.json`; the ops check
+  "Bing ping" is amber after three days without an accepted ping.
+- **Shops that take or post no orders are no longer the cheapest** (`lib/import/closed-shops.ts`). DexCompare's and MTG Compare's imports
+  read each shop's own pages and publish the ones that say so; TCG Prices, WargameCompare and OP Compare read that list already. Five of
+  them were here with 74 in-stock rows, and the cheapest or the only store on 16 products. Their rows are written as sold out. A list that is missing or over 72
+  hours old closes nobody.
+- Not taken over: Lorcana's folded "Questions" block on the product page. "Is it worth it?" says the same from the same data, and the owner
+  wants less text on a page, not more.
+- Read about 5 January: ChatGPT visitors for each page it opened. Tests: `answer-lines`, `ai-reader`, `robots-meta`, `indexnow`, `closed-shops`.

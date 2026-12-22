@@ -3,7 +3,9 @@ import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
 import { priceOf, refCents } from "@/lib/data";
-import { preorderSetList, sealedInSet } from "@/lib/hubs";
+import { boosterBox, preorderSetList, sealedInSet, setAnswerInput } from "@/lib/hubs";
+import { byMarket, preordersAnswer } from "@/lib/answer-lines";
+import { AnswerLine } from "@/components/AnswerLine";
 import { daysUntil, isPreorder, longDate, preorderPath } from "@/lib/preorders";
 import { fitTitle } from "@/lib/seo-title";
 import { PREORDER_COPY } from "@/content/preorders";
@@ -31,9 +33,10 @@ export default function Preorders() {
   const list = preorderSetList();
   const upcoming = list.filter((s) => isPreorder(s));
   const recent = list.filter((s) => !isPreorder(s));
+  const answers = upcoming.map(setAnswerInput);
   const card = (s: (typeof list)[number]) => {
     const sealed = sealedInSet(s.id);
-    const box = sealed.find((p) => p.sealedType === "Booster Box") ?? sealed[0];
+    const box = boosterBox(sealed) ?? sealed[0];
     const stores = new Set(sealed.flatMap((p) => priceOf(p.id).offers.filter((o) => o.source !== "tcgplayer" && o.source !== "ebay").map((o) => o.source))).size;
     const days = daysUntil(s.releasedOn);
     return (
@@ -57,6 +60,7 @@ export default function Preorders() {
       <header>
         <p className="eyebrow mb-2">Pre-order tracker · updated daily</p>
         <h1 className="page-h1">{SITE.gameShort} pre-orders</h1>
+        <AnswerLine className="page-sub" lines={byMarket((m) => preordersAnswer(answers, m))} />
         {PREORDER_COPY.intro && <p className="page-sub" dangerouslySetInnerHTML={{ __html: PREORDER_COPY.intro }} />}
       </header>
       {upcoming.length > 0 && (

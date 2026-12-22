@@ -11,6 +11,8 @@ import { sealedHubs } from "@/lib/hubs";
 import { rankProducts } from "@/lib/home-demand";
 import { FilterGrid } from "@/components/FilterGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { AnswerLine } from "@/components/AnswerLine";
+import { typeLine } from "@/lib/home-line";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -38,8 +40,9 @@ export default function SealedHub({ params }: { params: { type: string } }) {
       <header>
         <Breadcrumbs items={[{ name: "Sealed", href: "/sealed" }, { name: h.label }]} />
         <h1 className="list-h1 font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} {h.label.toLowerCase()}</h1>
-        {/* One line plus "How it works" (owner's UX review, 2026-11-23, P1 14). */}
-        <p className="mt-3 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. <Link href="/methodology" className="link">How it works</Link></p>
+        {/* Today's price first (2026-12-22), then one line plus "How it works" (owner's UX review, 2026-11-23, P1 14). */}
+        <AnswerLine lines={typeLine(items)} className="mt-3 max-w-3xl text-sm text-muted" />
+        <p className="mt-1 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. <Link href="/methodology" className="link">How it works</Link></p>
         {others.length > 0 && (
           <nav aria-label="Other product types" className="mt-3">
             {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}

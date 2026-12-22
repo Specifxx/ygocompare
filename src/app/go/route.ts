@@ -6,7 +6,9 @@
 import { NextResponse } from "next/server";
 import { SITE } from "@/site.config";
 import { subId, tagged } from "@/lib/affiliate";
+import { isAiReader } from "@/lib/ai-reader";
 import { looksLikeBot, stripAffiliateParams } from "@/lib/bot-click";
+import { productById } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +18,15 @@ const ALLOWED = [
   /(^|\.)amazon\.(com|co\.uk|ca|com\.au|de)$/i,
   ...[...SITE.stores, ...(SITE.kits?.stores ?? [])].map((s) => new RegExp(`(^|\\.)${new URL(s.base).hostname.replace(/^www\./, "").replace(/\./g, "\\.")}$`, "i")),
 ];
+
+/** An AI reader's answer: our page of the product the link stands beside, else the home page. Same host, never the shop. */
+function toOurPage(pid: number | null, base: string) {
+  const p = pid ? productById(pid) : undefined;
+  const res = NextResponse.redirect(new URL(p ? `/card/${p.slug}` : "/", base), 302);
+  res.headers.set("X-Robots-Tag", "noindex, nofollow");
+  res.headers.set("Cache-Control", "private, no-store");
+  return res;
+}
 
 export function GET(req: Request) {
   const u = new URL(req.url);
@@ -28,6 +39,9 @@ export function GET(req: Request) {
   const pid = Number(u.searchParams.get("p")) || null;
   const page = (u.searchParams.get("from") ?? "").slice(0, 40) || null;
   const market = (u.searchParams.get("m") ?? "").slice(0, 4) || null;
+  // An AI service reading for an answer or an index gets the page every shop's price is on (owner, 2026-12-22; lib/ai-reader.ts).
+  // Everything else is as before: people and the agents that act for them go to the shop.
+  if (isAiReader(req.headers)) return toOurPage(pid, req.url);
   // BUG-01 (2026-12-02): buy links go to the product page, never to the cart. The old `c=1` flag is ignored (an old link
   // keeps working, landing on the product page); only the cart feature asks tagged() for a cart link, never /go.
   // A bot still reaches the shop, untagged, so the affiliate network never counts it as our click (lib/bot-click.ts).
@@ -43,6 +57,6 @@ export function GET(req: Request) {
 // tagged, so it cannot reach an affiliate network as our click.
 export function HEAD(req: Request) {
   const headers = new Headers(req.headers);
-  headers.set("user-agent", "HEAD-probe bot");
+  if (!isAiReader(headers)) headers.set("user-agent", "HEAD-probe bot");
   return GET(new Request(req.url, { method: "GET", headers }));
 }
