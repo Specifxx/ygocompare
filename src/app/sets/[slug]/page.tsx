@@ -58,6 +58,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
   const older = i >= 0 && i < listed.length - 1 ? listed[i + 1] : null;
   const others = listed.filter((x) => x.id !== s.id).slice(0, 12);
   const guides = postsAbout([s.name, s.code]).slice(0, 4);
+  const heading = `${s.name} booster box & sealed prices`;
   const answer = setAnswerInput(s);
   // "<set> prices at a glance", from the set's own products (lib/buyer-read.ts setRead, 2026-11-23 SEO quality pass):
   // stores only (never eBay, TCGplayer or Amazon), each market's cheapest in its own currency.
@@ -93,9 +94,9 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         <Breadcrumbs items={[{ name: "Sets", href: "/sets" }, { name: s.name }]} />
         <header>
           <p className="eyebrow">{s.upcoming ? "Upcoming" : "Released"}{s.releasedOn ? ` ${longDate(s.releasedOn)}` : ""}</p>
-          <h1 className="mt-2 list-h1 font-display text-3xl font-bold tracking-tight sm:text-5xl">{s.name} booster box &amp; sealed prices</h1>
+          <h1 className="mt-2 list-h1 font-display text-3xl font-bold tracking-tight sm:text-5xl">{heading}</h1>
           <ShareButton path={`/sets/${s.slug}`} name={`${s.name} prices`} medium="set" text={`${s.name}: every price compared on ${SITE.name}`} className="mt-3" />
-          <AnswerLine lines={byMarket((m) => setAnswer(answer, m))} tail={`${sealed.length} sealed product${sealed.length === 1 ? "" : "s"} compared.`} className="mt-3 max-w-3xl text-sm text-muted" />
+          <AnswerLine lines={byMarket((m) => setAnswer(answer, m, heading))} tail={`${sealed.length} sealed product${sealed.length === 1 ? "" : "s"} compared.`} className="mt-3 max-w-3xl text-sm text-muted" />
           {preorderSetList().some((x) => x.id === s.id) && (
             <p className="mt-3 text-sm"><Link className="link font-semibold" href={preorderPath(s)}>{isPreorder(s) ? `${s.name} pre-order prices at every store →` : `${s.name} booster box prices at every store →`}</Link></p>
           )}

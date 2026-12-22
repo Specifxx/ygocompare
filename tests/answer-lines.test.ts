@@ -48,13 +48,26 @@ test("each market reads its own stores in its own currency, and one with none sa
   // An Australian row priced in US dollars is not an Australian price, and a reader abroad is told whose dollars they are.
   assert.equal(partsText(lines.AU!), `${US} found no Australian store with ${G} in stock on 21 December 2026. In the US: Booster Box US$40.99 at Shop A. TCGplayer's market price: Booster Box US$99.99.`);
   assert.equal(line(set([p("Booster Box", [], undefined, null)]), "SG"), `${US} found no Singapore store with ${G} in stock on 21 December 2026.`);
-  assert.equal(line(set([p("Booster Box", NEVER)])), `${US} found no US store with ${G} in stock on 21 December 2026. TCGplayer's market price: Booster Box $99.99.`);
+  // To an American TCGplayer's price is a US price, so it answers first.
+  assert.equal(line(set([p("Booster Box", NEVER)])), `TCGplayer's market price for ${G} on 21 December 2026: Booster Box $99.99. No US store ${US} checks has any of it in stock.`);
 });
 
 test("before release every row is a pre-order, whether or not the store says so", () => {
   const box = p("Booster Box", [o("a", 6500), o("b", 6000, "US", { preorder: true })]);
   assert.equal(line(set([box], { upcoming: true })), `Cheapest ${G} pre-orders in US stores, checked by ${US} on 21 December 2026: Booster Box $60.00 at Shop B.`);
-  assert.match(line(set([p("Booster Box", [])], { upcoming: true })), /found no US store with .* open for pre-order on /);
+  assert.match(line(set([p("Booster Box", [])], { upcoming: true })), /^TCGplayer's market price for .* No US store .* checks has any of it open for pre-order\.$/);
+  assert.match(line(set([p("Booster Box", [], undefined, null)], { upcoming: true })), /found no US store with .* open for pre-order on /);
+});
+
+test("a set whose long name the heading has just said leaves it there, so the price is not pushed out of what an index keeps", () => {
+  const long = "THE CHRONICLES DECK: The Fallen & The Virtuous (All-Foil Edition)";
+  const heading = `${long} booster box & sealed prices`;
+  const i = set([p("Deck", [o("a", 1600)], `${long} Deck`)], { set: long });
+  assert.equal(partsText(setAnswer(i, "US", heading)), `Cheapest prices in US stores, checked by ${US} on 21 December 2026: Deck $16.00 at Shop A.`);
+  assert.equal(partsText(setAnswer({ ...i, products: [p("Deck", [], `${long} Deck`)] }, "US", heading)), `TCGplayer's market price on 21 December 2026: Deck $99.99. No US store ${US} checks has any of it in stock.`);
+  assert.ok(line(i).startsWith(`Cheapest ${withGame(long)} prices in US stores`), "alone, as in the page's questions, it is named");
+  const short = set([p("Booster Box", [o("a", 4099)])]);
+  assert.equal(partsText(setAnswer(short, "US", `${SET} booster box & sealed prices`)), line(short), "a short name is said again");
 });
 
 test("the pre-order hub names the soonest release a store here takes orders for", () => {
@@ -100,13 +113,21 @@ test("the list of sets opens with the newest one that is out", () => {
 const product = (offers: Offer[], market: Market = "US", extra: { upcoming?: boolean; refCents?: number | null } = {}) =>
   partsText(productAnswer({ name: `${SET} Booster Box`, upcoming: false, refCents: 5000, offers, day: DAY, storeName, ...extra }, market));
 
-test("a product page says who checked, on which day, and the cheapest store in the reader's own market", () => {
-  assert.equal(product([...NEVER, o("a", 4299), o("b", 4099)]), `Checked by ${US} on 21 December 2026: the cheapest store price for ${SET} Booster Box in the US is $40.99 at Shop B, one of 2 stores with it in stock.`);
-  assert.equal(product([o("co", 4099)]), `Checked by ${US} on 21 December 2026: the cheapest store price for ${SET} Booster Box in the US is $40.99 at Wilson Trading Card Co.`);
-  assert.equal(product([o("a", 4099)], "UK"), `Checked by ${US} on 21 December 2026: no UK store has ${SET} Booster Box in stock. In the US: US$40.99 at Shop A.`);
-  assert.equal(product(NEVER), `Checked by ${US} on 21 December 2026: no store we read has ${SET} Booster Box in stock. TCGplayer's market price is $50.00.`);
-  assert.equal(product([], "US", { refCents: null }), `Checked by ${US} on 21 December 2026: no store we read has ${SET} Booster Box in stock.`);
-  assert.match(product([o("a", 6000, "US", { preorder: true })], "US", { upcoming: true }), /the cheapest store pre-order for .* is \$60\.00 at Shop A\.$/);
+const LEAD = `Checked by ${US} on 21 December 2026: `;
+
+test("a product page says who checked, the day, the price and the store before the name its heading has just said", () => {
+  assert.equal(product([...NEVER.slice(1), o("a", 4299), o("b", 4099)]), `${LEAD}$40.99 at Shop B is the cheapest in-stock price in US stores for ${SET} Booster Box. 2 stores have it in stock.`);
+  assert.equal(product([o("a", 4099)]), `${LEAD}$40.99 at Shop A is the cheapest in-stock price in US stores for ${SET} Booster Box. 1 store has it in stock.`);
+  assert.equal(product([o("a", 6000, "US", { preorder: true })], "US", { upcoming: true }), `${LEAD}$60.00 at Shop A is the cheapest pre-order price in US stores for ${SET} Booster Box. 1 store has it open for pre-order.`);
+});
+
+test("TCGplayer's lower price stands beside the store's, and answers when no store here has the product; it is never a store", () => {
+  assert.equal(product([o("tcgplayer", 3900), o("a", 4099)]), `${LEAD}$40.99 at Shop A ($39.00 on TCGplayer) is the cheapest in-stock price in US stores for ${SET} Booster Box. 1 store has it in stock.`);
+  assert.equal(product([o("tcgplayer", 4500), o("a", 4099)]), product([o("a", 4099)]), "a dearer one is left to the table");
+  assert.equal(product([o("tcgplayer", 3900), o("co", 3500, "UK")]), `${LEAD}$39.00 on TCGplayer. No US store we read has ${SET} Booster Box in stock. In the UK: £35.00 at Wilson Trading Card Co.`);
+  assert.equal(product([o("a", 4099)], "UK"), `${LEAD}US$40.99 at Shop A in the US. No UK store we read has ${SET} Booster Box in stock.`);
+  assert.equal(product([o("ebay", 90), o("amazon", 80)]), `${LEAD}no store we read has ${SET} Booster Box in stock. TCGplayer's market price is $50.00.`);
+  assert.equal(product([], "US", { refCents: null }), `${LEAD}no store we read has ${SET} Booster Box in stock.`);
 });
 
 const box = (label: string, offers: Offer[], of = SET): WantedProduct => ({ name: `${withGame(of)} ${label}`, label, offers });
@@ -164,7 +185,7 @@ test("the line is plain text in the HTML, the US one first, and the longest of t
 });
 
 test("nothing but the share button stands between the heading and the line", () => {
-  for (const page of ["page", "preorders/page", "preorders/[slug]/page", "sets/page", "sets/[slug]/page", "sealed/page", "sealed/[type]/page"]) {
+  for (const page of ["page", "preorders/page", "preorders/[slug]/page", "sets/page", "sets/[slug]/page", "sealed/page", "sealed/[type]/page", "card/[slug]/page"]) {
     const src = readFileSync(`src/app/${page}.tsx`, "utf8");
     const between = src.slice(src.indexOf("</h1>") + 5, src.indexOf("<AnswerLine"));
     assert.ok(src.includes("</h1>") && between.length > 0, `${page} has both`);
