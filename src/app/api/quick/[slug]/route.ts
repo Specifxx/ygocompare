@@ -7,6 +7,8 @@
 import { NextResponse } from "next/server";
 import { historyOf, meta, priceOf, productBySlug, setById, storeLowsOf, historyThrough } from "@/lib/data";
 import { imageAt } from "@/lib/image";
+import { isPreorder } from "@/lib/preorders";
+import { productOffers } from "@/lib/stock-words";
 import { shippedOffers } from "@/lib/store-shipping";
 import { shortName } from "@/lib/names";
 import { adSearch, cardAds } from "@/lib/card-ads";
@@ -25,11 +27,12 @@ export const dynamic = "force-dynamic";
 export function GET(_req: Request, { params }: { params: { slug: string } }) {
   const p = productBySlug(params.slug);
   if (!p) return NextResponse.json({ error: "not found" }, { status: 404, headers: { "Cache-Control": "public, s-maxage=21600" } });
+  const set = setById(p.setId);
   return NextResponse.json(
     {
       id: p.id,
-      // Store rows carry their measured shipping (lib/store-shipping.ts), as on the card page.
-      ...shippedOffers(priceOf(p.id).offers),
+      // Store rows carry their measured shipping (lib/store-shipping.ts), as on the card page; before release every row is a pre-order (lib/stock-words.ts).
+      ...shippedOffers(productOffers(priceOf(p.id).offers, !!set && isPreorder(set))),
       fx: meta()?.fx ?? { USD: 1 },
       // When the prices were last checked (Meta.updatedAt): the quick view's rows show "In stock as of …" from it (BUG-08).
       checkedAt: meta()?.updatedAt ?? null,
@@ -41,7 +44,7 @@ export function GET(_req: Request, { params }: { params: { slug: string } }) {
       amazon: p.kind === "sealed" && amazonCarries(p) ? amazonLinks(p.id, shortName(p.name)) : null,
       // As the tile sends them (ProductTile.tsx), for a quick view opened from a plain link.
       name: shortName(p.name),
-      sub: [setById(p.setId)?.name, p.number].filter(Boolean).join(" · "),
+      sub: [set?.name, p.number].filter(Boolean).join(" · "),
       img: p.image ? imageAt(p.image, "400w") : null,
       // The same small eBay + TCGplayer pair the card page shows under its price (owner, 2026-11-03: the ads live on card pages and in the quick view, nowhere else).
       ads: cardAds({ setId: p.setId, kind: p.kind, exclude: p.id, fill: true, limit: 6 }),

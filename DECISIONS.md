@@ -3804,3 +3804,30 @@ still had a TCGplayer strip under the products, the one ad block that was on.
 - **No tiles in the page while the gate is shut** (`pageAds`, `pageRailAds` in `lib/card-ads.ts`). The strips' product lists sat in every page's HTML for blocks nobody saw: 37 to
   50 KB, more than a quarter of `/about` and `/preorders`.
 - The site switches on by itself at the first build after it passes a line. Never hand-edit the JSON to force ads on.
+
+## 2026-12-22: A release's page says who has it in stock, and emails you the day it is (shown from 26 December)
+
+The launch board and launch alert the other card sites got on 21 December (Gundam Compare #397, Lorcana Compare #398), for Immortal Phoenix on 29 January. They change a page
+template, so `lib/after-freeze.ts` holds them until the 26th with the rest.
+
+- **The board** (`components/LaunchBoard.tsx`, `lib/launch.ts`), once a release is out and for as long as its page lives (45 days): for each of its products, the stores in your
+  market that have it, the ones that sold out and the cheapest store. Stores only. Every market lists the same products, so changing country moves nothing on the page.
+- **The alert** (`components/LaunchAlert.tsx`): one email, the day it is in stock in your market. It is a back-in-stock watch on RiftCompare's shared alert service for the feed item
+  `launch:<set>`, which `/alert-feed.json` carries only once the release is out, and only from offers that ship now: a pre-order never fires it. Signed in, there is no address to type.
+- **Three things differ from the other sites.** A release without a booster box (a structure deck) waits for its own product; there the alert promised a box. The alert is not offered
+  in a market that has it in stock, where it would fire the next morning. No MSRP column and no line saying we have none.
+- The page's link to the set reads "set page" from the 26th: it said "card list", and there are no cards here.
+- The two blocks write the country in two letters ("the day US stores have it"): a longer name took a second line, and the page under it jumped when the visitor's country was read.
+- **`/search` leads to `/sealed`** and its words are searched there (it was a 404 that assistants guess). Glorious Victors' page no longer says stores are "taking pre-orders": it came out on
+  4 December. These two show at once.
+- Undo: `afterFreeze` returns false. `tests/launch.test.ts`.
+
+## 2026-12-22: A pre-order is not "in stock"
+
+Before a set is out, its product pages said "1 store in stock", "8 in-stock listings worldwide" and "In stock as of today" beside a Pre-order tag, and told Google `InStock`. On a phone the
+tag is hidden, so nothing said it was a pre-order. The rule is TCG Prices' (`lib/stock-words.ts`): stores that have it and stores that only take pre-orders are counted apart.
+
+- Price table and quick view: "19 stores in stock · 2 stores taking pre-orders"; a pre-order row reads "Pre-order · checked 5 hours ago".
+- Product page: "19 in-stock listings and 2 pre-order listings worldwide". Its Product markup says `PreOrder` when nothing ships yet, and a cheaper pre-order never sets the price of an `InStock` range.
+- A set page before release says "Cheapest pre-order in United States"; after it, a pre-order row says so. The share picture counts "US stores taking pre-orders".
+- Which price is lowest, the rows' order and the alerts are unchanged. `tests/stock-words.test.ts`.

@@ -38,7 +38,7 @@ const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimE
 export async function GET(_req: Request, { params }: { params: { slug: string } }) {
   const p = productBySlug(params.slug);
   const t = SITE.theme;
-  const { best, stores } = p ? cheapestStore(priceOf(p.id).offers) : { best: null, stores: 0 };
+  const { best, stores, preorders } = p ? cheapestStore(priceOf(p.id).offers) : { best: null, stores: 0, preorders: 0 };
   const photo = p?.image ? await ogPhoto(plateUrl(p.image)) : null;
   const name = p ? cut(shortName(p.name), 78) : SITE.name;
   const sub = p ? setById(p.setId)?.name ?? "" : SITE.tagline;
@@ -55,7 +55,7 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
   ) : (
     <div style={{ display: "flex", fontSize: 30, color: "#cfd6e6", marginTop: 26 }}>{ref ? `TCGplayer market ${money(ref)} · every store compared` : "Every store's price, compared"}</div>
   );
-  const foot = stores >= 2 ? `${stores} US stores in stock · checked daily` : "US, UK, Canada and Australia · checked daily";
+  const foot = stores >= 2 ? `${stores} US stores in stock · checked daily` : preorders >= 2 ? `${preorders} US stores taking pre-orders · checked daily` : "US, UK, Canada and Australia · checked daily";
   const res = new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: t.pageDark, color: "#fff", padding: 48, fontFamily: "sans-serif" }}>
