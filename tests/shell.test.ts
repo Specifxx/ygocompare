@@ -72,7 +72,7 @@ test("the dock below 1280px; the gutter ads (owner, 2026-11-25) only in the empt
   const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
   assert.match(layout, /<main id="main" className="relative /, "the columns sit inside main, so they end where the content ends");
   assert.match(layout, /<GutterAds /, "on every page");
-  assert.match(layout, /const railTiles = sealedRailAds\(/, "sealed products, most popular first (owner, 2026-12-08)");
+  assert.match(layout, /const railTiles = pageRailAds\(/, "sealed products, most popular first (owner, 2026-12-08)");
   assert.match(layout, /<GutterAds ads=\{railTiles\}/, "the rails and the phone TCGplayer strip read the same list (2026-12-08)");
   assert.doesNotMatch(layout, /AdRouteGate/, "no page is ad-free");
   const t = (id: number) => ({ id, slug: `s${id}`, name: "x", image: null, cents: 100, currency: "USD", url: "https://www.ebay.com/itm/1", ref: null });

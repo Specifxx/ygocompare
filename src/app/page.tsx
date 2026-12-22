@@ -28,7 +28,7 @@ import { BlogThumb } from "@/components/BlogThumb";
 import { InlineAds } from "@/components/InlineAds";
 import { inlineReady } from "@/lib/inline-ads";
 import { Section } from "@/components/Section";
-import { adSearch, cardAds } from "@/lib/card-ads";
+import { adSearch, pageAds } from "@/lib/card-ads";
 import { rankBy, rankProducts } from "@/lib/home-demand";
 import { MascotGuide } from "@/components/MascotGuide";
 import { AnswerLine } from "@/components/AnswerLine";
@@ -109,7 +109,7 @@ export default function Home() {
   // The hero's one pill: the Christmas gift guide in its season (owner, 2026-11-12), else the release on pre-order.
   const xmas = seasonMarkupLive("christmas");
   const preorder = openPreorder();
-  const ads = cardAds({ limit: 10 });
+  const ads = pageAds({ limit: 10 });
   const faqs = [
     { q: `What is ${SITE.name}?`, a: `${SITE.name} is a free ${SITE.game} sealed price comparison site. It compares prices for every ${SITE.gameShort} booster box, pack, tin, structure deck and collection across TCGplayer, eBay, Amazon and ${storeCount} online game stores in the US, UK, Canada and Australia, and updates them every day.` },
     { q: `Where is the cheapest place to buy a ${SITE.gameShort} booster box?`, a: `It changes box by box. Search a set on ${SITE.name} to see every store's price for its booster box, cheapest in-stock first, in your own currency, with a direct link to buy.` },

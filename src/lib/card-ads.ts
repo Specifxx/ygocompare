@@ -20,6 +20,7 @@ import { shortName } from "./names";
 import { HOME_DEMAND, productFacts } from "./home-demand";
 import { CLICK_WEIGHT, demandOf, rankItems } from "./home-rank";
 import { orderSealed } from "./sealed-rank";
+import { ADS_ON } from "./traffic-gate";
 
 export interface AdTile {
   id: number;
@@ -170,6 +171,14 @@ export function cardAds(scope: AdScope = {}): CardAds {
   memo.set(key, ads);
   return ads;
 }
+
+/** While the traffic gate keeps the ordinary ads off (lib/traffic-gate.ts) a page carries no tiles: they were 37 to 50 KB of the HTML of
+ *  every page, for blocks nobody saw. The quick view's own eBay tiles are not switched and read cardAds() itself. */
+const NO_ADS: CardAds = { ebay: {}, tcgplayer: [] };
+/** The tiles a page or the layout hands to its own ad blocks. */
+export const pageAds = (scope: AdScope = {}): CardAds => (ADS_ON ? cardAds(scope) : NO_ADS);
+/** The same for the side rails and the phone strip. */
+export const pageRailAds = (limit = 10): CardAds => (ADS_ON ? sealedRailAds(limit) : NO_ADS);
 
 /**
  * The TCGplayer side rails (owner, 2026-12-08: "for the TCGplayer banner ads … all be sealed products instead of cards, and most

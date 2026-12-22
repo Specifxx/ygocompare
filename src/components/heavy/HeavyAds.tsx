@@ -12,6 +12,7 @@ import { money } from "@/lib/format";
 import { AD_HEAVY, countView, heavyBlocked, heavyPhone, notePopup, popupDue, popupsShown } from "@/lib/ad-heavy";
 import { claimPromptSlot, promptSlotHolder } from "@/lib/prompt-slot";
 import { visitorBusy, watchTyping } from "@/lib/visitor-busy";
+import { POPUPS_ON } from "@/lib/traffic-gate";
 
 function Pick({ t, page, big = false }: { t: AdTile; page: string; big?: boolean }) {
   return (
@@ -40,7 +41,7 @@ const X = (
 
 /** The TCGplayer pop-up is OFF (owner, 2026-12-06: pop-ups cause annoyance and earn almost nothing; pop-ups off on every site since 3 Dec).
  *  Set true to bring it back. */
-export const HEAVY_POPUP_ON = false;
+export const HEAVY_POPUP_ON = (false) && POPUPS_ON; // traffic gate (owner, 19 Dec 2026)
 
 /** The pop-up (the slide-in card was removed 2026-11-24), mounted once in the root layout. `tiles`: TCGplayer's tiles from lib/card-ads.ts (the server's). */
 export function HeavyPopups({ tiles, tcgplayerUrl }: { tiles: AdTile[]; tcgplayerUrl: string }) {

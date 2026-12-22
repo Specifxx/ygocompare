@@ -17,8 +17,9 @@ import type { AdTile } from "@/lib/card-ads";
 import { goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { useMarket } from "./ClientPrefs";
+import { ADS_ON } from "@/lib/traffic-gate";
 
-export const PHONE_TCG_ON = true;
+export const PHONE_TCG_ON = (true) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 export const PHONE_TCG_MAX = 8;
 /** = GutterAds GUTTER_MIN: the strip hands over to the rails at exactly their width (tests/phone-tcg-ads.test.ts). */
 export const PHONE_TCG_UNTIL = 1440;

@@ -51,7 +51,7 @@ test("eBay item links lose their old tracking; /go tags them again", () => {
 test("the ads are ONE native horizontal block per page (owner, 2026-11-13), after the content (2026-11-19; mid-page on the home page, 2026-11-25); the quick view shows eBay tiles only (RiftCompare layout, 2026-12-06); no old rails, no strips", () => {
   const read = (f: string) => readFileSync(f, "utf8");
   assert.match(read("src/components/QuickView.tsx"), /Ad · live listings on eBay/);
-  assert.match(read("src/app/layout.tsx"), /<DockAds ads=\{cardAds\(/);
+  assert.match(read("src/app/layout.tsx"), /<DockAds ads=\{pageAds\(/);
   assert.doesNotMatch(read("src/app/layout.tsx"), /SideAds/);
   for (const [f, page] of [["src/app/page.tsx", "home"], ["src/app/card/[slug]/page.tsx", "card"], ["src/app/sets/[slug]/page.tsx", "set"], ["src/app/sealed/page.tsx", "sealed"], ["src/app/sealed/[type]/page.tsx", "sealed-type"], ["src/app/kit/[slug]/page.tsx", "kit"], ["src/app/kits/page.tsx", "kits"], ["src/app/kits/grade/[grade]/page.tsx", "kit-grade"]] as const) {
     const src = read(f);
