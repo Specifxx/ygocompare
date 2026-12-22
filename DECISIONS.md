@@ -3860,3 +3860,15 @@ Reddit, Discord, X and WhatsApp show this picture with a link to the home page a
 - One fixed file, not drawn on request (owner, 2026-10-14). `docs/share-image/` in the tcgcompare repo draws it for all seven sites on this engine; its README says how to draw it again when these boxes are no longer the newest.
 - No price on it. The store count is rounded well down: 378 stores have a product in stock today and it says "over 300".
 - `tests/home-picture.test.ts`: both files are the same picture, at the declared size, under the 600 KB WhatsApp shows.
+
+## 2026-12-22: The price charts forget the prices that were never this product's
+
+The chart's "Low" still remembered what today's fixes took out: US$7.95, the price of one deck, as the low of a US$74 display of Legend of the Crystal Beasts decks, a US$9 single card as the low of a US$25 tin, German boxes in Europe,
+shops that post no orders. With the right price back it read as a rise that never happened.
+
+- **Every day since 15 November was worked out again from that day's own saved prices** (`data/public/prices` in git), without the listings today's rules refuse and without the shops that post nothing (here Gamers Gauntlet,
+  Cosmic Games, Larry's Game Store and Balance Gaming), whose past prices TCG Prices, DexCompare and MTG Compare dropped the same day. 930 product-days in 44 charts, each one read; 821 of them are the closed shops'. A day changed
+  only where the record still said the wrong price.
+- A past listing that no shop has today was judged by its address: a card's name or number, or a language ("-ita", "-fr", "deutsche"), 74 in all, each one read.
+- **Nothing is filled in.** Every new price is one a shop showed that day; where no other shop had the product in stock the line has a gap. 24 charts had held only such prices and show TCGplayer's line alone.
+- `data/` belongs to the import and is never edited by hand. This was a script, run once, merged while no import was going. The next import carries on from the corrected record. To take it back, revert the pull request.
