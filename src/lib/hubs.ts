@@ -2,9 +2,13 @@
 // sealed product type (/sealed/<type>). Only hubs with products exist, so the
 // sitemap never lists an empty page.
 import { SITE } from "@/site.config";
-import type { CardHubConfig, Product } from "@/lib/site-types";
-import { byValue, products, productsInSet, refCents, setById, sets, worthFeaturing } from "@/lib/data";
-import { preorderSets, todayIso } from "@/lib/preorders";
+import type { CardHubConfig, Product, SetInfo } from "@/lib/site-types";
+import type { SetInput } from "@/lib/answer-lines";
+import { checkedDay } from "@/lib/checked-day";
+import { byValue, priceOf, products, productsInSet, refCents, setById, sets, worthFeaturing } from "@/lib/data";
+import { shortName } from "@/lib/names";
+import { isPreorder, preorderSets, todayIso } from "@/lib/preorders";
+import { sourceNameServer } from "@/lib/sources";
 import { PREORDER_COPY } from "@/content/preorders";
 import { slugify } from "@/lib/slug";
 
@@ -59,6 +63,19 @@ export function sealedInSet(setId: number): Product[] {
   };
   return byValue(productsInSet(setId).filter((p) => p.kind === "sealed" && p.sealedType !== "Insert")).sort((a, b) => rank(a.sealedType) - rank(b.sealedType));
 }
+
+/** A set's booster box as people mean it: the plain one (the shortest name), never the mini box or the retail exclusive filed beside it. */
+export const boosterBox = (list: readonly Product[]): Product | undefined =>
+  list.filter((p) => p.sealedType === "Booster Box").sort((a, b) => a.name.length - b.name.length)[0];
+
+/** What the first line of a set's page and of its pre-order page is written from (lib/answer-lines.ts). */
+export const setAnswerInput = (s: SetInfo): SetInput => ({
+  set: s.name,
+  upcoming: isPreorder(s),
+  day: checkedDay(),
+  storeName: sourceNameServer,
+  products: sealedInSet(s.id).map((p) => ({ name: shortName(p.name), sealedType: p.sealedType, refCents: refCents(p.id), offers: priceOf(p.id).offers })),
+});
 
 /** Sets with at least one sealed product (not counting inserts): the only sets with a page on a sealed-only site, newest first. */
 export const sealedSets = () => sets().filter((s) => s.productCount > 0 && sealedInSet(s.id).length > 0);

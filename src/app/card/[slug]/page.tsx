@@ -35,7 +35,12 @@ import { attrHref, rarityHref, sealedHref } from "@/lib/hubs";
 
 import { cardTitleCandidates, fitTitle } from "@/lib/seo-title";
 import { priceValidUntil } from "@/lib/indexing";
-import { productAsksIndex } from "@/lib/index-asks";
+import { productListing } from "@/lib/index-asks";
+import { robotsFor } from "@/lib/robots-meta";
+import { byMarket, productAnswer } from "@/lib/answer-lines";
+import { checkedDay } from "@/lib/checked-day";
+import { isPreorder } from "@/lib/preorders";
+import { AnswerLine } from "@/components/AnswerLine";
 import { gtinLabel, gtinLd } from "@/lib/gtin";
 import { buyerRead } from "@/lib/buyer-read";
 import { sourceNameServer } from "@/lib/sources";
@@ -61,8 +66,9 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
     description,
     alternates: { canonical: `/card/${p.slug}` },
     // Only a real comparison (3+ stores, one in stock), an upcoming set's product or a page people find in search asks to
-    // be indexed (lib/indexing.ts sealedAsksIndex, 2026-11-19); the rest stay live, noindex, follow.
-    ...(productAsksIndex(p) ? {} : { robots: { index: false, follow: true } }),
+    // be indexed (lib/indexing.ts sealedAsksIndex, 2026-11-19); the rest stay live, noindex, follow. That rule is about Google:
+    // a page two stores list says so to Googlebot alone (lib/robots-meta.ts, 2026-12-22).
+    ...robotsFor(productListing(p)),
     // The link preview is /og/p/<slug> (2026-12-18): the product's photo and the cheapest in-stock store price, CDN-cached, never ISR.
     openGraph: { type: "website", siteName: SITE.name, url: `/card/${p.slug}`, title, description, images: [{ url: `/og/p/${p.slug}`, width: 1200, height: 630, alt: `${name}: price comparison on ${SITE.name}` }] },
     twitter: { card: "summary_large_image", images: [`/og/p/${p.slug}`] },
@@ -93,6 +99,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
   const related = byValue(productsInSet(p.setId).filter((x) => x.id !== p.id && x.kind === p.kind)).slice(0, 6);
   const inStock = e.offers.filter((o) => o.inStock);
   const usOffers = inStock.filter((o) => o.currency === "USD");
+  const answer = { name: `${name}${p.number ? ` ${p.number}` : ""}`, upcoming: !!set && isPreorder(set), refCents: ref, offers: e.offers, day: checkedDay(), storeName: sourceNameServer };
   const read = buyerRead({
     name,
     sealedType: p.kind === "sealed" ? p.sealedType : null,
@@ -200,6 +207,9 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               )}
               <p className="text-sm text-muted">{inStock.length ? `${inStock.length} in-stock listing${inStock.length === 1 ? "" : "s"} worldwide` : "No in-stock listings right now"}</p>
             </div>
+            {/* One quotable sentence (2026-12-22, lib/answer-lines.ts): who checked, on which day, and the cheapest store in the visitor's
+                own market. Never eBay, Amazon or TCGplayer, which the big price above can be. */}
+            <AnswerLine lines={byMarket((mk) => productAnswer(answer, mk))} className="mt-2 text-sm text-muted" />
             <CardTopBuy offers={e.offers} productId={p.id} ebayQuery={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} checkedAt={m?.updatedAt ?? null} />
             {/* One short row of actions (Fiverr usability review, 2026-11-25: "a lot of the buttons have a lot of text"). */}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">

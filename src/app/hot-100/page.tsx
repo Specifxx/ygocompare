@@ -7,6 +7,8 @@ import { money, pct } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { dayLabel, hotChart, hotDrops, hotName, latestDay, moveLabel } from "@/lib/hot100";
 import { ShareButton } from "@/components/ShareButton";
+import { AnswerParts } from "@/components/AnswerLine";
+import { moversAnswer } from "@/lib/answer-lines";
 import { SealedQuickBuy } from "@/components/SealedQuickBuy";
 import { HotBuy } from "@/components/HotBuy";
 import { KeepUpStrip } from "@/components/KeepUpStrip";
@@ -56,6 +58,8 @@ export function generateMetadata(): Metadata {
   };
 }
 
+const said = (r: { item: Product; cents: number; change: number } | undefined) => (r ? { name: shortName(r.item.name).replace(/\s+/g, " "), cents: r.cents, change: r.change } : null);
+
 export default function Hot100() {
   const c = chart();
   const rows = c?.rows ?? [];
@@ -68,7 +72,11 @@ export default function Hot100() {
       <header>
         <h1 className="page-h1">{name}</h1>
         <p className="page-sub">
-          {c ? `Week to ${dayLabel(c.day)}. ` : ""}
+          {c && top && (
+            <span data-answer="">
+              <AnswerParts parts={moversAnswer(said(top), said(falls[0]), dayLabel(c.day))} />{" "}
+            </span>
+          )}
           The {SITE.game} products whose TCGplayer market price rose most in the last seven days, biggest rise first. Products worth $3 or more; a chart is only as long as the week&apos;s real risers.
         </p>
         <ShareButton path="/hot-100" name={name} medium="movers" text={top ? `${name}: ${shortName(top.item.name)} is #1, up ${top.change.toFixed(1)}% this week` : `This week's ${SITE.gameShort} ${hotName(100)}`} className="mt-2" />

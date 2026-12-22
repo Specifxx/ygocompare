@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
-import { sealedInSet, sealedSets } from "@/lib/hubs";
+import { sealedInSet, sealedSets, setAnswerInput } from "@/lib/hubs";
+import { byMarket, setsAnswer } from "@/lib/answer-lines";
+import { AnswerLine } from "@/components/AnswerLine";
 import { fitTitle } from "@/lib/seo-title";
 import { JsonLd } from "@/components/JsonLd";
 import { abs } from "@/lib/site";
@@ -10,6 +12,7 @@ import { LINES, isMultiGame } from "@/lib/lines";
 import type { GameLine } from "@/lib/site-types";
 import { FoldFinder } from "@/components/FoldFinder";
 import { shortDate } from "@/lib/format";
+import { isPreorder, longDate } from "@/lib/preorders";
 
 export const revalidate = 86400;
 export const metadata: Metadata = {
@@ -29,11 +32,15 @@ export default function Sets() {
   const listed = sealedSets();
   const groups = (isMultiGame ? LINES.map((l) => ({ line: l as GameLine | null, list: listed.filter((s) => s.line === l.id) })).filter(({ list }) => list.length > 0) : [{ line: null as GameLine | null, list: listed }]);
   const FIRST = groups.length > 1 ? FIRST_MANY : FIRST_ONE;
+  // The newest set with a booster box: a deck or a tin of the same week is a set of its own here, and not what "the newest set" means.
+  const newest = listed.find((s) => !isPreorder(s) && sealedInSet(s.id).some((p) => p.sealedType === "Booster Box"));
+  const answer = newest ? setAnswerInput(newest) : null;
   return (
     <div data-ff-root>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${SITE.gameShort} sets`, numberOfItems: listed.length, itemListElement: listed.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, url: abs(`/sets/${s.slug}`) })) }} />
       <noscript><style>{`.ff-x{display:flex!important}.ff-box,[data-ff-more]{display:none!important}`}</style></noscript>
       <h1 className="page-h1">{SITE.gameShort} sets in order</h1>
+      {answer && newest && <AnswerLine className="page-sub" lines={byMarket((m) => setsAnswer(answer, longDate(newest.releasedOn), m))} />}
       <p className="page-sub">{listed.length.toLocaleString()} sets{groups.length > 1 ? ` across ${groups.length} games` : ""}, newest first. <Link href="/methodology" className="link">How it works</Link></p>
       <div className="mt-5 max-w-xl"><FoldFinder placeholder={`Find a set, e.g. ${listed.find((s) => !s.upcoming)?.name ?? "a set name"}`} noun="sets" /></div>
       {groups.length > 1 && (

@@ -6,6 +6,9 @@ import { money, pct } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { MoversTable, type MoverTableRow } from "@/components/MoversTable";
 import { ShareButton } from "@/components/ShareButton";
+import { AnswerParts } from "@/components/AnswerLine";
+import { moversAnswer } from "@/lib/answer-lines";
+import { checkedDay } from "@/lib/checked-day";
 
 export const revalidate = 86400; // data only changes with a release (DECISIONS.md, "Vercel cost")
 export const metadata: Metadata = {
@@ -25,7 +28,7 @@ export default function Movers() {
       <header>
         <h1 className="page-h1">{SITE.gameShort} price movers</h1>
         <ShareButton path="/movers" name={`${SITE.gameShort} price movers`} medium="movers" text={`This week's biggest ${SITE.gameShort} price moves, from daily TCGplayer market prices`} className="mt-2" />
-        <p className="page-sub">Products worth $3 or more. Based on TCGplayer market price, recorded daily.</p>
+        <p data-answer="" className="page-sub"><AnswerParts parts={moversAnswer(said(w.up[0]), said(w.down[0]), checkedDay())} /> Products worth $3 or more, recorded daily.</p>
         <p className="mt-1 text-sm"><Link className="link" href="/hot-100">This week&apos;s {SITE.gameShort} Hot 100 →</Link></p>
       </header>
       <MoversTable rows={tableRows(w, mo)} noun="products" />
@@ -38,6 +41,8 @@ export default function Movers() {
     </div>
   );
 }
+
+const said = (m: Mover | undefined) => (m ? { name: shortName(m.p.name).replace(/\s+/g, " "), cents: m.cents, change: m.change } : null);
 
 function List({ title, rows }: { title: string; rows: ReturnType<typeof movers>["up"] }) {
   return (
