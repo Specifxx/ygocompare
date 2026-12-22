@@ -3831,3 +3831,10 @@ tag is hidden, so nothing said it was a pre-order. The rule is TCG Prices' (`lib
 - Product page: "19 in-stock listings and 2 pre-order listings worldwide". Its Product markup says `PreOrder` when nothing ships yet, and a cheaper pre-order never sets the price of an `InStock` range.
 - A set page before release says "Cheapest pre-order in United States"; after it, a pre-order row says so. The share picture counts "US stores taking pre-orders".
 - Which price is lowest, the rows' order and the alerts are unchanged. `tests/stock-words.test.ts`.
+
+## 2026-12-22: A shop whose pre-orders have closed is not taking pre-orders
+
+"Is it worth it?" on a product page counts the stores that take pre-orders. It counted every row with the pre-order mark, sold out or not. On 5 of the 9 products that only have pre-orders the count was too high: HERO Force said 11 stores, and 9 take them.
+
+- `openness` (`lib/buyer-read.ts`): a store has it, takes pre-orders today, or is sold out, and a closed pre-order is sold out. A shop with an open and a closed row counts as open.
+- The price table already counted this way, so the two agree now. `tests/buyer-read.test.ts`.
