@@ -29,6 +29,7 @@ import {
   type EbayState,
 } from "@/lib/import/ebay";
 import { displayUnits, ebayReferenceUsd, ebayTrusted, pricedAsOneUnit, tcgplayerOfferCents } from "@/lib/import/sanity";
+import { cardNames, strayListing } from "@/lib/import/stray";
 import { appendPoint, dayNumber, pctChange, readSetHistory, writeSetHistory } from "@/lib/import/history";
 import { readSetLows, recordLows, storeLowsByMarket, writeSetLows } from "@/lib/import/store-lows";
 import { loadClosedShops, sellOutClosedShops } from "@/lib/import/closed-shops";
@@ -93,7 +94,7 @@ async function main() {
 
   // 1. Catalogue + TCGplayer
   console.log(`[tcgcsv] category ${SITE.tcgcsvCategoryId}`);
-  const { sets, products, tcg } = await loadTcgcsv(now);
+  const { sets, products, tcg, cardNames: names } = await loadTcgcsv(now);
   console.log(`[tcgcsv] ${sets.length} sets, ${products.length} products`);
   keepSlugs(products, readJson<Catalog | null>(path.join(PUBLIC, "catalog.json"), null));
   // Before release TCGplayer carries placeholder listings ($9,999 boxes) with
@@ -115,6 +116,7 @@ async function main() {
   };
   const idx = buildIndex(products, sets, SITE.numberStyle, { rarityMustAgree: SITE.rarityMustAgree, rarityAliases: SITE.rarityAliases, setEditions: SITE.setEditions });
   useSetEditions(sets);
+  const cards = cardNames(names, SITE.game, sets.map((s) => s.name));
   const storeOffers = new Map<number, Offer[]>();
   const storeStatus: Record<string, StoreStatus> = {};
   const addOffer = (id: number, o: Offer) => {
@@ -133,6 +135,7 @@ async function main() {
         const items = await fetchStore(store);
         let matched = 0;
         let otherPrints = 0;
+        let strays = 0;
         // Several listings can match one product (NM / foil / pre-order rows):
         // keep the cheapest in-stock one per printing.
         const best = new Map<string, Offer>();
@@ -149,6 +152,11 @@ async function main() {
           // A single card filed under a pack's name (looksLikeCard), or, in a singles store, a title with a card's name in
           // front of the product's (strangerWords, leadingStrangerWords): not a price for the product.
           if (m.product.kind === "sealed" && (looksLikeCard(it.title, handleOf(it.url)) || (store.kind === "singles" && (strangerWords(it.title, m.product.name) > 1 || leadingStrangerWords(it.title, m.product.name) > 0)))) continue;
+          // In every store: a title that opens with a card's name, or says sleeves, a brick, a box break, one pack of the box (stray.ts).
+          if (m.product.kind === "sealed" && strayListing(it.title, it.variantTitle, m.product.name, cards)) {
+            strays++;
+            continue;
+          }
           matched++;
           // Price sanity: a store price under a quarter or over four times the
           // TCGplayer reference is far likelier a bad match (or a damaged /
@@ -175,7 +183,7 @@ async function main() {
         }
         for (const [k, o] of best) addOffer(Number(k.split("|")[0]), o);
         storeStatus[store.key] = { ok: true, products: items.length, matched, at: now.toISOString() };
-        console.log(`[store] ${store.key}: ${items.length} listings, ${matched} matched, ${best.size} offers${otherPrints ? `, ${otherPrints} left out: the shop's page or article number says another language` : ""}`);
+        console.log(`[store] ${store.key}: ${items.length} listings, ${matched} matched, ${best.size} offers${otherPrints ? `, ${otherPrints} left out: the shop's page or article number says another language` : ""}${strays ? `, ${strays} left out (another item under a product's name)` : ""}`);
       } catch (e) {
         const msg = (e as Error).message.slice(0, 300);
         console.warn(`[store] ${store.key} FAILED: ${msg}`);
