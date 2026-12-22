@@ -3852,3 +3852,11 @@ edition stands behind the bracket. Read over all 8,182 real titles the import ta
 - Ten shops' "Legend of Blue-Eyes White Dragon 25th Anniversary Booster Pack" was matched to the Anniversary Pack. It opens with a card's name, so it is left out.
 - A product named after its card stays: "Obelisk the Tormentor Unlimited Edition Egyptian God Deck".
 - It only refuses. The import's log says how many each store lost. `tests/stray.test.ts`, `tests/match.test.ts`. Undo: the `strayListing` block in `scripts/import-all.ts`.
+
+## 2026-12-23: The home page's link picture shows real boxes
+
+Reddit, Discord, X and WhatsApp show this picture with a link to the home page and with every page that has no picture of its own. It was a drawing of two card backs and said "Cards, 1st Editions & booster boxes", though the site is sealed only. It now shows three booster boxes, a collection box and a deck on a white shelf (owner, 2026-12-18: a real product photo, never a drawn cover).
+
+- One fixed file, not drawn on request (owner, 2026-10-14). `docs/share-image/` in the tcgcompare repo draws it for all seven sites on this engine; its README says how to draw it again when these boxes are no longer the newest.
+- No price on it. The store count is rounded well down: 378 stores have a product in stock today and it says "over 300".
+- `tests/home-picture.test.ts`: both files are the same picture, at the declared size, under the 600 KB WhatsApp shows.
