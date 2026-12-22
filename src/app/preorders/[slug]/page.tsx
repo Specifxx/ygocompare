@@ -19,8 +19,14 @@ import { TileGrid } from "@/components/ProductTile";
 import { money } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { imageAt } from "@/lib/image";
-import type { QA, SetInfo } from "@/lib/site-types";
+import type { Market, QA, SetInfo } from "@/lib/site-types";
 import { FamilyCluster } from "@/components/FamilyCluster";
+import { LaunchAlert } from "@/components/LaunchAlert";
+import { LaunchBoard } from "@/components/LaunchBoard";
+import { afterFreeze } from "@/lib/after-freeze";
+import { launchPrices } from "@/lib/alert-feed";
+import { launchAlertId, launchBoardRows } from "@/lib/launch";
+import { productOffers } from "@/lib/stock-words";
 
 // /preorders/<set slug>: one release's landing page (lib/preorders.ts). Six
 // hours like every page buyers act on; nothing prerendered at build.
@@ -81,6 +87,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
   const heading = pre ? `${s.name} pre-order prices` : `${s.name} booster box prices`;
   const answer = setAnswerInput(s);
   const faq = faqFor(s, pre, partsText(setAnswer(answer, "US")), !!box);
+  const launch = afterFreeze();
   return (
     <div className="flex flex-col gap-10">
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
@@ -107,7 +114,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
           {sealed.length > 0 && <>{sealed.length} sealed product{sealed.length === 1 ? "" : "s"} · {stores} store{stores === 1 ? "" : "s"} listing {pre ? "pre-orders" : "it"}</>}
           {boxRef ? <> · booster box on TCGplayer {money(boxRef)}</> : null}
           {sealed.length > 0 ? " · " : null}
-          <Link className="link" href={`/sets/${s.slug}`}>{s.name} card list →</Link>
+          <Link className="link" href={`/sets/${s.slug}`}>{s.name} {launch ? "set page" : "card list"} →</Link>
         </p>
         {copy && copy.facts.length > 0 && (
           <dl className="mt-5 grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-4">
@@ -117,6 +124,9 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
           </dl>
         )}
       </header>
+
+      {launch && !pre && <LaunchBoard setName={s.name} rows={launchBoardRows(s.name, sealed.map((p) => ({ slug: p.slug, name: shortName(p.name), offers: priceOf(p.id).offers })))} day={answer.day} />}
+      {launch && SITE.priceAlerts && <LaunchAlert site={SITE.key} productId={launchAlertId(s)} what={box ? "a booster box" : "it"} inStock={Object.keys(launchPrices(s)) as Market[]} />}
 
       <section className="flex flex-col gap-6">
         <h2 className="text-2xl font-bold">{pre ? `Where to pre-order ${s.name}` : `Where to buy ${s.name}`}</h2>
@@ -135,7 +145,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
                   <Link className="hover:underline" href={`/card/${p.slug}`}>{shortName(p.name)}</Link>{" "}
                   {refCents(p.id) ? <span className="text-sm font-normal text-muted">TCGplayer {money(refCents(p.id))}</span> : null}
                 </h3>
-                <div className="mt-2"><PriceTable offers={e.offers} fx={fx} productId={p.id} page="preorders" compact /></div>
+                <div className="mt-2"><PriceTable offers={productOffers(e.offers, pre)} fx={fx} productId={p.id} page="preorders" compact /></div>
                 <Link className="mt-2 inline-block text-sm link" href={`/card/${p.slug}`}>Every price and the price history →</Link>
               </div>
             </div>

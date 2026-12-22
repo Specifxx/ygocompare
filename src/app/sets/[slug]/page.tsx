@@ -104,6 +104,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
       </div>
       <SealedQuickBuy
         title={`Buy ${s.name} booster boxes and sealed`}
+        upcoming={isPreorder(s)}
         items={sealed.slice(0, 6).map((p) => ({ id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: summaryOf(p.id).best, stores: summaryOf(p.id).listedSources }))}
       />
       <section>

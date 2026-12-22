@@ -45,6 +45,7 @@ import { gtinLabel, gtinLd } from "@/lib/gtin";
 import { buyerRead } from "@/lib/buyer-read";
 import { sourceNameServer } from "@/lib/sources";
 import { shippedOffers } from "@/lib/store-shipping";
+import { listingWords, markupOffers, productOffers } from "@/lib/stock-words";
 import { MARKETS, marketInSentence, type Market, type Offer } from "@/lib/site-types";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
@@ -91,16 +92,17 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     notFound();
   }
   const set = setById(p.setId);
-  const e = priceOf(p.id);
+  const upcoming = !!set && isPreorder(set);
+  const priced = priceOf(p.id);
+  const e = { ...priced, offers: productOffers(priced.offers, upcoming) };
   const ref = refCents(p.id);
   const best = priceRows(e.offers, "US").cheapest;
   const m = meta();
   const series = historyOf(p);
   const name = shortName(p.name);
   const related = byValue(productsInSet(p.setId).filter((x) => x.id !== p.id && x.kind === p.kind)).slice(0, 6);
-  const inStock = e.offers.filter((o) => o.inStock);
-  const usOffers = inStock.filter((o) => o.currency === "USD");
-  const answer = { name: `${name}${p.number ? ` ${p.number}` : ""}`, upcoming: !!set && isPreorder(set), refCents: ref, offers: e.offers, day: checkedDay(), storeName: sourceNameServer };
+  const { offers: usOffers, availability } = markupOffers(e.offers);
+  const answer = { name: `${name}${p.number ? ` ${p.number}` : ""}`, upcoming, refCents: ref, offers: e.offers, day: checkedDay(), storeName: sourceNameServer };
   const read = buyerRead({
     name,
     sealedType: p.kind === "sealed" ? p.sealedType : null,
@@ -143,7 +145,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               lowPrice: (Math.min(...usOffers.map((o) => o.cents)) / 100).toFixed(2),
               highPrice: (Math.max(...usOffers.map((o) => o.cents)) / 100).toFixed(2),
               offerCount: usOffers.length,
-              availability: "https://schema.org/InStock",
+              availability,
               priceValidUntil: priceValidUntil(),
             },
           }}
@@ -211,7 +213,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
                 {(e.change7d != null || e.change30d != null) && (
                   <p className="text-sm tabular-nums">7d <span className={e.change7d == null ? "text-muted" : e.change7d >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={e.change30d == null ? "text-muted" : e.change30d >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
                 )}
-                <p className="text-sm text-muted">{inStock.length ? `${inStock.length} in-stock listing${inStock.length === 1 ? "" : "s"} worldwide` : "No in-stock listings right now"}</p>
+                <p className="text-sm text-muted">{listingWords(e.offers)}</p>
               </div>
             </div>
             <CardTopBuy offers={e.offers} productId={p.id} ebayQuery={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} checkedAt={m?.updatedAt ?? null} />

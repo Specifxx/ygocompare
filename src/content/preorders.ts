@@ -29,7 +29,7 @@ export const PREORDER_COPY: PreorderCopy = {
     },
     "glorious-victors": {
       intro:
-        "Every store taking pre-orders for <b>Glorious Victors</b>, the 60-card Yu-Gi-Oh! booster set out on 4 December 2026, compared cheapest first in your currency.",
+        "Every store selling <b>Glorious Victors</b>, the 60-card Yu-Gi-Oh! booster set that came out on 4 December 2026, compared cheapest first in your currency.",
       facts: [
         { label: "Release", value: "4 December 2026" },
         { label: "Cards", value: "60 + 15 Collector's Rares" },
@@ -37,7 +37,7 @@ export const PREORDER_COPY: PreorderCopy = {
         { label: "New", value: "Zenet, Trirealm Rift" },
       ],
       faq: [
-        { q: "When does Glorious Victors release?", a: "4 December 2026. It is a 60-card set with 7-card packs at a suggested US$4.49." },
+        { q: "When did Glorious Victors release?", a: "On 4 December 2026. It is a 60-card set with 7-card packs at a suggested US$4.49." },
         { q: "What rarities are in Glorious Victors?", a: "3 Secret Rares, 10 Ultra Rares, 10 Super Rares and 37 Rares, plus 15 Collector's Rares and 10 Starlight Rares. It introduces the Zenet strategy (Normal Monsters in the Graveyard supporting Ritual Monsters) and Trirealm Rift monsters." },
       ],
     },

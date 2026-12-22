@@ -12,6 +12,12 @@ export function SealedSearch({ placeholder }: { placeholder: string }) {
   const [hits, setHits] = useState<Hit[] | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // A search that came in the address (/sealed?q=…, and /search?q=…, which leads here) runs at once.
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("q");
+    if (asked) setQ(asked.slice(0, 80));
+  }, []);
+
   useEffect(() => {
     const t = q.trim();
     if (t.length < 2) {

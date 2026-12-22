@@ -64,6 +64,8 @@ module.exports = {
       { source: "/", has: [{ type: "host", value: "ygocompare\\.vercel\\.app" }], destination: "https://ygocompare.com/", permanent: true },
       { source: "/:path((?!api/).+)", has: [{ type: "host", value: "ygocompare\\.vercel\\.app" }], destination: "https://ygocompare.com/:path", permanent: true },
       { source: "/deals", destination: "/tools/deal-finder", permanent: true },
+      // The search has no page of its own; an assistant guesses this one. The words ride along (components/SealedSearch.tsx reads them).
+      { source: "/search", destination: "/sealed", permanent: true },
       ...RETIRED.map((r) => ({ ...r, statusCode: 301 })),
     ];
   },
