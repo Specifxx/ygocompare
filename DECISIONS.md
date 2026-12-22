@@ -3838,3 +3838,11 @@ tag is hidden, so nothing said it was a pre-order. The rule is TCG Prices' (`lib
 
 - `openness` (`lib/buyer-read.ts`): a store has it, takes pre-orders today, or is sold out, and a closed pre-order is sold out. A shop with an open and a closed row counts as open.
 - The price table already counted this way, so the two agree now. `tests/buyer-read.test.ts`.
+
+## 2026-12-23: The home page's link picture shows real boxes
+
+Reddit, Discord, X and WhatsApp show this picture with a link to the home page and with every page that has no picture of its own. It was a drawing of two card backs and said "Cards, 1st Editions & booster boxes", though the site is sealed only. It now shows three booster boxes, a collection box and a deck on a white shelf (owner, 2026-12-18: a real product photo, never a drawn cover).
+
+- One fixed file, not drawn on request (owner, 2026-10-14). `docs/share-image/` in the tcgcompare repo draws it for all seven sites on this engine; its README says how to draw it again when these boxes are no longer the newest.
+- No price on it. The store count is rounded well down: 378 stores have a product in stock today and it says "over 300".
+- `tests/home-picture.test.ts`: both files are the same picture, at the declared size, under the 600 KB WhatsApp shows.
