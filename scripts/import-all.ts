@@ -132,12 +132,17 @@ async function main() {
           throw new Error(`store charges ${cur}, but is configured for ${store.market} (${CURRENCY[store.market]}) — fix its market in src/content/stores.ts`);
         const items = await fetchStore(store);
         let matched = 0;
+        let otherPrints = 0;
         // Several listings can match one product (NM / foil / pre-order rows):
         // keep the cheapest in-stock one per printing.
         const best = new Map<string, Offer>();
         for (const it of items) {
           if (isUnfitListing(it.title)) continue;
           if (isForeignHandle(handleOf(it.url))) continue;
+          if (it.foreign) {
+            otherPrints++;
+            continue;
+          }
           const sealed = looksSealed(it.title, it.productType, SITE.numberStyle);
           const m = sealed ? matchSealed(it.title, idx, handleOf(it.url)) : matchCard(it.title, idx, `${it.productType} | ${it.tags.join(" | ")}`);
           if (!m) continue;
@@ -170,7 +175,7 @@ async function main() {
         }
         for (const [k, o] of best) addOffer(Number(k.split("|")[0]), o);
         storeStatus[store.key] = { ok: true, products: items.length, matched, at: now.toISOString() };
-        console.log(`[store] ${store.key}: ${items.length} listings, ${matched} matched, ${best.size} offers`);
+        console.log(`[store] ${store.key}: ${items.length} listings, ${matched} matched, ${best.size} offers${otherPrints ? `, ${otherPrints} left out: the shop's page or article number says another language` : ""}`);
       } catch (e) {
         const msg = (e as Error).message.slice(0, 300);
         console.warn(`[store] ${store.key} FAILED: ${msg}`);
