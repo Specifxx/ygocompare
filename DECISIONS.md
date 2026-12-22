@@ -3729,3 +3729,17 @@ Italian or Japanese, and no English one. Nine of them were rows on our pages, fo
 €3.90, the Terminal Revenge box at €71.90, the Duel Overload Box at €49.90 and the 2020 Tin at €39.90 (the last three were the only one).
 The rule only refuses. None of our 1,348 product names is read as foreign. Undo: `foreignPrint` returns `undefined`.
 `tests/foreign-print.test.ts`, `tests/match.test.ts`.
+
+## 2026-12-22: The first line fits in what an assistant keeps, and agrees with the price table
+
+ChatGPT's own index keeps about 200 characters of a page, counted from the heading. On 409 of 1,225 product pages the day came later than that, because the price row and the
+product's long name stood before it, and on 196 of 449 set pages the price did. No product page and four set pages are left.
+
+- **Product pages** (`productAnswer`, `lib/answer-lines.ts`): the day, the price and the store come first and the name after them. "Checked by YGO
+  Compare on 22 December 2026: $40.99 at Cash Cards Unlimited is the cheapest in-stock price in US stores for Glorious Victors Booster Box [1st Edition]. …" In the HTML the
+  line follows the heading; on the page it keeps its place under the price row (`order`). The same words for every reader.
+- **TCGplayer is a marketplace in it, never a store.** A store's price answers, with TCGplayer's beside it where that is lower (183 products): the big price
+  under the heading is then TCGplayer's. Where no US store has the product (about 700) TCGplayer's price answers and the line says so.
+- **Set and pre-order pages** leave the set's name to the heading where saying it twice would push the first price out. With no US store in stock, an
+  American reads TCGplayer's market price first, because it is a US price.
+- Titles, headings and descriptions are unchanged (title freeze to 25 Dec). `tests/answer-lines.test.ts`.

@@ -194,22 +194,25 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <h1 className="min-w-0 flex-1 font-display text-2xl font-bold tracking-tight md:text-3xl">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
               <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} compact className="mt-1 max-sm:hidden" />
             </div>
-            <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-              {best ? (
-                <p><span className="pp-price tabular font-display text-4xl font-extrabold text-ink">{money(totalCents(best))}</span> <span className="text-sm text-muted">cheapest at {sourceNameServer(best)}</span>{ref ? <span className="ml-2 text-sm text-muted">· TCGplayer market {money(ref)}</span> : null}</p>
-              ) : ref ? (
-                <p><span className="pp-price tabular font-display text-4xl font-extrabold text-ink">{money(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
-              ) : (
-                <p className="text-sm text-muted">No TCGplayer market price yet</p>
-              )}
-              {(e.change7d != null || e.change30d != null) && (
-                <p className="text-sm tabular-nums">7d <span className={e.change7d == null ? "text-muted" : e.change7d >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={e.change30d == null ? "text-muted" : e.change30d >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
-              )}
-              <p className="text-sm text-muted">{inStock.length ? `${inStock.length} in-stock listing${inStock.length === 1 ? "" : "s"} worldwide` : "No in-stock listings right now"}</p>
+            {/* One quotable sentence (lib/answer-lines.ts productAnswer): who checked, the day, and the cheapest store in the visitor's own
+                market. It comes right after the heading in the HTML, because an assistant's index keeps about 200 characters from there
+                (2026-12-22), and stands under the prices on the page (`order`). */}
+            <div className="flex flex-col">
+              <AnswerLine lines={byMarket((mk) => productAnswer(answer, mk))} className="order-2 mt-2 text-sm text-muted" />
+              <div className="order-1 mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-2">
+                {best ? (
+                  <p><span className="pp-price tabular font-display text-4xl font-extrabold text-ink">{money(totalCents(best))}</span> <span className="text-sm text-muted">cheapest at {sourceNameServer(best)}</span>{ref ? <span className="ml-2 text-sm text-muted">· TCGplayer market {money(ref)}</span> : null}</p>
+                ) : ref ? (
+                  <p><span className="pp-price tabular font-display text-4xl font-extrabold text-ink">{money(ref)}</span> <span className="text-sm text-muted">TCGplayer market</span></p>
+                ) : (
+                  <p className="text-sm text-muted">No TCGplayer market price yet</p>
+                )}
+                {(e.change7d != null || e.change30d != null) && (
+                  <p className="text-sm tabular-nums">7d <span className={e.change7d == null ? "text-muted" : e.change7d >= 0 ? "text-up" : "text-down"}>{pct(e.change7d)}</span> · 30d <span className={e.change30d == null ? "text-muted" : e.change30d >= 0 ? "text-up" : "text-down"}>{pct(e.change30d)}</span></p>
+                )}
+                <p className="text-sm text-muted">{inStock.length ? `${inStock.length} in-stock listing${inStock.length === 1 ? "" : "s"} worldwide` : "No in-stock listings right now"}</p>
+              </div>
             </div>
-            {/* One quotable sentence (2026-12-22, lib/answer-lines.ts): who checked, on which day, and the cheapest store in the visitor's
-                own market. Never eBay, Amazon or TCGplayer, which the big price above can be. */}
-            <AnswerLine lines={byMarket((mk) => productAnswer(answer, mk))} className="mt-2 text-sm text-muted" />
             <CardTopBuy offers={e.offers} productId={p.id} ebayQuery={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} checkedAt={m?.updatedAt ?? null} />
             {/* One short row of actions (Fiverr usability review, 2026-11-25: "a lot of the buttons have a lot of text"). */}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">

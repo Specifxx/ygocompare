@@ -78,6 +78,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
   const box = boosterBox(sealed);
   const boxRef = box ? refCents(box.id) : null;
   const path = preorderPath(s);
+  const heading = pre ? `${s.name} pre-order prices` : `${s.name} booster box prices`;
   const answer = setAnswerInput(s);
   const faq = faqFor(s, pre, partsText(setAnswer(answer, "US")), !!box);
   return (
@@ -98,9 +99,9 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
         <p className="text-xs uppercase tracking-wide text-brand-400">
           {pre ? `Pre-order · releases ${longDate(s.releasedOn)}${days != null ? (days === 0 ? " · out today" : ` · ${days} day${days === 1 ? "" : "s"} to go`) : ""}` : `Out now · released ${longDate(s.releasedOn)}`}
         </p>
-        <h1 className="page-h1">{pre ? `${s.name} pre-order prices` : `${s.name} booster box prices`}</h1>
+        <h1 className="page-h1">{heading}</h1>
         {/* A release with written copy has its dates in the paragraph below (a prerelease and a general release can differ). */}
-        <AnswerLine lines={byMarket((mk) => setAnswer(answer, mk))} tail={copy?.intro || !s.releasedOn ? undefined : `${pre ? "Out" : "Released"} ${longDate(s.releasedOn)}.`} className="mt-3 max-w-3xl text-muted" />
+        <AnswerLine lines={byMarket((mk) => setAnswer(answer, mk, heading))} tail={copy?.intro || !s.releasedOn ? undefined : `${pre ? "Out" : "Released"} ${longDate(s.releasedOn)}.`} className="mt-3 max-w-3xl text-muted" />
         {copy?.intro && <p className="mt-3 max-w-3xl text-muted" dangerouslySetInnerHTML={{ __html: copy.intro }} />}
         <p className="mt-3 text-sm text-muted">
           {sealed.length > 0 && <>{sealed.length} sealed product{sealed.length === 1 ? "" : "s"} · {stores} store{stores === 1 ? "" : "s"} listing {pre ? "pre-orders" : "it"}</>}
