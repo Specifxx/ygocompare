@@ -3872,3 +3872,12 @@ shops that post no orders. With the right price back it read as a rise that neve
 - A past listing that no shop has today was judged by its address: a card's name or number, or a language ("-ita", "-fr", "deutsche"), 74 in all, each one read.
 - **Nothing is filled in.** Every new price is one a shop showed that day; where no other shop had the product in stock the line has a gap. 24 charts had held only such prices and show TCGplayer's line alone.
 - `data/` belongs to the import and is never edited by hand. This was a script, run once, merged while no import was going. The next import carries on from the corrected record. To take it back, revert the pull request.
+
+## 2026-12-22: The daily list of closed shops is read too
+
+The import read only DexCompare's and MTG Compare's own lists of shops nobody can order from, so a shop neither of them reads was still believed here: Battleground Gaming (its shop is closed for a new website) held three of the UK's lowest prices.
+
+- RiftCompare's daily job opens the home page and the shipping policy of every shop on every card site and publishes the ones that say it (`TCGEmpire` `scripts/closed-shops.ts`, branch `closed-shops`). `loadClosedShops`
+  (`lib/import/closed-shops.ts`) now reads that list as well. Battleground Gaming and Dragon Egg Games are sold out here from the next import: 11 rows.
+- Same rules as before: only the shop's own words count, an entry over 72 hours old is forgotten, a list that cannot be read closes nobody. A shop that posts sealed product all the same is not on it for us (`posts`).
+- `tests/closed-shops.test.ts`. Undo: the last `try` block in `loadClosedShops`.
