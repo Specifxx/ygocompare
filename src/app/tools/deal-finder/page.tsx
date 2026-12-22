@@ -8,6 +8,8 @@ import { ShareButton } from "@/components/ShareButton";
 import { AnswerParts } from "@/components/AnswerLine";
 import { dealLine } from "@/lib/home-line";
 import { CORE_SALES, salesInSeason } from "@/lib/sale-seasons";
+import { afterFreeze } from "@/lib/after-freeze";
+import { todayIso } from "@/lib/preorders";
 
 export const revalidate = 86400; // data only changes with a release (DECISIONS.md, "Vercel cost")
 export const metadata: Metadata = {
@@ -21,6 +23,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   const rows = dealRows().map((r) => ({ ...r, name: shortName(r.name) }));
+  const sales = afterFreeze() ? salesInSeason(CORE_SALES, todayIso()) : [];
   return (
     <div>
       <h1 className="page-h1">{SITE.gameShort} Deal Finder</h1>
@@ -28,11 +31,13 @@ export default function Page() {
       <p data-answer="" className="page-sub"><AnswerParts parts={dealLine()} /></p>
       <p className="page-sub">{rows.length} in-stock listings 8–60% under TCGplayer market right now. <Link href="/methodology" className="link">How it works</Link></p>
       {/* The seasonal sale pages in season: this page is their way in (crawl audit, 2026-12-22: only the sitemap led to them). */}
-      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        {salesInSeason(CORE_SALES, new Date().toISOString().slice(0, 10)).map((s) => (
-          <Link key={s.slug} href={`/${s.slug}`} className="link">{s.linkLabel}</Link>
-        ))}
-      </p>
+      {sales.length > 0 && (
+        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {sales.map((s) => (
+            <Link key={s.slug} href={`/${s.slug}`} className="link">{s.linkLabel}</Link>
+          ))}
+        </p>
+      )}
       <DealFinder rows={rows} />
     </div>
   );

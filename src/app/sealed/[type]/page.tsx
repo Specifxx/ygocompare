@@ -13,6 +13,7 @@ import { FilterGrid } from "@/components/FilterGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { AnswerLine } from "@/components/AnswerLine";
 import { typeLine } from "@/lib/home-line";
+import { afterFreeze } from "@/lib/after-freeze";
 import { typeFaq, typeReleases } from "@/lib/type-list";
 import { TypeFaq, TypeInOrder } from "@/components/TypeList";
 
@@ -37,7 +38,7 @@ export default function SealedHub({ params }: { params: { type: string } }) {
   if (!h) notFound();
   const items = h.items;
   const others = sealedHubs().filter((x) => x.slug !== h.slug);
-  const releases = typeReleases(items);
+  const releases = afterFreeze() ? typeReleases(items) : [];
   const inOrder = releases.length >= 10;
   return (
     <div className="flex flex-col gap-6 sm:gap-10">

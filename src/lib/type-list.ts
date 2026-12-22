@@ -1,7 +1,7 @@
 // Every release of one sealed type, newest first, with today's prices: what "yugioh structure decks in order" and "every yugioh tin" ask a
 // type page for, and a grid sorted by what people buy never says (Lorcana Compare #387 and #404, 2026-12-22, for this game). One row a
 // RELEASE, not a product: a structure deck is filed here as a 1st Edition, an Unlimited Edition and a display of each. Dates are TCGplayer's,
-// as on /sets. Drawn by components/TypeList.tsx; tests/type-list.test.ts. DECISIONS.md, 2026-12-26.
+// as on /sets. Drawn by components/TypeList.tsx; tests/type-list.test.ts. DECISIONS.md, 2026-12-22.
 import { SITE } from "@/site.config";
 import { checkedDay } from "@/lib/checked-day";
 import { priceOf, refCents, setById } from "@/lib/data";

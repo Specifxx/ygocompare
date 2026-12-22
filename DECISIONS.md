@@ -3773,9 +3773,10 @@ the foot of the page. A Black Friday guide leaves the home page a week after Cyb
 first. Google's freeze to 25 December is kept: the title, the heading, the description and the pages linked to stay as they were (one guide more). `tests/minimal-look.test.ts`,
 `tests/shell.test.ts`.
 
-## 2026-12-26: Every release of a type in order, and the last links the other sites on this engine got
+## 2026-12-22: Every release of a type in order, and the last links the other sites on this engine got (shown from 26 December)
 
-The rest of what the passes of 18 to 22 December did elsewhere, held until Google's freeze ended because it adds links and changes a page template.
+The rest of what the passes of 18 to 22 December did elsewhere. It adds links and changes a page template, and Google's freeze runs to the 25th, so nothing of it is drawn before
+the 26th: `lib/after-freeze.ts` holds the day, and the pages change by themselves with the first release after it. Until then their HTML is what it was.
 
 - **`/sealed/<type>` lists its releases in order**, newest first, under the products (`lib/type-list.ts`, `components/TypeList.tsx`; Lorcana Compare #387 and #404). "Lorcana
   troves in order" is what people typed to find that site's list, and "structure decks in order" and "every tin" are the same question here. One row a release, not a product:
@@ -3785,5 +3786,6 @@ The rest of what the passes of 18 to 22 December did elsewhere, held until Googl
 - **Three questions under it** for the types people ask by name (newest and next, how many we list, which are in stock). The products named as in stock are the ones people
   look at most, never the cheapest: the cheapest of a type is a mini, or a listing we misread. "Collections" and "Decks" are our own filing, so they are never counted.
 - **`/tools/deal-finder` links the sale pages in season** (only the sitemap led to them) and **`/about` links the price widgets** at `/embed`.
+- `/about` said the stores are "ranked by price only"; since #394 shipping counts where it was measured, and it says so (this one shows at once).
 - Not taken over: Lorcana's price table on `/sets` (450 sets here, and the page is a finder) and its MSRP notes: none is sourced here yet.
-- Titles, headings, descriptions and the first line are unchanged. Undo: the two lines in `app/sealed/[type]/page.tsx`. `tests/type-list.test.ts`.
+- Titles, headings, descriptions and the first line are unchanged. Undo: `afterFreeze` returns false. `tests/type-list.test.ts`.

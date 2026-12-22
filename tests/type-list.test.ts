@@ -1,11 +1,13 @@
-// A sealed type's releases in order (lib/type-list.ts, components/TypeList.tsx; 2026-12-26): one row a release, newest first, each with a
+// A sealed type's releases in order (lib/type-list.ts, components/TypeList.tsx; 2026-12-22): one row a release, newest first, each with a
 // price the page can stand behind, and answers written from the same rows.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { TypeInOrder } from "../src/components/TypeList";
+import { afterFreeze } from "../src/lib/after-freeze";
 import { products, setById } from "../src/lib/data";
 import { sealedHubs } from "../src/lib/hubs";
 import type { Offer, Product } from "../src/lib/site-types";
@@ -82,4 +84,11 @@ test("the table: a phone reads TCGplayer's name beside its price, the older rele
   const boxes = typeReleases(hub("booster-box").items, TODAY);
   assert.ok(boxes.length > 60);
   assert.match(draw("booster-box", boxes), new RegExp(`The 60 newest of ${boxes.length}; <a[^>]*href="/sets"[^>]*>every set in order</a>\\.`));
+});
+
+test("none of it shows before Google's freeze ends: the lists, the sale links and the widgets link all wait for the same day", () => {
+  assert.equal(afterFreeze("2026-12-25"), false);
+  assert.equal(afterFreeze("2026-12-26"), true);
+  assert.equal(afterFreeze("2027-02-01"), true);
+  for (const f of ["src/app/sealed/[type]/page.tsx", "src/app/tools/deal-finder/page.tsx", "src/app/about/page.tsx"]) assert.match(readFileSync(f, "utf8"), /afterFreeze\(\)/, f);
 });
