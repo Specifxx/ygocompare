@@ -81,6 +81,8 @@ export async function loadTcgcsv(now = new Date()): Promise<{
   sets: SetInfo[];
   products: Product[];
   tcg: Record<number, Record<string, TcgPrice>>;
+  /** Every single card's name, though no card has a page: a listing that opens with one is that card (stray.ts). */
+  cardNames: string[];
 }> {
   // One TCGplayer category, or one per game on a multi-game site (SITE.lines).
   const cats: { cat: number; line?: string }[] = SITE.lines?.length
@@ -161,19 +163,20 @@ export async function loadTcgcsv(now = new Date()): Promise<{
   borrowImages(products);
   uniqueGtins(products);
   if (SITE.slugStyle === "name-number") settleSlugs(products, sets);
+  const cardNames = products.filter((p) => p.kind === "card").map((p) => p.name);
   // Sealed only (owner, 2026-11-06): cards are dropped AFTER every slug is settled, so a sealed product's slug is
   // exactly the one it had beside the cards (a slug never changes).
   if (SITE.sealedOnly) {
     const kept = products.filter((p) => p.kind === "sealed");
     for (const s of sets) s.productCount = kept.filter((p) => p.setId === s.id).length;
-    return { sets, products: kept, tcg };
+    return { sets, products: kept, tcg, cardNames };
   }
   if (SITE.catalogMinCardCents) {
     const kept = applyCatalogFloor(products, sets, tcg, SITE.catalogMinCardCents, now);
     for (const s of sets) s.productCount = kept.filter((p) => p.setId === s.id).length;
-    return { sets, products: kept, tcg };
+    return { sets, products: kept, tcg, cardNames };
   }
-  return { sets, products, tcg };
+  return { sets, products, tcg, cardNames };
 }
 
 /** TCGplayer's typos in a set's name, fixed before the slug is made (2026-11-24). A store titles the set correctly, so the

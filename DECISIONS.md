@@ -3838,3 +3838,17 @@ tag is hidden, so nothing said it was a pre-order. The rule is TCG Prices' (`lib
 
 - `openness` (`lib/buyer-read.ts`): a store has it, takes pre-orders today, or is sold out, and a closed pre-order is sold out. A shop with an open and a closed row counts as open.
 - The price table already counted this way, so the two agree now. `tests/buyer-read.test.ts`.
+
+## 2026-12-22: A single card is not the structure deck it comes in, in every store
+
+The checks for a single card under a sealed product's name (`looksLikeCard`, and the stranger words in a singles store) missed a card in a shop that sells both, and a card whose
+edition stands behind the bracket. Read over all 8,182 real titles the import takes for sealed product: 39 are something else, and 2 of 937 lowest prices were wrong.
+
+- "Cyber Phoenix [Structure Deck: Cyber Dragon Revolution] Unlimited" (A$0.10) was Australia's cheapest Cyber Dragon Revolution deck. `looksSealed` now reads the edition behind the
+  bracket too: a name, then its set in brackets, is the card.
+- "Frightfur Daredevil - Duelist Pack: Dimensional Guardians" (US$10) was the only US price on that pack. The import knows every card's name, and a title that opens with one is that card
+  (`src/lib/import/stray.ts`, the same file as on Gundam, Lorcana and Cyberpunk Compare: change it in all of them). It also refuses sleeves, bricks, box breaks, tickets, combos, one pack
+  sold on the box's page and "in store only".
+- Ten shops' "Legend of Blue-Eyes White Dragon 25th Anniversary Booster Pack" was matched to the Anniversary Pack. It opens with a card's name, so it is left out.
+- A product named after its card stays: "Obelisk the Tormentor Unlimited Edition Egyptian God Deck".
+- It only refuses. The import's log says how many each store lost. `tests/stray.test.ts`, `tests/match.test.ts`. Undo: the `strayListing` block in `scripts/import-all.ts`.

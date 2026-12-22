@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Product, SetInfo } from "@/lib/site-types";
-import { buildIndex, foreignByLabel, isForeign, leadingStrangerWords, looksLikeCard, matchCard, matchSealed, markersAgree, numbersInTitle, printingOf, strangerWords } from "@/lib/import/match";
+import { buildIndex, foreignByLabel, isForeign, leadingStrangerWords, looksLikeCard, looksSealed, matchCard, matchSealed, markersAgree, numbersInTitle, printingOf, strangerWords } from "@/lib/import/match";
 
 const set = (id: number, name: string): SetInfo => ({ id, name, code: String(id), slug: name, releasedOn: "2026-01-01", productCount: 1, upcoming: false });
 const card = (id: number, name: string, number: string, setId: number, rarity = "Rare"): Product => ({ id, slug: String(id), name, kind: "card", setId, number, rarity, attrs: {}, sealedType: null, image: null, tcgUrl: "", printings: [] });
@@ -593,4 +593,20 @@ test("the shop's own label says which language the print is, a language word els
   assert.equal(foreignByLabel("<p>Ships to French and German addresses. Language: English</p>"), false);
   assert.equal(foreignByLabel("<p>The Japanese art is on every card.</p>"), false);
   assert.equal(foreignByLabel(null), false);
+});
+
+test("a card's name before its set in brackets is the card, with its edition behind the bracket too", () => {
+  // mightycoolgames (AU), 2026-12-22: A$0.10 as Australia's cheapest Cyber Dragon Revolution deck.
+  for (const title of [
+    "Cyber Phoenix [Structure Deck: Cyber Dragon Revolution] Unlimited",
+    "Cyber Twin Dragon [Structure Deck: Cyber Dragon Revolution] 1st Edition",
+    "Slifer the Sky Dragon [Egyptian God Deck: Slifer the Sky Dragon] 1st Edition",
+  ])
+    assert.equal(looksSealed(title), false, title);
+  for (const title of [
+    "Egyptian God Deck: Obelisk the Tormentor [1st Edition]",
+    "YuGiOh Egyptian God Deck: Obelisk the Tormentor [1st Edition]",
+    "Yu-Gi-Oh Slifer the Sky Dragon Egyptian God Deck (Unlimited)",
+  ])
+    assert.equal(looksSealed(title), true, title);
 });
