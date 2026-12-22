@@ -97,6 +97,8 @@ export interface SiteConfig {
   supportEmail: string;
   /** This site's own never-expiring invite to the family's Discord hub (DECISIONS.md, 2026-11-20). Unset: no box. */
   discordInvite?: string;
+  /** The network's Instagram, one line in the footer. */
+  instagram?: string;
   /** Private: where the ops monitor and form notifications go. Never rendered. */
   ownerEmail: string;
   /** Impact (affiliate network) site-verification id, rendered in every page's <head>. */
@@ -343,6 +345,12 @@ export interface Offer {
   printing?: string; // "Foil", "Normal"…
   preorder?: boolean;
   shippingCents?: number | null;
+  /** Measured shipping only (lib/store-shipping.ts): the dearest address's figure, when it differs from shippingCents (the cheapest). */
+  shippingMaxCents?: number;
+  /** Measured shipping only: the smallest measured item price at which every address was quoted free ("free at $X"). */
+  shippingFreeAtCents?: number;
+  /** Measured shipping only: the day the store's checkout was measured (YYYY-MM-DD). Absent: the offer's own postage (eBay). */
+  shippingMeasuredAt?: string;
   /** When this offer's price was last checked (eBay state `at`, a carried TCGplayer low's date); absent means the run's own time (Meta.updatedAt). */
   checkedAt?: string;
   /** Past the eBay/TCGplayer age bound: the last price we have, with its last-checked time, never the best price (owner, 2026-12-02: keep expired eBay and TCGplayer data instead of an empty row). */

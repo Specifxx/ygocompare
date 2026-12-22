@@ -32,6 +32,8 @@ interface Head {
 interface Data {
   id: number;
   offers: Offer[];
+  /** Where measured shipping was quoted to (lib/store-shipping.ts); absent in a response the CDN kept from before. */
+  shipTo?: Partial<Record<Market, string[]>>;
   fx: Record<string, number>;
   /** The daily price series; absent in a response the CDN kept from before. */
   history?: Series;
@@ -167,6 +169,34 @@ export function QuickView() {
   const ebayMarket = ownTiles.length >= 2 ? market : "US";
   const eTiles = (got?.ads ? (ownTiles.length >= 2 ? ownTiles : got.ads.ebay.US ?? []) : []).filter((t) => t.image).slice(0, 4);
   const ebay = eTiles.length ? { market: ebayMarket } : null;
+  // The eBay ad tiles: live listings from the day's import (no extra eBay call), boxed, labelled Ad. One block, placed by screen size
+  // (2026-12-22): above the price rows they left no whole shop button on the first screen of a phone. From md they stand under the
+  // photo, two across; on a phone they follow the rows. The paid eBay and TCGplayer rows still lead the table.
+  const adTiles = (cls: string, grid: string) =>
+    eTiles.length > 0 && (
+      <div className={cls} data-ad="">
+        <div className="mb-2 flex items-center gap-2">
+          <span className="text-sm font-extrabold tracking-tight" aria-label="eBay">
+            <span className="text-[#e53238]">e</span><span className="text-[#0064d2]">b</span><span className="text-[#f5af02]">a</span><span className="text-[#86b817]">y</span>
+          </span>
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Ad · live listings on eBay</span>
+        </div>
+        <ul role="list" className={grid}>
+          {eTiles.map((t) => (
+            <li key={t.id}>
+              <a href={goHref({ url: t.url, source: "ebay", market: ebay!.market }, t.id, "quickview-ebay")} rel="sponsored nofollow noopener" target="_blank" title={`${t.name} · ${money(t.cents, t.currency)}`} className="flex h-full flex-col rounded-lg border border-line bg-raised p-2 transition-colors hover:border-[#0064d2]/60">
+                <span className="relative block aspect-[3/4] w-full overflow-hidden rounded bg-raised">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={t.image!} alt={t.name} width={120} height={160} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-1" />
+                </span>
+                <span className="mt-1.5 block text-sm font-extrabold tabular-nums text-ink">{money(t.cents, t.currency)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1.5 text-[11px] leading-snug text-muted">Ad: {SITE.name} may earn a commission from eBay purchases, at no cost to you.{ebay!.market !== market ? " Listings from eBay US." : ""}</p>
+      </div>
+    );
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={name}>
       <button type="button" aria-label="Close" tabIndex={-1} className="qv-backdrop absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={close} />
@@ -176,56 +206,37 @@ export function QuickView() {
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
         </button>
-        {/* RiftCompare's open layout (copied 2026-12-06, owner): the big image on the left, the name, the eBay ad tiles and the
-            price rows on the right. Phones stack it: image on top, then everything else. */}
+        {/* RiftCompare's open layout (copied 2026-12-06, owner): the big image on the left with the eBay ad tiles under it, the name
+            and the price rows on the right. Phones stack it: a small photo beside the name, the rows, then the tiles. */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 md:grid md:grid-cols-[13rem_1fr] md:gap-5">
-          <div className="md:sticky md:top-0 md:self-start">
-            <div className="mx-auto grid aspect-[3/4] w-40 place-items-center overflow-hidden rounded-xl bg-raised md:w-full">
+          <div className="flex items-start gap-3 pr-10 md:sticky md:top-0 md:block md:self-start md:pr-0">
+            <div className="grid aspect-[3/4] w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-raised md:w-full">
               {img ? <img src={img} alt="" className="h-full w-full object-contain p-2" /> : <span className="p-2 text-center text-[11px] text-muted">No image yet</span>}
             </div>
-            {name && <ShareButton path={href} name={name} medium="card" offers={got?.offers} className="mt-3" />}
+            {/* Phones (2026-12-22): the name and Share sit beside a small photo, so the price rows start on the first screen. */}
+            <div className="min-w-0 flex-1 md:contents">
+              <h2 className="text-lg font-bold leading-snug text-ink md:hidden">{name || <span className="qv-shimmer inline-block h-5 w-40 rounded" />}</h2>
+              {sub && <p className="mt-0.5 text-sm text-muted md:hidden">{sub}</p>}
+              {name && <ShareButton path={href} name={name} medium="card" offers={got?.offers} className="mt-2 md:mt-3" />}
+            </div>
+            {adTiles("mt-4 hidden md:block", "grid grid-cols-2 gap-2")}
           </div>
           <div className="min-w-0">
-            <h2 className="text-xl font-bold leading-snug text-ink">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
-            {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
+            <h2 className="hidden text-xl font-bold leading-snug text-ink md:block md:pr-10">{name || <span className="qv-shimmer inline-block h-5 w-48 rounded" />}</h2>
+            {sub && <p className="mt-0.5 hidden text-sm text-muted md:block">{sub}</p>}
 
-            {/* The eBay ad tiles: live listings from the day's import (no extra eBay call), boxed, four across, labelled Ad. */}
-            {eTiles.length > 0 && (
-              <div className="mt-4" data-ad="">
-                <div className="mb-2 flex items-center gap-2">
-                  <span className="text-sm font-extrabold tracking-tight" aria-label="eBay">
-                    <span className="text-[#e53238]">e</span><span className="text-[#0064d2]">b</span><span className="text-[#f5af02]">a</span><span className="text-[#86b817]">y</span>
-                  </span>
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">Ad · live listings on eBay</span>
-                </div>
-                <ul role="list" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {eTiles.map((t) => (
-                    <li key={t.id}>
-                      <a href={goHref({ url: t.url, source: "ebay", market: ebay!.market }, t.id, "quickview-ebay")} rel="sponsored nofollow noopener" target="_blank" title={`${t.name} · ${money(t.cents, t.currency)}`} className="flex h-full flex-col rounded-lg border border-line bg-raised p-2 transition-colors hover:border-[#0064d2]/60">
-                        <span className="relative block aspect-[3/4] w-full overflow-hidden rounded bg-raised">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={t.image!} alt={t.name} width={120} height={160} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain p-1" />
-                        </span>
-                        <span className="mt-1.5 block text-sm font-extrabold tabular-nums text-ink">{money(t.cents, t.currency)}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-1.5 text-[11px] leading-snug text-muted">Ad: {SITE.name} may earn a commission from eBay purchases, at no cost to you.{ebay!.market !== market ? " Listings from eBay US." : ""}</p>
-              </div>
-            )}
-
-            <h3 className="mb-3 mt-4 text-base font-semibold text-ink">Compare prices</h3>
+            <h3 className="mb-2 mt-3 text-base font-semibold text-ink md:mb-3 md:mt-4">Compare prices</h3>
             {data === "loading" ? (
               <Skeleton />
             ) : data ? (
               <>
                 {/* No ad box above the rows (owner, 2026-12-05): eBay and TCGplayer are ordinary rows at the top of the price table. */}
-                <PriceTable offers={data.offers} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} image={data.img} cartTitle={data.name} checkedAt={data.checkedAt ?? null} />
+                <PriceTable offers={data.offers} shipTo={data.shipTo} fx={data.fx} productId={data.id} page="quickview" maxRows={10} amazon={data.amazon} tableId={null} image={data.img} cartTitle={data.name} checkedAt={data.checkedAt ?? null} />
               </>
             ) : (
               <p className="rounded-xl border border-line p-4 text-sm text-muted">Prices did not load. The full page has every price.</p>
             )}
+            {adTiles("mt-4 md:hidden", "grid grid-cols-2 gap-2 sm:grid-cols-4")}
             {/* The price history sits below the rows (owner, 2026-11-17: moved from the top); the rows above it are untouched. */}
             {got && ((got.history?.length ?? 0) >= 2 || Object.keys(got.lows ?? {}).length > 0) && (
               <div className="mt-4 shrink-0 rounded-xl border border-line p-3 [min-height:12rem]">
@@ -234,8 +245,8 @@ export function QuickView() {
             )}
           </div>
         </div>
-        <div className="border-t border-line p-4 sm:px-5">
-          <Link href={href} onClick={hide} data-qv-full-page className="btn-primary flex min-h-12 w-full justify-center px-5 py-3.5 text-base">
+        <div className="border-t border-line p-3 sm:p-4 sm:px-5">
+          <Link href={href} onClick={hide} data-qv-full-page className="btn-primary flex min-h-11 w-full justify-center px-5 py-2 text-sm sm:min-h-12 sm:py-3.5 sm:text-base">
             See full page: price history and details <span aria-hidden>→</span>
           </Link>
         </div>

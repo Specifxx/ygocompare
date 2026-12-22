@@ -7,6 +7,7 @@
 import { NextResponse } from "next/server";
 import { historyOf, meta, priceOf, productBySlug, setById, storeLowsOf, historyThrough } from "@/lib/data";
 import { imageAt } from "@/lib/image";
+import { shippedOffers } from "@/lib/store-shipping";
 import { shortName } from "@/lib/names";
 import { adSearch, cardAds } from "@/lib/card-ads";
 import { amazonSearchUrls } from "@/lib/affiliate";
@@ -27,7 +28,8 @@ export function GET(_req: Request, { params }: { params: { slug: string } }) {
   return NextResponse.json(
     {
       id: p.id,
-      offers: priceOf(p.id).offers,
+      // Store rows carry their measured shipping (lib/store-shipping.ts), as on the card page.
+      ...shippedOffers(priceOf(p.id).offers),
       fx: meta()?.fx ?? { USD: 1 },
       // When the prices were last checked (Meta.updatedAt): the quick view's rows show "In stock as of …" from it (BUG-08).
       checkedAt: meta()?.updatedAt ?? null,
