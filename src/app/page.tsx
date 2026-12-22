@@ -8,7 +8,7 @@ import { ChristmasGifts } from "@/components/ChristmasGifts";
 import { DealGrid, TileGrid } from "@/components/ProductTile";
 import { deals, latestReleasedSet, meta, products, refCents, setById, worthFeaturing } from "@/lib/data";
 import { ago, money } from "@/lib/format";
-import { posts } from "@/lib/posts";
+import { homePosts } from "@/lib/posts";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/site";
 import type { Metadata } from "next";
@@ -24,7 +24,7 @@ import { heroItem, sealedHero } from "@/lib/sealed-hero";
 import { SealedShelf } from "@/components/home/SealedShelf";
 import { Hero, HeroPill, riseAt, WaysIn, type Way, type WayShape } from "@/components/home/Hero";
 import { Tabs, type Tab } from "@/components/Tabs";
-import { Fold, Folds } from "@/components/Fold";
+import { BlogThumb } from "@/components/BlogThumb";
 import { InlineAds } from "@/components/InlineAds";
 import { inlineReady } from "@/lib/inline-ads";
 import { Section } from "@/components/Section";
@@ -71,8 +71,8 @@ const shortDate = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00Z`).to
 /**
  * The home page, the minimal look (owner, 2026-11-13: "we're making things too complicated … get rid of the products on the hero
  * … cull the features that we show"; DECISIONS.md). Six blocks and no more: the hero (words, the search, the markets, six ways in,
- * never a product), ONE shelf with its lists behind tabs (the newest booster boxes, the pre-orders, today's deals), the latest
- * sets, the page's one ad block, then the guides folded to a line and the questions. What left the page is one click away in the
+ * never a product), ONE shelf with its lists behind tabs (the newest booster boxes, the pre-orders, today's deals), four guides
+ * (since 2026-12-20), the page's one ad block, the latest sets and the questions. What left the page is one click away in the
  * header's menus and the footer: the creators bubble, the trending chips, the featured boxes in the hero, the sale links (the
  * strip under the header has them) and the reviews row (the footer's "Rate us").
  */
@@ -82,6 +82,7 @@ export default function Home() {
   // Sealed only (2026-11-06): the newest set's sealed products worth featuring.
   const chase = latest ? rankProducts(sealedInSet(latest.id).filter((p) => worthFeaturing(p.id))).slice(0, 12) : [];
   const shelf = featuredSealed(6);
+  const guides = homePosts(4);
   // MOST POPULAR FIRST (owner, 2026-11-20: "just have the most popular as the first … what shows on the homepage, and this should be
   // across all sites"): every released sealed product worth featuring (Inserts never), ordered by what visitors viewed and bought
   // (lib/home-rank.ts, data/demand.json), twelve of them, the shelf's first tab.
@@ -296,6 +297,26 @@ export default function Home() {
         </Section>
       )}
 
+      {/* Guides right after the products, on phones too (owner, 2026-12-20: "blogs and guides are our biggest lever to get visitors"), each
+          with its real product photos. One sideways row on a phone. Until then they were folded near the foot of the page. */}
+      {guides.length > 0 && (
+        <Section title="Guides" href="/blog" linkLabel="All guides" className="reveal mt-12 sm:mt-16">
+          <ul className="guide-rail grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {guides.map((p) => (
+              <li key={p.slug} className="flex">
+                <Link href={`/blog/${p.slug}`} className="card group flex w-full flex-col overflow-hidden transition-colors hover:border-ink/40">
+                  <BlogThumb slug={p.slug} alt={`${p.title}: product photo`} />
+                  <span className="flex flex-1 flex-col p-4">
+                    <span className="font-semibold leading-snug group-hover:text-brand">{p.title}</span>
+                    <span className="mt-1 line-clamp-2 text-sm text-muted">{p.description}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
       {/* The ad banners mid-page (owner, 2026-11-25: "why are the display ads at the very bottom of the site?"): after the shelf the
           visitor came for, before the sets, guides and FAQ. Never under the hero or above the first products (2026-11-19 quality pass). */}
       {inlineReady(ads, undefined) && (
@@ -314,31 +335,6 @@ export default function Home() {
             ))}
           </ul>
         </Section>
-      )}
-
-
-      {/* The reading matter: in the HTML for a crawler and for find-in-page, one line until opened (components/Fold.tsx). */}
-      {posts().length > 0 && (
-        <Folds label={`More about ${SITE.gameShort} prices`}>
-          <Fold id="guides-h" title="Guides">
-            <p className="mb-4 text-sm text-muted">Buying guides and price explainers for {SITE.gameShort}.</p>
-            <div className="grid gap-3 md:grid-cols-3">
-              {posts()
-                .slice(0, 3)
-                .map((p) => (
-                  <Link key={p.slug} href={`/blog/${p.slug}`} className="card group p-5 transition-colors hover:border-ink/40">
-                    <p className="font-semibold group-hover:text-brand">{p.title}</p>
-                    <p className="mt-1 line-clamp-3 text-sm text-muted">{p.description}</p>
-                  </Link>
-                ))}
-            </div>
-            <p className="mt-4 text-sm">
-              <Link href="/blog" className="font-semibold text-muted transition-colors hover:text-ink">
-                See all guides →
-              </Link>
-            </p>
-          </Fold>
-        </Folds>
       )}
 
       <section className="mx-auto mt-16 max-w-3xl sm:mt-24" aria-labelledby="faq-h">

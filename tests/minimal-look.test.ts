@@ -13,6 +13,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { SITE } from "../src/site.config";
 import { deals, products } from "../src/lib/data";
 import { navGroups } from "../src/lib/nav";
+import { homePosts } from "../src/lib/posts";
 import { shopNav } from "../src/lib/shop-nav";
 import { headerNavItems } from "../src/components/Header";
 import { HeaderNavItems } from "../src/components/HeaderNav";
@@ -153,9 +154,9 @@ test("Fold: reading matter stays in the HTML as a closed <details>, its heading 
   assert.doesNotMatch(src("components/Fold.tsx"), /^"use client"|useState|onClick/m, "a native <details>: no script");
 });
 
-test("the home page in order: hero, the one shelf, one ad block (mid-page, owner 2026-11-25), the sets, the fold, the questions; nothing the owner cut", () => {
+test("the home page in order: hero, the one shelf, the guides (owner, 2026-12-20), one ad block (mid-page, owner 2026-11-25), the sets, the questions; nothing the owner cut", () => {
   const page = src("app/page.tsx");
-  const order = ["<Hero>", "</Hero>", "<Tabs tabs={shelfTabs}", "<InlineAds", 'title="Latest sets"', "<Folds", '<Fold id="guides-h"', "Frequently asked questions"];
+  const order = ["<Hero>", "</Hero>", "<Tabs tabs={shelfTabs}", 'title="Guides"', "<InlineAds", 'title="Latest sets"', "Frequently asked questions"];
   let at = -1;
   for (const k of order) {
     const i = page.indexOf(k, at + 1);
@@ -179,7 +180,7 @@ test("the home page in order: hero, the one shelf, one ad block (mid-page, owner
   assert.match(page, /export const revalidate = 21600;/);
 });
 
-test("the home page as a crawler reads it: one h1, every shelf list and the fold in the HTML, valid JSON-LD, no ad in the server HTML", async () => {
+test("the home page as a crawler reads it: one h1, every shelf list and the guides in the HTML, valid JSON-LD, no ad in the server HTML", async () => {
   const html = await home();
   assert.equal(count(html, /<h1[ >]/g), 1, "one h1");
   assert.equal(text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? ""), `${SITE.gameShort} Booster Box Prices`, "the same headline");
@@ -205,14 +206,17 @@ test("the home page as a crawler reads it: one h1, every shelf list and the fold
   // Every product on the page is the minimal card, a link the quick view can open.
   assert.equal(count(html, /href="\/card\/[a-z0-9-]+"/g), count(html, /class="group pc-link"/g));
   assert.equal(count(html, /class="group pc-link"/g), count(html, /data-qv="[a-z0-9-]+"/g));
-  // The outline: the shelf, the sets, then the reading matter (folded) and the questions, by their own headings.
+  // The outline: the shelf, the guides, the sets and the questions, by their own headings.
   const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
-  assert.deepEqual(h2.slice(0, 2), [`${SITE.gameShort} booster boxes and sealed`, "Latest sets"]);
+  assert.deepEqual(h2.slice(0, 3), [`${SITE.gameShort} booster boxes and sealed`, "Guides", "Latest sets"]);
   assert.equal(h2.at(-1), "Frequently asked questions");
   assert.ok(h2.length <= 5, `${h2.length} headings: a page of five blocks, not twenty`);
-  assert.match(html, /<details class="fold" data-fold="guides-h"><summary><h2 id="guides-h">Guides<\/h2>/, "the guides are folded, their heading still an h2");
-  assert.doesNotMatch(html, /<details class="fold"[^>]* open/, "folds start closed");
-  assert.ok(count(html, /<a [^>]*href="\/blog\/[a-z0-9-]+"/g) >= 1, "the guides' links are in the HTML");
+  // Four guides, each a link with its real product photos (content/blog/photos.ts), never a sale guide once its sale is over.
+  const guides = html.slice(html.indexOf(">Guides</h2>"), html.indexOf(">Latest sets</h2>"));
+  assert.equal(count(guides, /<a [^>]*href="\/blog\/[a-z0-9-]+"/g), 4, "four guides");
+  assert.ok(count(guides, /<img src="https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/\d+_400w\.jpg"/g) >= 4, "each with a product photo");
+  assert.equal(count(guides, /<img (?![^>]*loading="lazy")/g), 0, "loaded only when scrolled to");
+  assert.ok(!homePosts(20, "2026-12-22").some((p) => p.slug.includes("black-friday-2026")) && homePosts(20, "2026-11-27").some((p) => p.slug.includes("black-friday-2026")), "a Black Friday guide leaves the home page with Black Friday");
   assert.ok(count(html, /<a [^>]*href="\/sets\/[a-z0-9-]+"/g) >= 1, "the latest sets are links");
   assert.ok(count(html, /<details class="faq">/g) >= 2, "the questions open one by one");
   // Structured data: every block parses, and the page still says what it is.

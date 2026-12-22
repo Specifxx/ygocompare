@@ -3763,3 +3763,12 @@ engine skipped it. This brings over the ones that touch prices (Lorcana Compare 
 - Held until Google's freeze ends (26 December): type lists in release order, and links to the price widgets and the sale pages. Not taken over: the
   folded "Questions" block (above).
 - Undo: `shippedOffers` in the product page and the quick view's route returns the offers as they came. Tests: `price-rows`, `store-shipping`, `reports-github`.
+
+## 2026-12-22: Guides right after the products on the home page, on phones too
+
+Bill, 20 December, for every site: "blogs and guides are our biggest lever to get visitors ... I see a lot of sites putting it on the homepage ... I'll take your
+recommendation." The other sites got it that day (Lorcana Compare #396); this one was skipped as a redirect. The four newest guides, each with its real product photos
+(`components/BlogThumb.tsx`, `content/blog/photos.ts`), now sit under the product shelf and above the ad block, one sideways row on a phone. They were a closed line near
+the foot of the page. A Black Friday guide leaves the home page a week after Cyber Monday (`homePosts`, `lib/posts.ts`): its prices to beat are last month's. Products stay
+first. Google's freeze to 25 December is kept: the title, the heading, the description and the pages linked to stay as they were (one guide more). `tests/minimal-look.test.ts`,
+`tests/shell.test.ts`.
