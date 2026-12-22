@@ -23,7 +23,7 @@ export default function About() {
       <h2>What it costs</h2>
       <p>{SITE.name} shares its servers, daily price jobs and tools with a handful of other price sites we run. Together they cost about A$790 a month (our own accounts, 30 days to 15 November 2026), paid for by the affiliate commission above. Nobody pays to be listed.</p>
       <h2>Contact</h2>
-      <p>Spotted a wrong price, or run a store that sells {SITE.gameShort}? <a href="/contact">Get in touch</a> or email <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>.</p>
+      <p>Spotted a wrong price, or run a store that sells {SITE.gameShort}? <a href="/contact">Get in touch</a> or email <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>. Writing about a product? Put its live price on your page with our <a href="/embed">free price widgets</a>.</p>
     </StaticPage>
   );
 }

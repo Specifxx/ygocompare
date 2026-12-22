@@ -7,6 +7,7 @@ import { DealFinder } from "./DealFinder";
 import { ShareButton } from "@/components/ShareButton";
 import { AnswerParts } from "@/components/AnswerLine";
 import { dealLine } from "@/lib/home-line";
+import { CORE_SALES, salesInSeason } from "@/lib/sale-seasons";
 
 export const revalidate = 86400; // data only changes with a release (DECISIONS.md, "Vercel cost")
 export const metadata: Metadata = {
@@ -26,6 +27,12 @@ export default function Page() {
       <ShareButton path="/tools/deal-finder" name={`${SITE.gameShort} Deal Finder`} medium="tool" text={`${rows.length} listings in stock below TCGplayer market today, on ${SITE.name}`} className="mt-3" />
       <p data-answer="" className="page-sub"><AnswerParts parts={dealLine()} /></p>
       <p className="page-sub">{rows.length} in-stock listings 8–60% under TCGplayer market right now. <Link href="/methodology" className="link">How it works</Link></p>
+      {/* The seasonal sale pages in season: this page is their way in (crawl audit, 2026-12-22: only the sitemap led to them). */}
+      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        {salesInSeason(CORE_SALES, new Date().toISOString().slice(0, 10)).map((s) => (
+          <Link key={s.slug} href={`/${s.slug}`} className="link">{s.linkLabel}</Link>
+        ))}
+      </p>
       <DealFinder rows={rows} />
     </div>
   );
