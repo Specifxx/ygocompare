@@ -13,6 +13,9 @@ import { FilterGrid } from "@/components/FilterGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { AnswerLine } from "@/components/AnswerLine";
 import { typeLine } from "@/lib/home-line";
+import { afterFreeze } from "@/lib/after-freeze";
+import { typeFaq, typeReleases } from "@/lib/type-list";
+import { TypeFaq, TypeInOrder } from "@/components/TypeList";
 
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
@@ -29,12 +32,14 @@ export function generateMetadata({ params }: { params: { type: string } }): Meta
 }
 
 // The minimal look (2026-11-13): the headline, one line, the other product types as a row of chips (the page's filters; they were
-// a section under the grid), then every product of the type.
+// a section under the grid), then every product of the type. Under them, since 2026-12-26, its releases in order (lib/type-list.ts).
 export default function SealedHub({ params }: { params: { type: string } }) {
   const h = hub(params.type);
   if (!h) notFound();
   const items = h.items;
   const others = sealedHubs().filter((x) => x.slug !== h.slug);
+  const releases = afterFreeze() ? typeReleases(items) : [];
+  const inOrder = releases.length >= 10;
   return (
     <div className="flex flex-col gap-6 sm:gap-10">
       <header>
@@ -42,7 +47,7 @@ export default function SealedHub({ params }: { params: { type: string } }) {
         <h1 className="list-h1 font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} {h.label.toLowerCase()}</h1>
         {/* Today's price first (2026-12-22), then one line plus "How it works" (owner's UX review, 2026-11-23, P1 14). */}
         <AnswerLine lines={typeLine(items)} className="mt-3 max-w-3xl text-sm text-muted" />
-        <p className="mt-1 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first. <Link href="/methodology" className="link">How it works</Link></p>
+        <p className="mt-1 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first.{inOrder && <> <a href="#in-order" className="link">In release order</a>.</>} <Link href="/methodology" className="link">How it works</Link></p>
         {others.length > 0 && (
           <nav aria-label="Other product types" className="mt-3">
             {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}
@@ -63,6 +68,8 @@ export default function SealedHub({ params }: { params: { type: string } }) {
         <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${SITE.gameShort} ${h.label.toLowerCase()}`, numberOfItems: items.length, itemListElement: rankProducts(items).slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: abs(`/card/${p.slug}`) })) }} />
       )}
       <FilterGrid items={items} games noun={h.label.toLowerCase()} />
+      {inOrder && <TypeInOrder hub={h} releases={releases} />}
+      <TypeFaq hub={h} faq={typeFaq(h.slug, releases)} />
       {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
       <InlineAds ads={cardAds({ kind: "sealed", limit: 10 })} search={adSearch()} page="sealed-type" />
     </div>
