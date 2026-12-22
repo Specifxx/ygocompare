@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { displayUnits, ebayReferenceUsd, ebayTrusted, pricedAsOneUnit, tcgplayerOfferCents } from "@/lib/import/sanity";
+import { displayUnits, ebayBand, ebayBandOf, ebayReferenceUsd, ebayTrusted, pricedAsOneUnit, tcgplayerOfferCents } from "@/lib/import/sanity";
 
 test("a TCGplayer low under half the market shows the market price", () => {
   // Hyperia City booster box, 2026-10-27: low $1.00, market $150.67.
@@ -58,4 +58,29 @@ test("a display priced like one of its units is that unit", () => {
   assert.equal(pricedAsOneUnit(1199, 2000, 945), false); // half the display's market or more
   assert.equal(pricedAsOneUnit(1199, null, 945), false);
   assert.equal(pricedAsOneUnit(1199, 3334, null), false);
+});
+
+// The prices are this site's own of 22 Dec 2026: what the shops asked (cheapest, median), TCGplayer's market, the eBay row, in cents.
+const from = (cheapest: number, median: number) => [cheapest, median - 1, median, median + 1, median + 500];
+
+test("an eBay price is held to what five or more shops ask: neither too good to be true nor far over them", () => {
+  const kept = (cents: number, shops: number[], market: number | null, rate = 1) => { const b = ebayBand(shops, market, rate); return cents >= b.min && cents <= b.max; };
+  assert.equal(kept(12000, from(1900, 2200), null, 1.54), false); // Yugi Muto Structure Deck in Australia
+  assert.equal(kept(1614, from(299, 425), 326), false); // Blazing Dominion pack
+  // Packs: the shops' prices are without postage, eBay's with it.
+  assert.equal(kept(1883, from(295, 449), 250, 1.4355), true); // Alliance Insight pack in Canada
+  assert.equal(kept(995, from(1200, 1350), 1387), true); // Blue-Eyes White Destiny Structure Deck: a real discount
+  assert.equal(kept(850, from(1200, 1350), 1387), false);
+  assert.equal(kept(850, from(1200, 1350).slice(1), 1387), true, "four shops are too few to judge by");
+});
+
+test("the band reads each shop once, in the market's own currency, and never a paid row", () => {
+  const row = (source: string, cents: number, market = "US", inStock = true) => ({ source, market, cents, inStock });
+  const five = [8000, 9500, 10000, 11000, 12000];
+  const rows = [row("s0", 9000), ...five.map((c, i) => row(`s${i}`, c)), row("sold", 2000, "US", false), row("ebay", 1000), row("tcgplayer", 1100), row("amazon", 1200), row("ca", 1300, "CA")];
+  assert.deepEqual(ebayBandOf(rows, "US", 9000, 1), ebayBand(five, 9000));
+  assert.deepEqual(ebayBand(five, 9000), { min: 6000, max: 18300 });
+  assert.deepEqual(ebayBandOf(five.map((c, i) => row(`s${i}`, c, "CA")), "CA", 9000, 1.4), { min: 6000, max: 18900 + 1120 });
+  assert.deepEqual(ebayBandOf(rows, "CA", 9000, 1.4), { min: 0, max: Infinity });
+  assert.deepEqual(ebayBandOf(undefined, "US", 9000, 1), { min: 0, max: Infinity });
 });

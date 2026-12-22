@@ -67,6 +67,15 @@ export const SITE: SiteConfig = {
     // Lorcana runs at 06 UTC and Gundam at 18 UTC on the same app; eBay's
     // day resets at midnight Pacific, so each eBay day holds one run of each.
     runHourUtc: 12,
+    // How sellers write (lib/import/ebay-title.ts). A search carries no game word (above), so other games' packs come back
+    // too ("Tournament Pack Vol 7 Sealed One Piece Card Booster Pack"): a title that does not name this game, in one of these
+    // spellings, has to be the product's name and nothing else. The pack in a mega tin is a product beside the tin.
+    titles: {
+      also: ["yugioh", "yu gi o", "yugi oh", "yuigoh", "yugui oh", "you gi oh", "ygo", "konami"],
+      short: { SE: "Special Edition" },
+      kinds: ["Mega Pack|Mega Booster Pack|Mega Tin Pack|Mega Tin Booster Pack"],
+      optional: ["Wave"],
+    },
   },
 
   // "LOB-EN005": set code, language, number. One number can exist in several
