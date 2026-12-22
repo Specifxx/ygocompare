@@ -3711,3 +3711,21 @@ still said it only redirects to TCG Prices. Ported from Lorcana Compare (#407, #
 - Not taken over: Lorcana's folded "Questions" block on the product page. "Is it worth it?" says the same from the same data, and the owner
   wants less text on a page, not more.
 - Read about 5 January: ChatGPT visitors for each page it opened. Tests: `answer-lines`, `ai-reader`, `robots-meta`, `indexnow`, `closed-shops`.
+
+## 2026-12-22: Another language's print is read from the shop's own page too
+
+TCG Prices and OP Compare found French, German and Italian boxes standing as Europe's cheapest price for the English product, where the title
+says nothing and the page does ("Langue : Française"). Same rule here now, in the shop reader (`lib/import/shopify.ts`, `lib/import/match.ts`):
+
+- **The page's own label** ("Sprache: Deutsch", "Lingua: Italiano"), from the page text `products.json` already carries: no extra request.
+- **The article number** when every one of a listing's ends in "-FR" or "-DE" (Collector Expert's 2020 Tin, "YGO-TOLM-TIN-DE"). Never "-ES".
+- **An option in another language** is dropped before a price is picked. An Italian box with "Italian / Normal" as its only option was read
+  as the English one, because a lone option is never added to the title.
+- **The end of the title** ("... Booster Display - FR", "... Starter Set - DE", "... DE TCG") and the languages' own names ("Japanse").
+- A title or an option that says English outranks all of it. The shop's tags are not read: they were wrong about as often as right.
+
+Tested by reading 167 of our 170 European shops once (three did not answer): 22 sealed listings are refused, every one French, German,
+Italian or Japanese, and no English one. Nine of them were rows on our pages, four as the lowest price in Europe: the Retro Pack 2 pack at
+€3.90, the Terminal Revenge box at €71.90, the Duel Overload Box at €49.90 and the 2020 Tin at €39.90 (the last three were the only one).
+The rule only refuses. None of our 1,348 product names is read as foreign. Undo: `foreignPrint` returns `undefined`.
+`tests/foreign-print.test.ts`, `tests/match.test.ts`.

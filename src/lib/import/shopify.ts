@@ -3,7 +3,7 @@
 // 250 products a page; we stop at the first short page.
 import type { StoreConfig } from "@/lib/site-types";
 import { fetchJson, sleep } from "./http";
-import { editionOf } from "./match";
+import { editionOf, foreignByLabel, languageSaid, saysEnglish } from "./match";
 
 export interface ShopifyVariant {
   id: number;
@@ -11,6 +11,7 @@ export interface ShopifyVariant {
   price: string;
   available: boolean;
   option1?: string | null;
+  sku?: string | null;
 }
 export interface ShopifyProduct {
   id: number;
@@ -19,6 +20,8 @@ export interface ShopifyProduct {
   tags: string[] | string;
   product_type: string;
   variants: ShopifyVariant[];
+  /** The shop's own page text. products.json carries it anyway: reading it is no extra request. */
+  body_html?: string | null;
 }
 
 export interface StoreItem {
@@ -29,6 +32,8 @@ export interface StoreItem {
   variantTitle: string;
   tags: string[];
   productType: string;
+  /** Another language's print, by the shop's own page text or article number (foreignPrint). */
+  foreign?: "label" | "sku";
 }
 
 const MAX_PAGES = 40;
@@ -55,6 +60,26 @@ export function pickVariant(p: ShopifyProduct): ShopifyVariant | null {
   const inStock = pool.filter((v) => v.available);
   const list = (inStock.length ? inStock : pool).slice().sort((a, b) => Number(a.price) - Number(b.price));
   return list[0] ?? null;
+}
+
+/** An option in another language ("Deutsch", "German / 1st Edition"): never the English product's price. "Englisch" is English. */
+export function isForeignOption(title: string | null | undefined): boolean {
+  const said = (title ?? "").split("/").map(languageSaid);
+  return said.includes("foreign") && !said.includes("english");
+}
+
+// A French or German shop's own article number for the translated print ("KON-TIN25-FR"). Never "-ES", which is an Expansion Set elsewhere.
+const FOREIGN_SKU = /[-_](?:FR|DE)$/;
+
+/**
+ * Where a listing says, outside its title, address and options, that it is another language's print: a label in its page's text ("Langue :
+ * Française"), or its article number. A title or an option that says English outranks both. The shop's tags are not read: across the 1,042
+ * shops TCG Prices tested on 2026-12-22 they were wrong about as often as right. The rule may only refuse.
+ */
+export function foreignPrint(p: Pick<ShopifyProduct, "title" | "variants" | "body_html">): StoreItem["foreign"] {
+  if (saysEnglish(p.title) || p.variants.some((v) => (v.title ?? "").split("/").some((x) => languageSaid(x) === "english"))) return undefined;
+  if (foreignByLabel(p.body_html)) return "label";
+  return p.variants.length > 0 && p.variants.every((v) => FOREIGN_SKU.test((v.sku ?? "").trim())) ? "sku" : undefined;
 }
 
 // Shopify Markets prices by the VISITOR's country. GitHub's runners are in the
@@ -89,6 +114,8 @@ export async function fetchStore(store: StoreConfig): Promise<StoreItem[]> {
         if (seen.has(p.id)) continue;
         seen.add(p.id);
         const tags = Array.isArray(p.tags) ? p.tags : String(p.tags || "").split(",").map((t) => t.trim());
+        const foreign = foreignPrint(p);
+        p.variants = p.variants.filter((v) => !isForeignOption(v.title));
         const printingVariants = p.variants.filter((v) => !CONDITION_ONLY.test((v.title || "").trim()));
         // Condition variants that also name an edition ("Near Mint 1st Edition",
         // "Lightly Played Unlimited") are one offer per edition, never mixed.
@@ -114,6 +141,7 @@ export async function fetchStore(store: StoreConfig): Promise<StoreItem[]> {
             variantTitle: v.title === "Default Title" ? "" : v.title,
             tags,
             productType: p.product_type || "",
+            ...(foreign ? { foreign } : {}),
           });
         }
       }

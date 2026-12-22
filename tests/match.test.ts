@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Product, SetInfo } from "@/lib/site-types";
-import { buildIndex, leadingStrangerWords, looksLikeCard, matchCard, matchSealed, markersAgree, numbersInTitle, printingOf, strangerWords } from "@/lib/import/match";
+import { buildIndex, foreignByLabel, isForeign, leadingStrangerWords, looksLikeCard, matchCard, matchSealed, markersAgree, numbersInTitle, printingOf, strangerWords } from "@/lib/import/match";
 
 const set = (id: number, name: string): SetInfo => ({ id, name, code: String(id), slug: name, releasedOn: "2026-01-01", productCount: 1, upcoming: false });
 const card = (id: number, name: string, number: string, setId: number, rarity = "Rare"): Product => ({ id, slug: String(id), name, kind: "card", setId, number, rarity, attrs: {}, sealedType: null, image: null, tcgUrl: "", printings: [] });
@@ -557,4 +557,40 @@ test("another set's listing never takes a set whose name is only 'Battles of Leg
   // Live: totalcards' US$1.95 empty tin on the US$5.39 tin.
   assert.equal(matchSealed("Yugioh 2021 Tin of Ancient Battles Empty Tin", yidx, "yugioh-2021-tin-of-ancient-battles-empty-tin"), null);
   assert.equal(matchSealed("Yugioh 2021 Tin of Ancient Battles", yidx, "yugioh-2021-tin-of-ancient-battles")?.product.id, 241346);
+});
+
+test("a print in another language never prices the English product: the title's end and the languages' own names (live 2026-12-22, YGO Compare)", () => {
+  // Each of these stood on an English product's page, or was matched to one, in the read of 167 European shops.
+  for (const t of [
+    "Yu-Gi-Oh! - Maze of the Master Booster Display – FR", // outpostbrussels.be
+    "Yu-Gi-Oh! Cyber Strike Structure Deck - 1. Auflage DE", // peer-online.de
+    "Yu-Gi-Oh! 25th Anniversary Rarity Collection Booster DE",
+    "Yu-Gi-Oh The Rivals Limit Over Collection Japanse Booster Box", // animerch.nl
+    "Yu-Gi-Oh! 2-Player Starter Set - DE", // battle-bear.de
+    "Bundle Case - Yu-Gi-Oh! - Les Glorieux Vainqueurs - FR", // lepotoryko.fr
+    "Yu-Gi-Oh Rarity Collection 5 Booster Display DE", // mb-force.de
+    "Preorder - Yu-Gi-Oh - Core Booster: Unsterblicher Phönix Display (24 Boosters) - DE TCG", // s-games.at
+    "Display Yu-Gi-Oh! – Le Phénix Éternel (IMPH) – 24 Boosters – FR", // vegastore.fr
+  ])
+    assert.ok(isForeign(t), t);
+  // English beside it, a lower-case word and our own names are left alone.
+  for (const t of [
+    "Yu-Gi-Oh! Magnificent Maestros Box EN / DE",
+    "Yu-Gi-Oh! Rarity Collection 5 Booster Display English FR",
+    "Yu-Gi-Oh! Chronicles Deck: Fallen & The Virtuous",
+    "Structure Deck: Pulse of the King",
+    "Legendary Collection Kaiba Mega Pack",
+  ])
+    assert.equal(isForeign(t), false, t);
+});
+
+test("the shop's own label says which language the print is, a language word elsewhere does not (live 2026-12-22, YGO Compare)", () => {
+  assert.ok(foreignByLabel("<ul><li><strong>Sprache:</strong> Deutsch</li><li>Inhalt: 24 Booster</li></ul>")); // peer-online.de, godofcards.com
+  assert.ok(foreignByLabel("<p>Langue&nbsp;: Fran&ccedil;aise</p>")); // tradingcardsxxx.fr
+  assert.ok(foreignByLabel("<p>Lingua: Italiano</p>")); // bsastore.it
+  assert.equal(foreignByLabel("<p>Sprache: Englisch</p>"), false);
+  assert.equal(foreignByLabel("<p>Sprache: Deutsch oder Englisch</p>"), false);
+  assert.equal(foreignByLabel("<p>Ships to French and German addresses. Language: English</p>"), false);
+  assert.equal(foreignByLabel("<p>The Japanese art is on every card.</p>"), false);
+  assert.equal(foreignByLabel(null), false);
 });
