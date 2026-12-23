@@ -44,7 +44,7 @@ export function headerNavItems(all: NavGroup[], shop: ShopMenus): HeaderNavItem[
  * page scrolls under it (globals.css .hdr). No cookie, header or session is read: one CDN copy per URL; the visitor's market is a
  * browser preference (ClientPrefs.tsx).
  *
- * - Below lg: the logo mark (the word from sm), the search box filling the row, the market button, the cart and the menu button
+ * - Below lg: the logo mark (the word from 900px: on a tablet it left the search 50px), the search box filling the row, the market button, the cart and the menu button
  *   (components/MobileMenu.tsx: every product type, set and section, then the markets).
  * - lg and up: logo, the sections (NavLink marks the current one; each opens its menu), search, theme, market, cart.
  */
@@ -60,7 +60,7 @@ export function Header() {
     <header className="hdr sticky top-0 z-40 h-[var(--hdr)] border-b border-line bg-bg/80 backdrop-blur-xl">
       <div className="page flex h-full items-center gap-2 max-[379px]:gap-1 max-[379px]:px-2 sm:gap-3 xl:gap-4">
         <Link href="/" className="flex h-11 shrink-0 items-center rounded-lg" aria-label={`${SITE.name} home`}>
-          <Logo wordmark="hidden sm:inline" />
+          <Logo wordmark="hidden min-[900px]:inline" />
         </Link>
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
           <HeaderNavItems items={items} />

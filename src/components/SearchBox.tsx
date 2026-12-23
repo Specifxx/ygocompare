@@ -20,9 +20,6 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
   const [open, setOpen] = useState(false);
-  // BUG-03 (2026-12-02): the header box is ~130px wide on a phone, so typed text is cut off. While it has focus it takes
-  // the full width under the header, like its suggestions panel already does, so the whole text is visible.
-  const [focused, setFocused] = useState(false);
   const [active, setActive] = useState(-1);
   // The query the hits on screen answer: "nothing matches" is only said once the answer for the typed words is in.
   const [answered, setAnswered] = useState("");
@@ -72,13 +69,14 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
   }, [key]);
   const hrefOf = (h: Hit) => h.href ?? `/card/${h.slug}`;
   const listed = open && hits.length > 0;
-  // The header's box is about 130px wide on a phone: its panel takes the screen's width under the header, not the field's.
-  const panel = `z-50 rounded-2xl border border-line bg-surface text-left shadow-lift ${size === "sm" ? (focused ? "max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(var(--hdr)+52px)] sm:absolute sm:left-0 sm:right-0 sm:mt-2 lg:left-auto lg:w-[26rem] lg:max-w-[calc(100vw-2rem)]" : "max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(var(--hdr)+4px)] sm:absolute sm:left-0 sm:right-0 sm:mt-2 lg:left-auto lg:w-[26rem] lg:max-w-[calc(100vw-2rem)]") : "absolute left-0 right-0 mt-2"}`;
+  // The header's panel is not sized by its field, which gives the row back the moment it loses focus: below lg it is a sheet across the
+  // screen under the header (as TCG Prices). The big box's panel keeps its field's width.
+  const panel = `z-50 rounded-2xl border border-line bg-surface text-left shadow-lift ${size === "sm" ? "fixed inset-x-3 top-[calc(var(--hdr)+4px)] lg:absolute lg:left-auto lg:right-0 lg:top-auto lg:mt-2 lg:w-[26rem] lg:max-w-[calc(100vw-2rem)]" : "absolute left-0 right-0 mt-2"}`;
   const none = open && !listed && key.length >= 2 && answered === key;
   return (
     <form
       role="search"
-      className={`relative w-full ${size === "sm" && focused ? "max-sm:fixed max-sm:inset-x-3 max-sm:top-[calc(var(--hdr)+4px)] max-sm:z-50" : ""}`}
+      className="relative w-full"
       onSubmit={async (e) => {
         e.preventDefault();
         if (active >= 0 && hits[active]) {
@@ -111,10 +109,10 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        onFocus={() => { setFocused(true); setOpen(true); }}
-        onBlur={() => setTimeout(() => { setOpen(false); setFocused(false); }, 150)}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => {
-          if (e.key === "Escape") { setOpen(false); setFocused(false); return; }
+          if (e.key === "Escape") return setOpen(false);
           if (!listed) return;
           if (e.key === "ArrowDown") {
             e.preventDefault();
