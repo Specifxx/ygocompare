@@ -3,33 +3,15 @@
 // Pages are cached for everyone, so the choice is applied client-side.
 import { createContext, useContext, useEffect, useState } from "react";
 import { MARKETS, MARKET_LABEL, type Market } from "@/lib/site-types";
+import { visitorMarket } from "@/lib/visitor-market";
 import { Flag } from "./Flag";
 
 const Ctx = createContext<{ market: Market; setMarket: (m: Market) => void }>({ market: "US", setMarket: () => {} });
 export const useMarket = () => useContext(Ctx);
 
-function guessMarket(): Market {
-  try {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-    if (tz.startsWith("Europe/London")) return "UK";
-    if (tz.startsWith("Australia/")) return "AU";
-    if (tz === "Asia/Singapore") return "SG";
-    if (/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns)/.test(tz)) return "CA";
-    if (tz.startsWith("Europe/")) return "EU";
-  } catch {}
-  return "US";
-}
-
 export function PrefsProvider({ children }: { children: React.ReactNode }) {
   const [market, setM] = useState<Market>("US");
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("market") as Market | null;
-      setM(saved && MARKETS.includes(saved) ? saved : guessMarket());
-    } catch {
-      setM(guessMarket());
-    }
-  }, []);
+  useEffect(() => setM(visitorMarket()), []);
   const setMarket = (m: Market) => {
     setM(m);
     try {
