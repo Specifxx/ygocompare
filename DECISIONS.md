@@ -3930,3 +3930,15 @@ Two rules for every deal a first line names, the same as on TCG Prices and Lorca
 A sentence says the game's name once (`again`). The Deal Finder no longer offers a choice between cards and sealed: there are no cards here.
 
 `tests/answer-lines.test.ts`. Undo a page: take its `AnswerParts` or `AnswerLine` off; a rule: `worthNaming` in `lib/home-line.ts`.
+
+## 2026-12-23: No deal where TCGplayer asks less
+
+33 of the 57 US rows on the Black Friday page, and 11 of the Deal Finder's 63, were "deals" on a box that TCGplayer itself sells for over 5% less (Burst of Destiny: US$59.95 at a shop, US$27.76 on TCGplayer). They were real shop prices, well under the other shops or under TCGplayer's average of recent sales, and still nothing a buyer should be sent to first.
+
+- **When a row leaves.** TCGplayer's own row, which stands in the same price table one tap away, asks over 5% less (`tcgplayerBeats` in `lib/data.ts`). Inside a twentieth the two are the same price: a one-cent difference is no reason to hide a shop. The US only: TCGplayer sells in US dollars, and prices are never converted.
+- **Rows only leave.** The shop is not swapped for TCGplayer's row: a paid row is never called the cheapest, and these are lists of what shops ask. 27 US rows remain on /black-friday.
+- **Where it holds:** every sale page's list, the seasonal pages' tables, the Deal Finder, the home page's deals and the deals in the alert feed. The pages say so under "How we calculate".
+- **A box left up as a pre-order after release day no longer hides the real price.** The list's one row per product took the cheapest listing, pre-order or not; it now takes a pre-order only where no shop has the box in hand (`cheapestStoreOffer`).
+- **The first line stays stricter:** it names a deal only when TCGplayer asks nothing less at all (`worthNaming` in `lib/home-line.ts`).
+
+`tests/no-deal-tcgplayer-beats.test.ts`. Undo: `tcgplayerBeats` returns false.
