@@ -3958,3 +3958,14 @@ convert to any money as none will be buying at this time", "We want to leverage 
 - Copy says only what is true: Boxing Day sales, our own prices today, TCGplayer's standing offer. No invented discount.
 - Undo: `if (d >= 24 && d <= 26)` back to `d === 26`, `OFFER_BAR_PHASES` back to the three sale days, the Christmas window back to
   26 December. Pinned by `tests/offer-calendar.test.ts` and the season tests.
+
+## 2026-12-23: The header fits phones and tablets, and its search shows what you type
+
+Tapping the search on a phone emptied the header and hung the field over the strip below, its right end off the screen. A tablet's search was a
+50px box.
+
+- **While the search is typed in, below 1024px, nothing else is in the row** (`globals.css`, `.page:has(.hdr-search input:focus)`), as on TCG
+  Prices and DexCompare. The search box must stay a direct child of the header's `.page` row, or the rule does nothing.
+- **The site's name beside the logo shows from 900px**; under that the search has its room. Under 380px the row's gaps are halved.
+- A new item in the header is measured at 344, 360, 640, 768 and 900px, with and without the shortlist: nothing may lie over its neighbour or
+  pass the right edge. Pinned by `tests/header-search.test.ts`.
