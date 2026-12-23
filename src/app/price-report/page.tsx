@@ -3,6 +3,9 @@ import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { canon, SITE_URL } from "@/lib/site";
 import { meta, movers, products, refCents, summaryOf } from "@/lib/data";
+import { AnswerLine } from "@/components/AnswerLine";
+import { beatsAnswer } from "@/lib/answer-lines";
+import { homeLine } from "@/lib/home-line";
 import { money, pct } from "@/lib/format";
 import { shortName } from "@/lib/names";
 import { MARKETS, MARKET_LABEL } from "@/lib/site-types";
@@ -33,7 +36,6 @@ function rows(): ReportRow[] {
 export default function PriceReport() {
   const m = meta();
   const month = reportMonth(m?.updatedAt);
-  const asOf = m?.updatedAt ? new Date(m.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : null;
   const all = rows();
   const cards = all.filter((r) => r.p.kind === "card");
   const beat = storesVsTcgplayer(cards);
@@ -52,10 +54,8 @@ export default function PriceReport() {
     <article className="flex max-w-4xl flex-col gap-8">
       <header className="flex flex-col gap-2">
         <h1 className="page-h1">{SITE.gameShort} price report, {month}</h1>
-        <p className="text-muted">
-          {SITE.game} prices across {SITE.stores.length} stores in {MARKETS.length} markets, compared with TCGplayer. Rebuilt from each day&apos;s prices{asOf ? `; last updated ${asOf}` : ""}.
-          Free to quote with a link.
-        </p>
+        <AnswerLine lines={homeLine()} tail={beatsAnswer(sealedBeat)} className="text-muted" />
+        <p className="text-sm text-muted">From {SITE.stores.length} stores in {MARKETS.length} markets, rebuilt every day. Free to quote with a link.</p>
       </header>
 
       <section className="card-surface flex flex-col gap-3 p-4">

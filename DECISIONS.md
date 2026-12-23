@@ -3910,3 +3910,23 @@ the accepted ones whose title says more than the name.
 - After changing a rule run `npx tsx scripts/ebay-title-audit.ts --pairs` and read what it prints by eye.
 - `tests/ebay-title.test.ts` (real titles), `tests/sanity.test.ts`. Undo: `listingMatches` without the `refusedTitle` line and without the
   line under it, `searchLowest` without its band.
+
+## 2026-12-23: The sale pages and the price report open with their answer, and never with a deal TCGplayer beats
+
+ChatGPT's index keeps a page's title and about 200 characters counted from its heading. Most of this site's lists have opened with a price
+since the 22nd; the Black Friday, Cyber Monday and price report pages still said how they work. Their line comes from the same place
+(`lib/home-line.ts`, `lib/answer-lines.ts`), and the sentence that stood there got shorter, so no page grew:
+
+- **`/black-friday`, `/cyber-monday`**: the deal people want most in up to three countries. `saleDealRows` keeps those in the list whatever
+  their percentage.
+- **`/price-report`**: the booster box people want most, then how often a US store beats TCGplayer's market price (`beatsAnswer`).
+
+Two rules for every deal a first line names, the same as on TCG Prices and Lorcana Compare:
+
+- **TCGplayer's own row must not ask less.** The January page opened with Glorious Victors at US$40.99, "37% under the store median", while
+  TCGplayer's row on that product's page said US$31.32.
+- **A second store must ask about the same** (`backedLow`: at most a fifth more). The home page and the type pages had this rule already.
+
+A sentence says the game's name once (`again`). The Deal Finder no longer offers a choice between cards and sealed: there are no cards here.
+
+`tests/answer-lines.test.ts`. Undo a page: take its `AnswerParts` or `AnswerLine` off; a rule: `worthNaming` in `lib/home-line.ts`.

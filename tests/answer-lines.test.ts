@@ -7,9 +7,10 @@ import { readFileSync } from "node:fs";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AnswerLine, AnswerParts } from "@/components/AnswerLine";
-import { byMarket, dealAnswer, moversAnswer, preordersAnswer, productAnswer, saleAnswer, setAnswer, setsAnswer, wantedAnswer, withoutSet, type AnswerProduct, type SetInput, type WantedProduct } from "@/lib/answer-lines";
+import { backedLow, beatsAnswer, byMarket, dealAnswer, moversAnswer, preordersAnswer, productAnswer, saleAnswer, setAnswer, setsAnswer, wantedAnswer, withoutSet, type AnswerProduct, type SetInput, type WantedProduct } from "@/lib/answer-lines";
 import { partsText } from "@/lib/answer-parts";
-import { dealLine, homeLine, saleLine, typeLine } from "@/lib/home-line";
+import { priceOf } from "@/lib/data";
+import { dealLine, homeLine, saleDeals, saleLine, topDeal, typeLine } from "@/lib/home-line";
 import { sealedHubs } from "@/lib/hubs";
 import { withGame } from "@/lib/preorders";
 import { CURRENCY, type Market, type Offer, type Product } from "@/lib/site-types";
@@ -143,6 +144,32 @@ test("the home page and the type pages open with the product people open most th
   assert.equal(wanted([box("Booster Box", [o("a", 4099), o("a", 4100)])]), "", "two listings of one store do not back each other");
 });
 
+test("a price is backed only by a second store that asks about the same", () => {
+  // US$104.95 with the next shop at US$190: the likeliest reading is a pack filed as the box.
+  assert.equal(backedLow([...NEVER, o("a", 10495), o("b", 19000)], "US"), null);
+  assert.deepEqual(backedLow([...NEVER, o("a", 10495), o("b", 12594)], "US"), o("a", 10495));
+  assert.equal(backedLow([o("a", 10495), o("a", 10500)], "US"), null, "a second listing of the same shop backs nothing");
+  assert.equal(backedLow(NEVER, "US"), null);
+});
+
+test("the price report says how often a US store beats TCGplayer", () => {
+  assert.equal(beatsAnswer({ compared: 84, storeCheaper: 55, medianSaving: 9.3 }), "US stores beat TCGplayer's market price on 65% of 84 sealed products, by a median of 9.3%.");
+  assert.equal(beatsAnswer({ compared: 1200, storeCheaper: 0, medianSaving: null }), "US stores beat TCGplayer's market price on 0% of 1,200 sealed products.");
+  assert.equal(beatsAnswer({ compared: 0, storeCheaper: 0, medianSaving: null }), "");
+});
+
+test("no deal is named that TCGplayer's own row beats or no second store comes near", () => {
+  // 22 Dec 2026: the January page opened with a US$40.99 box, "37% under the store median", while TCGplayer's row on its page said US$31.32.
+  const named = saleDeals(["UK", "US", "AU", "CA", "EU", "SG"]).map((d) => ({ id: Number(d.key.split(":")[1]), market: d.market, cents: d.cents }));
+  const top = topDeal();
+  if (top) named.push({ id: top.p.id, market: "US", cents: top.offer.cents });
+  for (const d of named) {
+    const { offers } = priceOf(d.id);
+    assert.equal(backedLow(offers, d.market)?.cents, d.cents, `${d.market}:${d.id} is the cheapest a store has it for`);
+    assert.ok(!offers.some((x) => x.source === "tcgplayer" && x.market === d.market && x.inStock && x.cents < d.cents), `${d.market}:${d.id} is cheaper on TCGplayer`);
+  }
+});
+
 test("a sale page opens with a deal in each of its first three countries, in that country's money; the Deal Finder with the US one", () => {
   const sale = partsText(saleAnswer([{ market: "AU", name: `${G} Booster Box`, cents: 17500, pct: 30 }, { market: "UK", name: "X", cents: 8250, pct: 25 }, { market: "US", name: "Y", cents: 500, pct: 20 }], DAY));
   assert.equal(sale, `Top deals, checked by ${US} on 21 December 2026: in Australia, ${G} Booster Box A$175.00 (30% under the store median); in the UK, X £82.50 (25% under); in the US, Y US$5.00 (20% under).`);
@@ -167,8 +194,9 @@ test("today's own lines hold a price and a day in the first 200 characters, and 
     assert.match(first, /checked by .* on \d{1,2} \w+ 20\d\d: .*[$£€]\d/, m);
     assert.doesNotMatch(first, /TCGplayer|eBay|Amazon/);
   }
-  const sale = partsText(saleLine(["AU", "UK", "CA", "US", "EU", "SG"]));
+  const sale = partsText(saleLine(saleDeals(["AU", "UK", "CA", "US", "EU", "SG"])));
   if (sale) assert.match(sale, /^Top deals, checked by .* on \d{1,2} \w+ 20\d\d: in [\w ]+, .*\d% under/);
+  assert.ok(sale.split(SITE.gameShort).length <= 2 + (US.includes(SITE.gameShort) ? 1 : 0), "the game's name is said once");
   const deal = partsText(dealLine());
   if (deal) assert.match(deal.slice(0, 200), /^Top US deal, checked by .* on \d{1,2} \w+ 20\d\d: .*US\$\d/);
 });
@@ -185,11 +213,18 @@ test("the line is plain text in the HTML, the US one first, and the longest of t
 });
 
 test("nothing but the share button stands between the heading and the line", () => {
-  for (const page of ["page", "preorders/page", "preorders/[slug]/page", "sets/page", "sets/[slug]/page", "sealed/page", "sealed/[type]/page", "card/[slug]/page"]) {
+  for (const page of ["page", "preorders/page", "preorders/[slug]/page", "sets/page", "sets/[slug]/page", "sealed/page", "sealed/[type]/page", "card/[slug]/page", "price-report/page"]) {
     const src = readFileSync(`src/app/${page}.tsx`, "utf8");
     const between = src.slice(src.indexOf("</h1>") + 5, src.indexOf("<AnswerLine"));
     assert.ok(src.includes("</h1>") && between.length > 0, `${page} has both`);
     assert.doesNotMatch(between.replace(/\{\/\*[\s\S]*?\*\/\}/g, ""), /<(p|h2|ul|dl|section|Link)\b/, page);
+  }
+  // The pages whose line is the same in every market.
+  for (const page of ["app/movers/page", "app/tools/deal-finder/page", "app/hot-100/page", "components/HolidayDealsPage", "components/SaleSeasonPage"]) {
+    const src = readFileSync(`src/${page}.tsx`, "utf8");
+    const between = src.slice(src.indexOf("</h1>") + 5, src.indexOf("<AnswerParts"));
+    assert.ok(src.includes("</h1>") && between.length > 0, `${page} has both`);
+    assert.equal((between.match(/<(p|h2|ul|dl|section|Link)\b/g) ?? []).length, 1, `${page}: the line's own paragraph and no other`);
   }
 });
 
