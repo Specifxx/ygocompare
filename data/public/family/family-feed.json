@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-23T19:22:22.962Z",
+ "generatedAt": "2026-12-23T23:17:02.591Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -33,7 +33,7 @@
    "currency": "USD",
    "store": "Unplugged Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/529790_200w.jpg",
-   "refCents": 7258,
+   "refCents": 7235,
    "refLabel": "TCGplayer market price",
    "savingPct": 38
   },
@@ -47,9 +47,9 @@
    "currency": "USD",
    "store": "Skybox Collectibles",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/736402_200w.jpg",
-   "refCents": 8810,
+   "refCents": 8627,
    "refLabel": "TCGplayer market price",
-   "savingPct": 32
+   "savingPct": 30
   },
   {
    "kind": "deal",
