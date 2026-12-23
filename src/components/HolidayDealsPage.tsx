@@ -10,6 +10,8 @@ import { tcgplayerSlugOf } from "@/lib/lines";
 import { SaleDeals } from "@/components/SaleDeals";
 import { SaleNav } from "@/components/SaleNav";
 import { saleDealRows } from "@/lib/sale-deals-data";
+import { AnswerParts } from "@/components/AnswerLine";
+import { saleDeals, saleLine } from "@/lib/home-line";
 import { cyberWeekendState } from "@/lib/cyber-weekend";
 import { DaysUntil } from "@/components/DaysUntil";
 import { blackFriday, cyberMonday, daysLabel, daysUntil, EVENT_NAME, holidayFaq, longDate, seasonYear, type HolidayEvent } from "@/lib/black-friday";
@@ -27,10 +29,12 @@ import type { Market } from "@/lib/site-types";
 const today = () => (meta()?.updatedAt ?? new Date().toISOString()).slice(0, 10);
 const OTHER: Market[] = ["UK", "CA", "AU", "EU", "SG"];
 
-function regions(): string {
+function markets(): Market[] {
   const have = new Set(SITE.stores.map((s) => s.market));
-  return listRegions((["US", ...OTHER] as Market[]).filter((m) => have.has(m)).map((m) => IN[m]));
+  return (["US", ...OTHER] as Market[]).filter((m) => have.has(m));
 }
+
+const regions = () => listRegions(markets().map((m) => IN[m]));
 
 export function holidayMetadata(event: HolidayEvent): Metadata {
   const year = seasonYear(today());
@@ -57,8 +61,7 @@ export function HolidayDealsPage({ event }: { event: HolidayEvent }) {
     ? new Date(meta()!.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
     : null;
   const before = now < (event === "black-friday" ? bf : cm);
-  const have = new Set(SITE.stores.map((s) => s.market));
-  const others = OTHER.filter((m) => have.has(m));
+  const others = markets().filter((m) => m !== "US");
   const faq = holidayFaq(event, year, { game: SITE.gameShort, stores: SITE.stores.length, regions: regions() });
   // The blog's Black Friday guides, linked from the hub so the two are crawled together (2026-11-07).
   const guides = postsAbout(["Black Friday", "Cyber Monday"]).slice(0, 3);
@@ -66,7 +69,10 @@ export function HolidayDealsPage({ event }: { event: HolidayEvent }) {
   const page = event;
   // ONE deal list (owner's review, 2026-11-24): the cheapest in-stock store price per product and country, with its saving under
   // TCGplayer's market price (US) and under the middle of the stores (every country); lib/sale-deals*.ts, components/SaleDeals.tsx.
-  const rows = saleDealRows(page);
+  // The page opens with the deals people want most (lib/home-line.ts); those are in the list whatever their percentage.
+  const top = saleDeals(markets());
+  const rows = saleDealRows(page, new Set(top.map((d) => d.key)));
+  const line = saleLine(top.filter((d) => rows.some((r) => r.key === d.key && r.priceCents === d.cents)));
   const us = rows.filter((r) => r.market === "US");
   const best = Math.max(0, ...us.map((r) => Math.max(r.tcg?.pct ?? 0, r.median?.pct ?? 0)));
   const nowDay = new Date().toISOString().slice(0, 10);
@@ -79,9 +85,10 @@ export function HolidayDealsPage({ event }: { event: HolidayEvent }) {
           <span className="tag">Cyber Monday · {longDate(cm)} · <DaysUntil target={cm} initial={daysLabel(daysUntil(nowDay, cm))} /></span>
         </p>
         <h1 className="mt-3 font-display text-3xl font-black sm:text-4xl">{SITE.gameShort} {EVENT_NAME[event]} deals {year}</h1>
-        <p className="mt-2 max-w-3xl text-muted">
-          {us.length ? `${us.length} US deals today, up to ${best}% off` : "Store prices under the going price"}, from {SITE.stores.length.toLocaleString("en-US")} stores{asOf ? `, updated ${asOf}` : ""}.
-          {before ? " Stores often start their sales early, so the deals show up here first." : ""}{" "}
+        {line.length > 0 && <p className="mt-2 max-w-3xl text-muted" data-answer=""><AnswerParts parts={line} /></p>}
+        <p className={line.length ? "mt-1 max-w-3xl text-sm text-muted" : "mt-2 max-w-3xl text-muted"}>
+          {us.length ? `${us.length} US deals today, up to ${best}% off` : "Store prices under the going price"}, from {SITE.stores.length.toLocaleString("en-US")} stores{asOf && !line.length ? `, updated ${asOf}` : ""}.
+          {before ? " Stores often start their sales early." : ""}{" "}
           <a href="#how-we-calculate" className="link">How we calculate</a>
         </p>
         <p className="mt-1 text-xs text-muted">Store buttons and eBay links are paid links: we may earn a commission, at no cost to you.</p>

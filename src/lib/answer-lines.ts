@@ -201,6 +201,11 @@ export interface WantedProduct { name: string; label: string; offers: readonly O
 
 /** The next store asks at most a fifth more: a price far under every other store's is the likeliest to be a misread listing. */
 const BACKED = 1.2;
+/** The cheapest store that has it in hand, when a second one asks about the same. */
+export function backedLow(offers: readonly Offer[], market: Market): Offer | null {
+  const [low, next] = openRows(offers, market, false).filter((x, k, all) => all.findIndex((y) => y.source === x.source) === k);
+  return next && next.cents <= low.cents * BACKED ? low : null;
+}
 
 /**
  * The home page, /sealed and /sealed/<type>: the product people open most that a store in the market has in stock, and that store. Of the
@@ -210,8 +215,8 @@ const BACKED = 1.2;
 export function wantedAnswer(list: readonly WantedProduct[], market: Market, day: string | null, storeName: NameOf): Part[] {
   const open = list
     .flatMap((p) => {
-      const [o, next] = openRows(p.offers, market, false).filter((x, k, all) => all.findIndex((y) => y.source === x.source) === k);
-      return next && next.cents <= o.cents * BACKED ? [{ ...p, cents: o.cents, store: storeName(o).trim() }] : [];
+      const low = backedLow(p.offers, market);
+      return low ? [{ ...p, cents: low.cents, store: storeName(low).trim() }] : [];
     })
     .slice(0, 3);
   const top = open.find((p) => PLAIN.test(p.label)) ?? open[0];
@@ -238,6 +243,12 @@ export function moversAnswer(up: Moved | null, down: Moved | null, day: string |
   const one = (m: Moved): Part[] => [`${m.name}, ${m.change < 0 ? "down" : "up"} ${Math.abs(m.change).toFixed(1)}% to `, { price: `US${money(m.cents)}` }];
   if (!up) return [];
   return ["Biggest riser this week", ...checkedBy(day), ...one(up), ...(down ? ["; biggest faller, ", ...one(down)] : []), " (TCGplayer market price)."];
+}
+
+/** /price-report, after the box people want most: how often a US store beats TCGplayer. */
+export function beatsAnswer(b: { compared: number; storeCheaper: number; medianSaving: number | null }): string {
+  if (!b.compared) return "";
+  return `US stores beat TCGplayer's market price on ${Math.round((b.storeCheaper / b.compared) * 100)}% of ${b.compared.toLocaleString("en-US")} sealed products${b.medianSaving == null ? "" : `, by a median of ${b.medianSaving}%`}.`;
 }
 
 /** One line per market, for components/AnswerLine.tsx to pick from. A market with nothing to say is left out. */

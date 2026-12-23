@@ -23,13 +23,14 @@ export const metadata: Metadata = {
 
 export default function Page() {
   const rows = dealRows().map((r) => ({ ...r, name: shortName(r.name) }));
+  const line = dealLine();
   const sales = afterFreeze() ? salesInSeason(CORE_SALES, todayIso()) : [];
   return (
     <div>
       <h1 className="page-h1">{SITE.gameShort} Deal Finder</h1>
-      <ShareButton path="/tools/deal-finder" name={`${SITE.gameShort} Deal Finder`} medium="tool" text={`${rows.length} listings in stock below TCGplayer market today, on ${SITE.name}`} className="mt-3" />
-      <p data-answer="" className="page-sub"><AnswerParts parts={dealLine()} /></p>
+      {line.length > 0 && <p data-answer="" className="page-sub"><AnswerParts parts={line} /></p>}
       <p className="page-sub">{rows.length} in-stock listings 8–60% under TCGplayer market right now. <Link href="/methodology" className="link">How it works</Link></p>
+      <ShareButton path="/tools/deal-finder" name={`${SITE.gameShort} Deal Finder`} medium="tool" text={`${rows.length} listings in stock below TCGplayer market today, on ${SITE.name}`} className="mt-3" />
       {/* The seasonal sale pages in season: this page is their way in (crawl audit, 2026-12-22: only the sitemap led to them). */}
       {sales.length > 0 && (
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">

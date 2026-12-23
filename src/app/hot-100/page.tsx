@@ -77,7 +77,7 @@ export default function Hot100() {
               <AnswerParts parts={moversAnswer(said(top), said(falls[0]), dayLabel(c.day))} />{" "}
             </span>
           )}
-          The {SITE.game} products whose TCGplayer market price rose most in the last seven days, biggest rise first. Products worth $3 or more; a chart is only as long as the week&apos;s real risers.
+          Products worth $3 or more; a chart is only as long as the week&apos;s real risers.
         </p>
         <ShareButton path="/hot-100" name={name} medium="movers" text={top ? `${name}: ${shortName(top.item.name)} is #1, up ${top.change.toFixed(1)}% this week` : `This week's ${SITE.gameShort} ${hotName(100)}`} className="mt-2" />
       </header>

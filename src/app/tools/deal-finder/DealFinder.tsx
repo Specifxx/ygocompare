@@ -6,6 +6,7 @@ import { goHref } from "@/lib/affiliate";
 import { sourceName } from "@/components/PriceTable";
 import { useMarket } from "@/components/ClientPrefs";
 import { MARKETS, type Market } from "@/lib/site-types";
+import { SITE } from "@/site.config";
 
 export function DealFinder({ rows }: { rows: DealRow[] }) {
   const { market } = useMarket();
@@ -34,9 +35,11 @@ export function DealFinder({ rows }: { rows: DealRow[] }) {
           <option value="ALL">All markets</option>
           {MARKETS.map((m) => <option key={m} value={m}>{m}</option>)}
         </select>
-        <select className={sel} value={kind} onChange={(e) => setKind(e.target.value as "all")}>
-          <option value="all">Cards and sealed</option><option value="card">Cards</option><option value="sealed">Sealed</option>
-        </select>
+        {!SITE.sealedOnly && (
+          <select className={sel} value={kind} onChange={(e) => setKind(e.target.value as "all")}>
+            <option value="all">Cards and sealed</option><option value="card">Cards</option><option value="sealed">Sealed</option>
+          </select>
+        )}
         <select className={sel} value={min} onChange={(e) => setMin(Number(e.target.value))}>
           {[8, 10, 15, 20, 30].map((n) => <option key={n} value={n}>{n}%+ under</option>)}
         </select>
