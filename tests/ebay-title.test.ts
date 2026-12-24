@@ -39,7 +39,12 @@ const CATALOGUE: [string, string, ...string[]][] = [
   ["2019 Gold Sarcophagus Tin", "CT16", "2019 Gold Sarcophagus Tin"],
   ["Legendary Duelists: Season 3", "LDS3", "Legendary Duelists: Season 3 Box [1st Edition]"],
   ["Magnificent Maestros", "MAMS", "Magnificent Maestros Display", "Magnificent Maestros Box"],
-  ["Ghosts From the Past: The 2nd Haunting", "GFP2", "Ghosts From the Past: The 2nd Haunting Display [1st Edition]", "Ghosts From the Past: The 2nd Haunting Pack [1st Edition]"],
+  ["Ghosts From the Past: The 2nd Haunting", "GFP2", "Ghosts From the Past: The 2nd Haunting Display [1st Edition]", "Ghosts From the Past: The 2nd Haunting Pack [1st Edition]", "Ghosts From the Past: The 2nd Haunting Mini Box [1st Edition]"],
+  ["Duelist Pack: Jaden Yuki", "DP1", "Duelist Pack: Jaden Yuki Booster Pack [1st Edition]"],
+  ["Duelist Pack: Jaden Yuki 2", "DP03", "Duelist Pack: Jaden Yuki 2 Booster Pack [1st Edition]"],
+  ["Dragons of Legend", "DRLG", "Dragons of Legend Booster Pack", "Dragons of Legend Booster Pack [Unlimited Edition]"],
+  ["Star Pack 2014", "SP14", "Star Pack 2014 Booster Pack"],
+  ["Legend of the Crystal Beasts", "SDCB", "Legend of the Crystal Beasts Structure Deck [1st Edition]", "Legend of the Crystal Beasts Structure Deck Display"],
   ["GX Next Generation Blister Pack Promo", "GXNG", "GX Next Generation Blister Pack"],
   ["2025 Mega-Pack", "MP25", "2025 Mega-Pack Bundle", "2025 Mega-Pack Tin"],
   ["Cosmo Blazer", "CBLZ", "Cosmo Blazer: Special Edition Display", "Cosmo Blazer: Special Edition"],
@@ -80,6 +85,11 @@ const RIGHT: [string, string][] = [
   ["Burst of Destiny Booster Pack [1st Edition]", "YuGiOh! Burst Of Destiny Booster Pack (x1) - 1st Ed - NEW Box Fresh"],
   ["Battle Pack 2: War of the Giants Booster Box", "Battle Pack 2: War of the Giants 1st Edition Booster Box Sealed - Sealed - Yu-Gi"],
   ["25th Anniversary Tin: Dueling Mirrors", "Yu-Gi-Oh! TCG: 25th Anniversary Tin: Dueling Mirrors - 3 Mega Packs"],
+  // Read on 24 Dec.
+  ["Duelist Pack: Jaden Yuki 2 Booster Pack [1st Edition]", "yugioh 1st EDITION DUELISTPACK JADEN YUKI 2 ENGLISH BOOSTER PACK Factory Sealed"],
+  ["Dragons of Legend Booster Pack [Unlimited Edition]", "Yugioh Dragons of Legend 1 Booster Pack Unlimited Factory Sealed"],
+  ["Legend of the Crystal Beasts Structure Deck [1st Edition]", "YUGIOH STRUCTURE DECK LEGEND OF THE CRYSTAL BEASTS 1ST SEALED!"],
+  ["Star Pack 2014 Booster Pack", "1 Yu-Gi-Oh! Star Pack 2014 Booster Pack Sealed"],
 ];
 
 /** A product, a title that is not it, and what gives the title away. */
@@ -113,6 +123,12 @@ const WRONG: [string, string, string][] = [
   ["Lord of the Storm Structure Deck [1st Edition]", "Structure Deck Lord of the Storm COMPLETE - 1st Edition - SD8 - Yu-Gi-Oh", "opened"],
   ["Justice Hunters Booster Box [1st Edition]", "Yu-Gi-Oh! 1st Edition 2 Justice Hunters Booster Box Bulk", "several"],
   ["2022 Tin of the Pharaoh's Gods", "Yu-Gi-Oh! TCG: 2022 Tin Of The Pharaoh's God Booster Pack", "part"],
+  // Read on 24 Dec: two words run together, the first and the second box at once, the other print run's page.
+  ["Duelist Pack: Jaden Yuki Booster Pack [1st Edition]", "yugioh 1st EDITION DUELISTPACK JADEN YUKI 2 ENGLISH BOOSTER PACK Factory Sealed", "Duelist Pack: Jaden Yuki 2"],
+  ["Ghosts From the Past: The 2nd Haunting Mini Box [1st Edition]", "YuGiOh! Ghosts from the Past 1 + 2nd Haunting Mini Box - NEW/Sealed - GFTP/GFP2", "several"],
+  ["Dragons of Legend Booster Pack", "Yugioh Dragons of Legend 1 Booster Pack Unlimited Factory Sealed", "Dragons of Legend Booster Pack [Unlimited Edition] (edition)"],
+  ["Dragons of Legend Booster Pack [Unlimited Edition]", "Yu-Gi-Oh! Dragons of Legend Booster Pack Factory Sealed", "Dragons of Legend Booster Pack (no edition said)"],
+  ["Star Pack 2014 Booster Pack", "8 Yu-Gi-Oh Star Pack VRAINS 1st Edition Booster - Sealed 2014 Gravity Feed Pack", "several"],
 ];
 
 test("a right listing keeps its row, however its seller words it", () => {
