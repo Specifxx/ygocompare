@@ -3986,3 +3986,14 @@ The bar on the home page leads to /boxing-day from 24 to 31 December and to /jan
 - **Nothing that is not out yet.** One of the eleven rows "under TCGplayer" was the Immortal Phoenix Booster Box, out on 29 January, on a page that says every price is in stock.
 
 `tests/sale-rows.test.ts`, `tests/visitor-market.test.ts`.
+
+## 2026-12-24: eBay titles, read again a day after the rules
+
+The 209 rows found since the title rules of 23 December were read by eye; four were not the product. Rules for them in `src/lib/import/ebay-title.ts`,
+with the real titles in `tests/ebay-title.test.ts`; over all 1,814 saved rows they refuse those four and no other.
+
+- **Two words run together:** "DUELISTPACK JADEN YUKI 2" stood on the first Jaden Yuki pack's page.
+- **The first and the second sold at once:** "Ghosts from the Past 1 + 2nd Haunting Mini Box".
+- **The print run is a page of its own:** a title that says Unlimited belongs to the "[Unlimited Edition]" page where there is one (Dark Saviors box,
+  Dragons of Legend pack), and a title that says no print run belongs to the page whose name says none.
+- From TCG Prices the same day: "RIP LIVE ONLY", a broken seal or tape, and a count in front of the game's name ("8 Yu-Gi-Oh Star Pack …").
