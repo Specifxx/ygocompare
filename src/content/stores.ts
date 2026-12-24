@@ -366,6 +366,7 @@ export const STORES: StoreConfig[] = [
   { key: "pocketcards", name: "Pocketcards.at", base: "https://pocketcards.at", market: "EU", collections: ["yu-gi-oh"], kind: "sealed" },
   { key: "secretwonderscollectibles", name: "Secret Wonders Collectibles", base: "https://secretwonderscollectibles.be", market: "EU", collections: ["yu-gi-oh"], kind: "sealed" },
   { key: "ztcards", name: "ZTCards", base: "https://ztcards.de", market: "EU", collections: ["yugioh"], kind: "sealed" },
+  { key: "mandragoratcg", name: "Mandragora TCG", base: "https://mandragoratcg.be", market: "EU", collections: ["yugioh-display", "yugioh-booster", "yugioh-collector-tins", "yugioh-special-edition", "yugioh-structure-deck"], kind: "sealed" },
   { key: "daimonjitcg", name: "Daimonji", base: "https://daimonjitcg.com", market: "SG", collections: ["yu-gi-oh"], kind: "sealed" },
   { key: "accentgamingdunfermline", name: "Accent Gaming", base: "https://accentgamingdunfermline.com", market: "UK", collections: ["yu-gi-oh-trading-cards"], kind: "sealed" },
   { key: "archerongames", name: "Archeron", base: "https://archerongames.com", market: "UK", collections: ["yugioh"], kind: "sealed" },
@@ -623,4 +624,5 @@ export const STORES: StoreConfig[] = [
   { key: "wulfgaming", name: "Wulf Gaming", base: "https://wulfgaming.com", market: "US", collections: ["yu-gi-oh-1"], kind: "both" },
   { key: "zcgamestcg", name: "zcgamestcg.com", base: "https://zcgamestcg.com", market: "US", collections: ["yu-gi-oh"], kind: "both" },
   { key: "zenithtcg", name: "Zenith TCG", base: "https://zenithtcg.com", market: "US", collections: ["yu-gi-oh"], kind: "sealed" },
+  { key: "cardlandmarket", name: "Cardland Market", base: "https://cardlandmarket.com", market: "US", collections: ["yugioh"], kind: "sealed" },
 ];
