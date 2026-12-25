@@ -4061,3 +4061,15 @@ slim bar that stays under the header holds the search, the set and the sort. `Wa
 All of the styling is one block in `globals.css`, `wall:start … wall:end`.
 
 Unchanged: every URL, title, h1, h2 and JSON-LD, the ads and their places, the filters and what they do.
+
+## 2026-12-25: Product, set and guide pages: the photo leads
+
+Bill, 25 Dec: "Now we've got to focus on our other pages ... So yeah, we got to redesign all the other pages of our websites now
+that we got the homepage right."
+
+- **Product page.** The photo stands on a bright plate with a soft shadow, bigger on phones, and the price is the largest figure.
+- **Set page.** The header has no box; the set's own products are fanned beside its title when three have a photo. The quick-buy rows
+  carry larger photos.
+- **Guide page.** Its product photos sit on a light gradient instead of a grey box.
+- **Unchanged:** addresses, titles, headings, structured data, price tables, paid rows and their order, ads.
+- Styles are one block, `stage:start ... stage:end`, near the end of `globals.css`.
