@@ -88,15 +88,13 @@ test("the hero: a section of words, a pill, a search and ways in; server markup,
   const html = render(
     React.createElement(
       Hero,
-      null,
+      { ways: React.createElement(WaysIn, { label: "Popular pages", links: [{ href: "/sealed/booster-box", label: "Booster boxes", icon: "box" }, { href: "/tools/deal-finder", label: "Deals", icon: "tag" }] }) },
       React.createElement(HeroPill, { href: "/preorders/glorious-victors", children: "Glorious Victors pre-orders" }),
       React.createElement("h1", { className: "hero-h1 rise-solid" }, "Headline"),
-      React.createElement(WaysIn, { label: "Popular pages", links: [{ href: "/sealed/booster-box", label: "Booster boxes", icon: "box" }, { href: "/tools/deal-finder", label: "Deals", icon: "tag" }] }),
     ),
   );
-  // The ground, then the words. No art (2026-12-07, owner 6 Dec: very simple, nothing clunky): the summoning circle and the floating cards are gone.
-  assert.match(html, /^<section class="hero"><div class="hero-bg" aria-hidden="true"><\/div><div class="hero-in">/);
-  assert.doesNotMatch(html, /hero-art|hero-circle|hero-card/);
+  assert.match(html, /^<section class="hero hero-full"><div class="show-stage" aria-hidden="true">/);
+  assert.match(html, /<div class="hero-in">/);
   assert.match(html, /<a (?=[^>]*class="hero-pill rise")(?=[^>]*href="\/preorders\/glorious-victors")[^>]*><span class="hero-pill-dot" aria-hidden="true"><\/span>Glorious Victors pre-orders/);
   assert.match(html, /<ul class="ways rise" style="--i:4" aria-label="Popular pages">/);
   assert.match(html, /<li class="flex"><a (?=[^>]*class="way flex-1")(?=[^>]*href="\/sealed\/booster-box")[^>]*><span class="way-icon" aria-hidden="true"><svg /);
@@ -106,13 +104,15 @@ test("the hero: a section of words, a pill, a search and ways in; server markup,
   const hero = src("components/home/Hero.tsx");
   assert.doesNotMatch(hero, /^"use client"/, "a server component");
   assert.doesNotMatch(code(hero), /ProductTile|<img|<canvas|useEffect|useState/, "never a product, a photo, a canvas or a script");
-  // Its ground is gradients only: nothing to download, nothing to decode.
-  const bg = css.slice(css.indexOf("\n.hero-bg {"), css.indexOf("\n.hero-in {"));
-  assert.ok(bg.length > 0);
-  assert.match(bg, /radial-gradient/);
-  assert.doesNotMatch(bg, /url\(/, "no image in the hero's ground");
+  // The full-screen hero (owner, 2026-12-25): it fills the window, its light is gradients only, and reduced motion stops all of it.
+  const show = css.slice(css.indexOf("/* show:start"), css.indexOf("/* show:end"));
+  assert.match(show, /\.hero-full \{[^}]*min-height: [^;]*100svh/);
+  assert.match(show, /radial-gradient/);
+  assert.doesNotMatch(show, /url\(/, "no image in the hero's ground");
+  assert.match(show, /prefers-reduced-motion/);
+  assert.doesNotMatch(show, /opacity: 0[;\s}]/, "scroll motion never hides anything");
   // The art and everything else the lively look adds is gradients, transforms and opacity: no image, and still for reduced motion.
-  const lively = css.slice(css.indexOf("── The lively look"));
+  const lively = css.slice(css.indexOf("── The lively look"), css.indexOf("/* show:start"));
   assert.ok(lively.length > 2000);
   assert.doesNotMatch(lively, /url\(/, "no image in the lively look");
   const motion = lively.slice(lively.indexOf("@media screen and (prefers-reduced-motion: no-preference)"));
@@ -156,19 +156,20 @@ test("Fold: reading matter stays in the HTML as a closed <details>, its heading 
 
 test("the home page in order: hero, the one shelf, the guides (owner, 2026-12-20), one ad block (mid-page, owner 2026-11-25), the sets, the questions; nothing the owner cut", () => {
   const page = src("app/page.tsx");
-  const order = ["<Hero>", "</Hero>", "<Tabs tabs={shelfTabs}", 'title="Guides"', "<InlineAds", 'title="Latest sets"', "Frequently asked questions"];
+  const order = ["<Hero hand=", "</Hero>", "<Tabs tabs={shelfTabs}", 'title="Guides"', "<InlineAds", 'title="Latest sets"', "Frequently asked questions"];
   let at = -1;
   for (const k of order) {
     const i = page.indexOf(k, at + 1);
     assert.ok(i > at, `${k} comes next`);
     at = i;
   }
-  const hero = code(page.slice(page.indexOf("<Hero>"), page.indexOf("</Hero>")));
+  const hero = code(page.slice(page.indexOf("<Hero hand="), page.indexOf("</Hero>")));
   assert.doesNotMatch(hero, /ProductTile|TileGrid|DealGrid|SealedShelf|HeroCards|<img|InlineAds|EbayCallout|AdSlot/, "words, a search and ways in: no product and no ad in the hero");
   assert.match(hero, /<h1 className="hero-h1 rise-solid">\s*<span className="text-brand">\{SITE\.gameShort\}<\/span> Booster Box Prices\s*<\/h1>/, "the same headline");
   assert.match(hero, /<SearchBox big \/>/);
   assert.match(hero, /<MarketChooser /);
   assert.match(hero, /<WaysIn links=\{ways\}/);
+  assert.match(hero, /<HeroHand items=/);
   // What left the page, each still a page of its own in the header's menus or the footer: the product cards and the sparks in the
   // hero, the creators bubble, the reviews row, the other games' tiles and the kits block.
   assert.doesNotMatch(code(page), /HeroCards|HeroSparks|CreatorsBubble|SiteReviews|GameTiles|KitGrid|SealedHero\b|hero-band|AdSlot/);
@@ -184,11 +185,13 @@ test("the home page as a crawler reads it: one h1, every shelf list and the guid
   const html = await home();
   assert.equal(count(html, /<h1[ >]/g), 1, "one h1");
   assert.equal(text(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? ""), `${SITE.gameShort} Booster Box Prices`, "the same headline");
-  const heroAt = html.indexOf('<section class="hero">');
+  const heroAt = html.indexOf('<section class="hero hero-full">');
   assert.ok(heroAt > 0);
   assert.doesNotMatch(html.slice(0, heroAt).replace(/<script[\s\S]*?<\/script>/g, ""), /<(a|img|h2|section)[ >]/, "nothing but structured data comes before the hero");
   const hero = html.slice(heroAt, html.indexOf("</section>", heroAt));
-  assert.doesNotMatch(hero, /href="\/card\/|pc-link|<img|data-qv|<canvas/, "no product, no photo and no ad in the hero");
+  assert.doesNotMatch(hero, /pc-link|<canvas|ebay\.[a-z.]+\/|rel="[^"]*sponsored/, "no ad in the hero");
+  const cards = count(hero, /class="show-card"/g);
+  assert.ok(cards === 0 || (cards >= 3 && cards <= 5), `${cards} products in the hero's hand`);
   assert.match(hero, /role="search"/);
   assert.match(hero, /role="group" aria-label="Choose your region"/, "the market control");
   // Four to six ways in, each a hub of the site, the three that are not a product type always there.
@@ -204,8 +207,8 @@ test("the home page as a crawler reads it: one h1, every shelf list and the guid
   assert.equal(count(html, /role="tabpanel"[^>]* hidden=""/g), tabs.length - 1, "the lists not chosen are hidden, not absent");
   for (const [i, p] of panels.entries()) assert.ok(count(p, /href="\/card\/[a-z0-9-]+"/g) >= 1, `the "${tabs[i]}" list is in the HTML`);
   // Every product on the page is the minimal card, a link the quick view can open.
-  assert.equal(count(html, /href="\/card\/[a-z0-9-]+"/g), count(html, /class="group pc-link"/g));
-  assert.equal(count(html, /class="group pc-link"/g), count(html, /data-qv="[a-z0-9-]+"/g));
+  assert.equal(count(html, /href="\/card\/[a-z0-9-]+"/g), count(html, /class="group pc-link"/g) + count(html, /class="show-card"/g));
+  assert.equal(count(html, /class="group pc-link"/g) + count(html, /class="show-card"/g), count(html, /data-qv="[a-z0-9-]+"/g));
   // The outline: the shelf, the guides, the sets and the questions, by their own headings.
   const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
   assert.deepEqual(h2.slice(0, 3), [`${SITE.gameShort} booster boxes and sealed`, "Guides", "Latest sets"]);
@@ -287,7 +290,7 @@ test("motion is CSS only: transforms and opacity, off for prefers-reduced-motion
   assert.ok(motion.length > 0);
   // Everything that moves by itself sits inside the no-preference query (screen only: a printed page shows everything).
   const block = motion.slice(motion.indexOf("@media screen and (prefers-reduced-motion: no-preference)"), motion.indexOf("@keyframes rise "));
-  for (const k of [".rise {", ".rise-solid {", ".hero-bg::before", ".reveal {"]) assert.ok(block.includes(k), `${k} only without a reduced-motion preference`);
+  for (const k of [".rise {", ".rise-solid {", ".reveal {"]) assert.ok(block.includes(k), `${k} only without a reduced-motion preference`);
   assert.doesNotMatch(css.replace(block, ""), /^\s*\.(rise|rise-solid|reveal) \{[^}]*animation:/m, "no entrance animation outside that query");
   // The headline moves 10px but keeps its opacity: the largest paint is not held back.
   assert.match(motion, /@keyframes rise-solid \{\s*from \{\s*transform: translateY\(10px\);\s*\}\s*\}/);

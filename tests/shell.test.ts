@@ -114,7 +114,7 @@ test("every navigation link points at a page of the site, and prices come first"
 // sets, the one ad block and the questions; the guides right after the shelf since 2026-12-20. tests/minimal-look.test.ts reads the rendered page.
 test("the homepage, in order: the hero, the one shelf, the guides, the one ad block (mid-page, owner 2026-11-25), the latest sets, the FAQ, and nothing else", () => {
   const src = readFileSync("src/app/page.tsx", "utf8");
-  const order = ["Today's top deals", "<Hero>", "</Hero>", "booster boxes and sealed`}", "<Tabs tabs={shelfTabs}", 'title="Guides"', "<InlineAds ", 'title="Latest sets"', "Frequently asked questions"];
+  const order = ["Today's top deals", "<Hero hand=", "</Hero>", "booster boxes and sealed`}", "<Tabs tabs={shelfTabs}", 'title="Guides"', "<InlineAds ", 'title="Latest sets"', "Frequently asked questions"];
   let at = -1;
   for (const o of order) {
     const i = src.indexOf(o, at + 1);
