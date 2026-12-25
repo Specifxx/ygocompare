@@ -9,6 +9,8 @@ import { InlineAds } from "@/components/InlineAds";
 import { adSearch, pageAds } from "@/lib/card-ads";
 import { sealedHubs } from "@/lib/hubs";
 import { rankProducts } from "@/lib/home-demand";
+import { PageFan } from "@/components/list/PageFan";
+import { TypeArt } from "@/components/list/TypeArt";
 import { FilterGrid } from "@/components/FilterGrid";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { AnswerLine } from "@/components/AnswerLine";
@@ -41,29 +43,30 @@ export default function SealedHub({ params }: { params: { type: string } }) {
   const releases = afterFreeze() ? typeReleases(items) : [];
   const inOrder = releases.length >= 10;
   return (
-    <div className="flex flex-col gap-6 sm:gap-10">
-      <header>
+    <div className="flex flex-col gap-6">
+      <header className="page-fan-host list-head">
+        <PageFan srcs={rankProducts(items).slice(0, 12).map((p) => p.image)} />
         <Breadcrumbs items={[{ name: "Sealed", href: "/sealed" }, { name: h.label }]} />
         <h1 className="list-h1 font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} {h.label.toLowerCase()}</h1>
         {/* Today's price first (2026-12-22), then one line plus "How it works" (owner's UX review, 2026-11-23, P1 14). */}
         <AnswerLine lines={typeLine(items)} className="mt-3 max-w-3xl text-sm text-muted" />
         <p className="mt-1 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first.{inOrder && <> <a href="#in-order" className="link">In release order</a>.</>} <Link href="/methodology" className="link">How it works</Link></p>
-        {others.length > 0 && (
-          <nav aria-label="Other product types" className="mt-3">
-            {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}
-            <ul className="scroller -mx-4 scroll-px-4 gap-2 px-4 sm:mx-0 sm:px-0">
-              <li>
-                <Link href="/sealed" className="chip min-h-10 whitespace-nowrap">All sealed</Link>
-              </li>
-              {others.map((x) => (
-                <li key={x.slug}>
-                  <Link href={`/sealed/${x.slug}`} className="chip min-h-10 whitespace-nowrap">{x.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
       </header>
+      {others.length > 0 && (
+        <nav aria-label="Other product types">
+          {/* One row that scrolls sideways at every width: a wrapping row changes its line count when the web font arrives. */}
+          <ul className="scroller type-row">
+            <li>
+              <Link href="/sealed" className="type-pill"><TypeArt />All sealed</Link>
+            </li>
+            {others.map((x) => (
+              <li key={x.slug}>
+                <Link href={`/sealed/${x.slug}`} className="type-pill"><TypeArt type={x.slug} />{x.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       {items.length > 0 && (
         <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", name: `${SITE.gameShort} ${h.label.toLowerCase()}`, numberOfItems: items.length, itemListElement: rankProducts(items).slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.name, url: abs(`/card/${p.slug}`) })) }} />
       )}
