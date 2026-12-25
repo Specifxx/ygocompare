@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-25T19:04:08.524Z",
+ "generatedAt": "2026-12-25T23:10:41.500Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -41,20 +41,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Immortal Phoenix Booster Box  [1st Edition]",
-   "url": "https://ygocompare.com/card/immortal-phoenix-booster-box-1st-edition",
-   "cents": 6000,
-   "currency": "USD",
-   "store": "Skybox Collectibles",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/736402_200w.jpg",
-   "refCents": 8455,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 29
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "Master of Pendulum Structure Deck",
    "url": "https://ygocompare.com/card/master-of-pendulum-structure-deck",
    "cents": 4449,
@@ -62,6 +48,20 @@
    "store": "Realgoodeal",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/108780_200w.jpg",
    "refCents": 5999,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 26
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Immortal Phoenix Booster Box  [1st Edition]",
+   "url": "https://ygocompare.com/card/immortal-phoenix-booster-box-1st-edition",
+   "cents": 6000,
+   "currency": "USD",
+   "store": "Skybox Collectibles",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/736402_200w.jpg",
+   "refCents": 8101,
    "refLabel": "TCGplayer market price",
    "savingPct": 26
   },
