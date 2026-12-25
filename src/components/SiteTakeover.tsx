@@ -48,11 +48,10 @@ function loadEbay(market: Market): Promise<KitTile[]> {
 
 function YgoTakeover({ sealed, tcgAll }: { sealed: AdTile[]; tcgAll: string }) {
   const { market } = useMarket();
-  const fx = undefined; // This site keeps no exchange rates: outside the US the tile shows the real US$ price, labelled "US$".
   const em = ebayMarketOf(market);
   const kits = boxesFirst(sealed.filter((t) => t.image && t.url));
   const load = async (s: KitStore): Promise<KitTile[]> => {
-    if (s === "tcgplayer") return kits.map((t) => ({ key: String(t.id), href: goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, "takeover-tcg"), image: t.image, name: t.name, price: tcgAdPrice(t.cents, market, fx) }));
+    if (s === "tcgplayer") return kits.map((t) => ({ key: String(t.id), href: goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, "takeover-tcg"), image: t.image, name: t.name, price: tcgAdPrice(t.cents, market) }));
     const got = em === market ? await loadEbay(market) : [];
     if (got.length >= 4) return got;
     return kits.map((t) => ({ key: String(t.id), href: goHref({ url: ebaySearchUrl(t.name, em), source: "ebay", market: em }, t.id, "takeover-ebay"), image: t.image, name: t.name, price: null }));
@@ -64,7 +63,7 @@ function YgoTakeover({ sealed, tcgAll }: { sealed: AdTile[]; tcgAll: string }) {
     holdout: 0,
     siteName: SITE.name,
     what: `sealed ${SITE.game}`,
-    converted: false,
+    inUsd: false,
     allHref: (s) =>
       s === "ebay"
         ? goHref({ url: ebaySearchUrl(`${SITE.game} booster box`, em), source: "ebay", market: em }, undefined, "takeover-ebay")

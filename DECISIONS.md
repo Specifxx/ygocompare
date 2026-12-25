@@ -3997,3 +3997,11 @@ with the real titles in `tests/ebay-title.test.ts`; over all 1,814 saved rows th
 - **The print run is a page of its own:** a title that says Unlimited belongs to the "[Unlimited Edition]" page where there is one (Dark Saviors box,
   Dragons of Legend pack), and a title that says no print run belongs to the page whose name says none.
 - From TCG Prices the same day: "RIP LIVE ONLY", a broken seal or tape, and a count in front of the game's name ("8 Yu-Gi-Oh Star Pack …").
+
+## 2026-12-25: a TCGplayer price stays in US$ in every region (owner)
+
+Owner: "even let's say if rifcompare is in Australian mode ... you can only buy it in USD and it ships to Australia. We should keep the
+USD there. Like we should indicate it like in the native currency." TCGplayer's ad tiles (rails, inline block, phone strips, dock,
+takeover, deals bubble) show the US$ price TCGplayer charges, written "US$" outside the US, and say so in the block's note. This reverses
+the ≈ conversion of 2026-12-10 (his earlier ask); a price in a currency the shop does not charge is not a price anyone pays. The history
+chart's TCGplayer line is still converted, and labelled so: two currencies cannot share one axis. `tests/ad-native-currency.test.ts`.
