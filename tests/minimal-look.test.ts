@@ -206,14 +206,15 @@ test("the home page as a crawler reads it: one h1, every shelf list and the guid
   assert.equal(panels.length, tabs.length);
   assert.equal(count(html, /role="tabpanel"[^>]* hidden=""/g), tabs.length - 1, "the lists not chosen are hidden, not absent");
   for (const [i, p] of panels.entries()) assert.ok(count(p, /href="\/card\/[a-z0-9-]+"/g) >= 1, `the "${tabs[i]}" list is in the HTML`);
-  // Every product on the page is the minimal card, a link the quick view can open.
-  assert.equal(count(html, /href="\/card\/[a-z0-9-]+"/g), count(html, /class="group pc-link"/g) + count(html, /class="show-card"/g));
+  // Every product on the page is the minimal card, a link the quick view can open; the rows of the look inside Premium are plain links.
+  const peek = html.slice(html.indexOf('id="pl-peek-h"'), html.indexOf(">Guides</h2>"));
+  assert.equal(count(html.replace(peek, ""), /href="\/card\/[a-z0-9-]+"/g), count(html, /class="group pc-link"/g) + count(html, /class="show-card"/g));
   assert.equal(count(html, /class="group pc-link"/g) + count(html, /class="show-card"/g), count(html, /data-qv="[a-z0-9-]+"/g));
-  // The outline: the shelf, the guides, the sets and the questions, by their own headings.
+  // The outline: the shelf, the look inside Premium, the guides, the sets and the questions, by their own headings.
   const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
-  assert.deepEqual(h2.slice(0, 3), [`${SITE.gameShort} booster boxes and sealed`, "Guides", "Latest sets"]);
+  assert.deepEqual(h2.slice(0, 4), [`${SITE.gameShort} booster boxes and sealed`, "See what’s moving before you buy", "Guides", "Latest sets"]);
   assert.equal(h2.at(-1), "Frequently asked questions");
-  assert.ok(h2.length <= 5, `${h2.length} headings: a page of five blocks, not twenty`);
+  assert.ok(h2.length <= 6, `${h2.length} headings: a page of six blocks, not twenty`);
   // Four guides, each a link with its real product photos (content/blog/photos.ts), never a sale guide once its sale is over.
   const guides = html.slice(html.indexOf(">Guides</h2>"), html.indexOf(">Latest sets</h2>"));
   assert.equal(count(guides, /<a [^>]*href="\/blog\/[a-z0-9-]+"/g), 4, "four guides");

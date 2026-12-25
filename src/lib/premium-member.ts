@@ -8,6 +8,7 @@
 // checks it against this site's public client id) or an emailed link (/account/verify#c=…). Either way RiftCompare's API answers with
 // the token, kept in this browser. Checkout and billing open Stripe straight from here. Browser-only: no page here reads a cookie,
 // header or the session.
+import type { PlanLevel } from "./plans";
 import { track as vercelTrack } from "@vercel/analytics";
 import { popupUpsellFunnel } from "./popup-upsell";
 
@@ -26,7 +27,14 @@ export interface StoredPremium {
   until: string | null;
   who: string;
   checkedAt: number;
+  /** What a membership comes from: a pass that ends, a lifetime, or a subscription. */
+  source?: PremiumSource;
+  /** Silver, Gold or Diamond (owner, 2026-12-25); left out by an answer from before the levels, which means Silver. */
+  level?: PlanLevel;
 }
+export type PremiumSource = "pass" | "lifetime" | "subscription" | null;
+const parseSource = (v: unknown): PremiumSource => (v === "pass" || v === "lifetime" || v === "subscription" ? v : null);
+const parseLevel = (v: unknown): PlanLevel | undefined => (v === "silver" || v === "gold" || v === "diamond" ? v : undefined);
 
 /** The token in a `#t=<token>` fragment, or null. Tokens are three base64url parts. */
 export function tokenFromHash(hash: string): string | null {
@@ -38,7 +46,7 @@ export function readStored(): StoredPremium | null {
   try {
     const v = JSON.parse(localStorage.getItem(PREMIUM_STORE_KEY) || "null") as Partial<StoredPremium> | null;
     if (!v || typeof v.t !== "string" || !v.t) return null;
-    return { t: v.t, premium: v.premium === true, until: typeof v.until === "string" ? v.until : null, who: typeof v.who === "string" ? v.who : "", checkedAt: Number(v.checkedAt) || 0 };
+    return { t: v.t, premium: v.premium === true, until: typeof v.until === "string" ? v.until : null, who: typeof v.who === "string" ? v.who : "", source: "source" in v ? parseSource(v.source) : undefined, level: parseLevel(v.level), checkedAt: Number(v.checkedAt) || 0 };
   } catch {
     return null;
   }
@@ -53,7 +61,7 @@ export function writeStored(v: StoredPremium | null): void {
   }
 }
 
-export type CheckResult = { kind: "ok"; premium: boolean; until: string | null; who: string } | { kind: "invalid" } | { kind: "error" };
+export type CheckResult = { kind: "ok"; premium: boolean; until: string | null; who: string; source: PremiumSource; level?: PlanLevel } | { kind: "invalid" } | { kind: "error" };
 
 /** Ask RiftCompare what this token is worth right now. "invalid" = sign in again; "error" = could not tell (keep what we had). */
 export async function checkToken(token: string): Promise<CheckResult> {
@@ -65,8 +73,8 @@ export async function checkToken(token: string): Promise<CheckResult> {
       credentials: "omit",
     });
     if (r.status === 401) return { kind: "invalid" };
-    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; premium?: boolean; until?: string | null; who?: string };
-    return r.ok && j.ok ? { kind: "ok", premium: j.premium === true, until: j.until ?? null, who: j.who ?? "" } : { kind: "error" };
+    const j = (await r.json().catch(() => ({}))) as { ok?: boolean; premium?: boolean; until?: string | null; who?: string; source?: unknown; level?: unknown };
+    return r.ok && j.ok ? { kind: "ok", premium: j.premium === true, until: j.until ?? null, who: j.who ?? "", source: parseSource(j.source), level: j.premium === true ? (parseLevel(j.level) ?? "silver") : undefined } : { kind: "error" };
   } catch {
     return { kind: "error" };
   }
@@ -76,14 +84,14 @@ export async function checkToken(token: string): Promise<CheckResult> {
 export async function refreshPremium(force = false): Promise<StoredPremium | null> {
   const cur = readStored();
   if (!cur) return null;
-  if (!force && Date.now() - cur.checkedAt < PREMIUM_RECHECK_MS) return cur;
+  if (!force && !(cur.premium && cur.level === undefined) && Date.now() - cur.checkedAt < PREMIUM_RECHECK_MS) return cur;
   const res = await checkToken(cur.t);
   if (res.kind === "invalid") {
     writeStored(null);
     return null;
   }
   if (res.kind === "error") return cur;
-  const next = { t: cur.t, premium: res.premium, until: res.until, who: res.who, checkedAt: Date.now() };
+  const next = { t: cur.t, premium: res.premium, until: res.until, who: res.who, source: res.source, level: res.level, checkedAt: Date.now() };
   writeStored(next);
   return next;
 }
@@ -226,8 +234,8 @@ export async function signInWithCode(code: string): Promise<SignInResult> {
 }
 
 /** Open Stripe Checkout for the signed-in member (charged at once, no trial). Returns the URL to go to, or a message. */
-export async function startCheckout(token: string, plan: "monthly" | "annual"): Promise<{ url: string } | { message: string; signIn?: boolean }> {
-  const { status, j } = await premiumApi("checkout", { token, plan });
+export async function startCheckout(token: string, plan: "monthly" | "annual", tier: PlanLevel = "silver", store?: { storeName: string; storeUrl: string }): Promise<{ url: string } | { message: string; signIn?: boolean }> {
+  const { status, j } = await premiumApi("checkout", { token, plan, ...(tier === "silver" ? {} : { tier }), ...store });
   if (j.url) return { url: j.url };
   if (status === 401) {
     writeStored(null);
@@ -257,4 +265,34 @@ export function trackPremium(event: string, params: Record<string, unknown> = {}
   }
   // A checkout the pop-up's Premium line started also reads in the pop-up's own funnel (lib/popup-upsell.ts).
   popupUpsellFunnel(event, params);
+}
+
+export type MemberPlanInfo = { plan: "monthly" | "annual" | null; canSwitchAnnual: boolean; canUpgradeGold: boolean };
+export async function loadMemberPlan(token: string): Promise<MemberPlanInfo | null> {
+  const { j } = await premiumApi("plan", { token });
+  const a = j as unknown as { ok?: boolean; plan?: unknown; canSwitchAnnual?: unknown; canUpgradeGold?: unknown };
+  if (!a.ok) return null;
+  return { plan: a.plan === "monthly" || a.plan === "annual" ? a.plan : null, canSwitchAnnual: a.canSwitchAnnual === true, canUpgradeGold: a.canUpgradeGold === true };
+}
+/** Move the member's monthly plan to yearly in place: billed the year now, with credit for the rest of the month. */
+export async function switchToAnnual(token: string): Promise<{ ok: true } | { message: string }> {
+  const { j } = await premiumApi("plan", { token, action: "switch-annual" });
+  const a = j as unknown as { ok?: boolean; error?: unknown };
+  return a.ok ? { ok: true } : { message: typeof a.error === "string" ? a.error : "Couldn't change your plan. Try again." };
+}
+
+// 30-day money-back guarantee (owner, 2026-12-16): the first monthly or yearly payment of the shared account, on request.
+export const MONEY_BACK_LINE = "30-day money-back guarantee";
+
+/** Silver to Gold on the same subscription (owner, 2026-12-25): the difference for the time left is charged, never a second plan. */
+export async function upgradeToGold(token: string): Promise<{ ok: true } | { message: string }> {
+  const { j } = await premiumApi("plan", { token, action: "upgrade-gold" });
+  const a = j as unknown as { ok?: boolean; error?: unknown };
+  return a.ok ? { ok: true } : { message: typeof a.error === "string" ? a.error : "Couldn't change your plan. Try again." };
+}
+/** A one-off pass (Day, Week, Month): charged once, never renews. */
+export async function buyPassFor(token: string, pass: string): Promise<{ url: string } | { message: string; signIn?: boolean }> {
+  const { status, j } = await premiumApi("pass", { token, pass });
+  if (j.url) return { url: j.url };
+  return { message: j.error || "Couldn't open checkout. Try again.", signIn: status === 401 };
 }

@@ -1,3 +1,4 @@
+import { HomePeek } from "@/components/plans/HomePeek";
 import { GiveawayHomeBanner } from "@/components/giveaway/GiveawayHomeBanner";
 import { SignInSlides } from "@/components/account/SignInSlides";
 import Link from "@/components/Link";
@@ -294,6 +295,9 @@ export default function Home() {
           <Tabs tabs={shelfTabs} label={`${SITE.gameShort} sealed products`} />
         </Section>
       )}
+
+      {/* The look inside Premium (owner, 2026-12-25: "premium features … locked behind an opacity screen"), after the first products. */}
+      <div className="mt-10 sm:mt-16"><HomePeek /></div>
 
       {/* Guides right after the products, on phones too (owner, 2026-12-20: "blogs and guides are our biggest lever to get visitors"), each
           with its real product photos. One sideways row on a phone. Until then they were folded near the foot of the page. */}

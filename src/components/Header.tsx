@@ -13,6 +13,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { SearchBox } from "./SearchBox";
 import { CartHeaderLink } from "@/components/cart/CartHeaderLink";
 import { AccountHeaderLink, PremiumHeaderLink } from "@/components/premium/AccountHeaderLink";
+import { PremiumMenu } from "@/components/plans/PremiumMenu";
 
 /**
  * The desktop nav (lg and up), in order: Sealed, Sets, Deals, More (five sections at most; a site with kits has the fifth). Sealed
@@ -70,9 +71,10 @@ export function Header() {
           <SearchBox size="sm" />
         </div>
         <ThemeToggle className="hidden sm:inline-flex" />
-        {/* Premium (owner, 2026-11-19: "premium should also be visible"): the gold pill from md; phones have it atop the menu. */}
-        {/* It steps aside between 1024 and 1280px, where the search had 61px left (2026-12-07); it is first in the account menu and the footer. */}
-        <PremiumHeaderLink className="hidden md:inline-flex lg:hidden xl:inline-flex" />
+        {/* Premium (owner, 2026-12-25: a drop-down with every feature, on every site): the menu from xl, a star to the plans below it.
+            On a phone the same list opens inside the menu (MobileMenu.tsx). */}
+        <PremiumMenu className="hidden min-[1090px]:block" />
+        <PremiumHeaderLink className="hidden md:inline-flex lg:hidden" />
         <MarketPicker />
         {/* The cart list (components/cart, owner 2026-11-06): every width, with its count. */}
         {/* Sign in / account (owner, 2026-11-19: "the login/signup button should be visible for all sites"): every width. */}
