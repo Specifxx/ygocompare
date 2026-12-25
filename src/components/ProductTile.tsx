@@ -1,11 +1,14 @@
-import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import type { Product } from "@/lib/site-types";
 import { imageAt } from "@/lib/image";
 import { money } from "@/lib/format";
 import { refCents, setById, summaryOf, type Deal } from "@/lib/data";
+import { TileFace, type TileView } from "@/components/TileFace";
+import { shapeOf } from "@/components/list/TypeArt";
 import { shortName } from "@/lib/names";
 import { isPreorder } from "@/lib/preorders";
+
+type TileProps = { p: Product; deal?: Deal; /** FilterGrid.tsx: what its bar sorts and filters by, and whether the tile starts folded away. */ lc?: string };
 
 const STORE_NAME = new Map(SITE.stores.map((s) => [s.key as string, s.name]));
 
@@ -19,7 +22,7 @@ const STORE_NAME = new Map(SITE.stores.map((s) => [s.key as string, s.name]));
  * `deal` (the home page's deals, lib/data.ts deals): the same card with the store's price as the headline, TCGplayer's market
  * price beside it and the one badge a photo may carry, the saving. Never a badge without a saving.
  */
-export function ProductTile({ p, deal, lc, folded }: { p: Product; deal?: Deal; /** FilterGrid.tsx: what its bar sorts and filters by, and whether the tile starts folded away. */ lc?: string; folded?: boolean }) {
+export function tileView({ p, deal, lc }: TileProps): TileView {
   const ref = refCents(p.id);
   const e = summaryOf(p.id);
   const stores = e.inStockSources;
@@ -31,50 +34,25 @@ export function ProductTile({ p, deal, lc, folded }: { p: Product; deal?: Deal; 
   const img = p.image ? imageAt(p.image, "400w") : null;
   const unit = deal ? STORE_NAME.get(deal.offer.source) ?? deal.offer.source : `${stores} store${stores === 1 ? "" : "s"}`;
   const open = deal ? true : stores > 0;
-  const state = pre ? "Pre-order" : "In stock";
-  return (
-    <Link
-      href={`/card/${p.slug}`}
-      data-qv={p.slug}
-      data-qv-name={name}
-      data-qv-sub={[set, p.number].filter(Boolean).join(" · ") || undefined}
-      data-qv-img={img ?? undefined}
-      data-lc={lc}
-      className={folded ? "group pc-link lc-x" : "group pc-link"}
-    >
-      {/* The photo on its plate (globals.css .plate): white in light mode, a light plate in dark mode, so a store's white-backed
-          photo is never a glaring square on a dark page. */}
-      <div className="plate pc-plate">
-        {img ? <img src={img} alt={p.kind === "card" ? `${name} card` : name} loading="lazy" decoding="async" className="pc-img" /> : <div className="pc-noimg">No image yet</div>}
-        {deal && (
-          <span className="pc-badge" title={`${deal.saving}% under TCGplayer's market price (its recent sales)`}>
-            {deal.saving}% under market
-          </span>
-        )}
-      </div>
-      <div className="card-body pc-body">
-        <p className="pc-name">{name}</p>
-        <div className="mt-auto">
-          {/* Where it can be bought, in one quiet line: only the dot carries the state's colour (calm palette). A card too narrow
-              for the count drops it (globals.css .card-body); the line's title keeps the whole sentence. */}
-          <p className={`pc-stock ${open ? (pre ? "pc-pre" : "pc-open") : "pc-sold"}`} title={open ? `${state} at ${unit}` : "Sold out at every store we track"}>
-            {open ? (
-              <>
-                {state}
-                <span className="stock-unit"> · {unit}</span>
-              </>
-            ) : (
-              "Sold out"
-            )}
-          </p>
-          <p className="pc-row">
-            <span className="pc-price">{deal ? money(deal.offer.cents, deal.offer.currency) : money(ref)}</span>
-            <span className="pc-per">{deal ? `market ${money(deal.market)}` : "market"}</span>
-          </p>
-        </div>
-      </div>
-    </Link>
-  );
+  return {
+    slug: p.slug,
+    name,
+    sub: [set, p.number].filter(Boolean).join(" · ") || undefined,
+    img,
+    alt: p.kind === "card" ? `${name} card` : name,
+    k: p.kind === "sealed" ? shapeOf(p.sealedType ?? "") : undefined,
+    lc,
+    saving: deal?.saving,
+    open,
+    pre,
+    unit,
+    price: deal ? money(deal.offer.cents, deal.offer.currency) : money(ref),
+    per: deal ? `market ${money(deal.market)}` : undefined,
+  };
+}
+
+export function ProductTile(props: TileProps) {
+  return <TileFace {...tileView(props)} />;
 }
 
 /**
@@ -83,7 +61,7 @@ export function ProductTile({ p, deal, lc, folded }: { p: Product; deal?: Deal; 
  */
 export function TileGrid({ items, roomy = false }: { items: Product[]; roomy?: boolean }) {
   return (
-    <div className={roomy ? "pc-grid pc-grid-4" : "pc-grid"}>
+    <div className={roomy ? "wall pc-grid pc-grid-4" : "wall pc-grid"}>
       {items.map((p) => (
         <ProductTile key={p.id} p={p} />
       ))}
