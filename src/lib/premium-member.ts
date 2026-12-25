@@ -267,12 +267,12 @@ export function trackPremium(event: string, params: Record<string, unknown> = {}
   popupUpsellFunnel(event, params);
 }
 
-export type MemberPlanInfo = { plan: "monthly" | "annual" | null; canSwitchAnnual: boolean; canUpgradeGold: boolean };
+export type MemberPlanInfo = { plan: "monthly" | "annual" | null; canSwitchAnnual: boolean; canUpgradeGold: boolean; canGoSilver: boolean; cancelling: boolean; canKeep: boolean };
 export async function loadMemberPlan(token: string): Promise<MemberPlanInfo | null> {
   const { j } = await premiumApi("plan", { token });
-  const a = j as unknown as { ok?: boolean; plan?: unknown; canSwitchAnnual?: unknown; canUpgradeGold?: unknown };
+  const a = j as unknown as { ok?: boolean; plan?: unknown; canSwitchAnnual?: unknown; canUpgradeGold?: unknown; canGoSilver?: unknown; cancelling?: unknown; canKeep?: unknown };
   if (!a.ok) return null;
-  return { plan: a.plan === "monthly" || a.plan === "annual" ? a.plan : null, canSwitchAnnual: a.canSwitchAnnual === true, canUpgradeGold: a.canUpgradeGold === true };
+  return { plan: a.plan === "monthly" || a.plan === "annual" ? a.plan : null, canSwitchAnnual: a.canSwitchAnnual === true, canUpgradeGold: a.canUpgradeGold === true, canGoSilver: a.canGoSilver === true, cancelling: a.cancelling === true, canKeep: a.canKeep === true };
 }
 /** Move the member's monthly plan to yearly in place: billed the year now, with credit for the rest of the month. */
 export async function switchToAnnual(token: string): Promise<{ ok: true } | { message: string }> {
@@ -287,6 +287,12 @@ export const MONEY_BACK_LINE = "30-day money-back guarantee";
 /** Silver to Gold on the same subscription (owner, 2026-12-25): the difference for the time left is charged, never a second plan. */
 export async function upgradeToGold(token: string): Promise<{ ok: true } | { message: string }> {
   const { j } = await premiumApi("plan", { token, action: "upgrade-gold" });
+  const a = j as unknown as { ok?: boolean; error?: unknown };
+  return a.ok ? { ok: true } : { message: typeof a.error === "string" ? a.error : "Couldn't change your plan. Try again." };
+}
+/** The dashboard's other two changes (owner, 2026-12-25), both on the subscription they have: down to Silver, or renewal back on. */
+export async function changeMemberPlan(token: string, action: "downgrade-silver" | "resume"): Promise<{ ok: true } | { message: string }> {
+  const { j } = await premiumApi("plan", { token, action });
   const a = j as unknown as { ok?: boolean; error?: unknown };
   return a.ok ? { ok: true } : { message: typeof a.error === "string" ? a.error : "Couldn't change your plan. Try again." };
 }
