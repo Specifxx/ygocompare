@@ -4,6 +4,7 @@
 // without scripts. This bar only hides tiles (.lc-x) and sets their CSS `order`; it never fetches, never navigates and never
 // changes the URL's path or query (one CDN copy per URL). The choice lives in the hash, so a filtered list can be shared.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { WallView } from "@/components/list/WallView";
 import { usePremium } from "@/components/premium/usePremium";
 import { LockedHint, LockGlyph } from "@/components/premium/LockedHint";
 import { pressLocked, readViews, writeViews, type LockedFeature, type SavedView } from "@/lib/feature-lock";
@@ -145,12 +146,15 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
   const shown = Math.min(limit, count);
   return (
     <div className="lc" data-lc-bar>
-      <div className="lc-row">
+      <div className={`lc-row list-bar ${filtersOpen ? "max-sm:!static max-sm:flex-wrap max-sm:[&>:first-child]:basis-full" : ""}`}>
         <label className="lc-search">
           <span className="sr-only">Filter these {noun} by name</span>
           <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-faint" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="9" r="6" /><path d="m14 14 4 4" strokeLinecap="round" /></svg>
           <input type="search" value={q} onChange={(e) => change(setQ)(e.target.value)} placeholder="Filter by name" aria-label={`Filter ${total.toLocaleString()} ${noun} by name`} autoComplete="off" enterKeyHint="search" />
         </label>
+        <button type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((v) => !v)} className="chip min-h-11 shrink-0 px-4 sm:hidden">
+          Filters{activeFilters > 0 ? ` (${activeFilters})` : ""}
+        </button>
         <label className={`lc-sort ${filtersOpen ? "" : "max-sm:hidden"}`}>
           <span className="sr-only">Sort by</span>
           <select value={sort === "under" && !adv ? "pop" : sort} onChange={(e) => (e.target.value === "under" && lockedUi ? lock("under_market") : e.target.value === "under" && !adv ? undefined : change(setSort)(e.target.value as Sort))}>
@@ -207,7 +211,7 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
         ))}
       </div>
       {/* Saved views (Premium): this device's list of filter hashes for this page; free visitors see the padlocked button. */}
-      <div className="lc-views" role="group" aria-label="Saved views">
+      <div className={`lc-views ${filtersOpen ? "" : "max-sm:hidden"}`} role="group" aria-label="Saved views">
         <button
           type="button"
           className="chip min-h-10 whitespace-nowrap"
@@ -233,13 +237,13 @@ export function ListControls({ target, total, games, sets = [], first, noun = "p
         ))}
       </div>
       {hint && lockedUi && <LockedHint feature={hint} signedIn={pm.status === "free"} onClose={() => setHint(null)} />}
-      <button type="button" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((v) => !v)} className="btn-soft order-1 mt-3 min-h-11 shrink-0 px-4 sm:hidden">
-          Filters{activeFilters > 0 ? ` (${activeFilters})` : ""}
-        </button>
-      <p className="lc-count" aria-live="polite">
-        {count === 0 ? `No ${noun} match.` : `Showing ${shown.toLocaleString()} of ${count.toLocaleString()}${filtered ? ` (${total.toLocaleString()} in all)` : ""}`}
-        {filtered && <button type="button" className="lc-clear" onClick={() => { setQ(""); setStock(false); setGame(""); setSet(""); setEra(""); setEd(""); setBand(""); setMinUnder(0); setLimit(first); }}>Clear filters</button>}
-      </p>
+      <div className="lc-status">
+        <p className="lc-count" aria-live="polite">
+          {count === 0 ? `No ${noun} match.` : `Showing ${shown.toLocaleString()} of ${count.toLocaleString()}${filtered ? ` (${total.toLocaleString()} in all)` : ""}`}
+          {filtered && <button type="button" className="lc-clear" onClick={() => { setQ(""); setStock(false); setGame(""); setSet(""); setEra(""); setEd(""); setBand(""); setMinUnder(0); setLimit(first); }}>Clear filters</button>}
+        </p>
+        <WallView />
+      </div>
       {/* The grid sits between the bar and this foot in the page; `order` in the wrapper (globals.css .lc-wrap) puts it last. */}
       {count > limit && (
         <div className="lc-more">

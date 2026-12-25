@@ -6,7 +6,9 @@ import { refCents, setById, summaryOf } from "@/lib/data";
 import { isPreorder } from "@/lib/preorders";
 import { rankProducts } from "@/lib/home-demand";
 import { LINES, lineById } from "@/lib/lines";
-import { ProductTile } from "@/components/ProductTile";
+import { ProductTile, tileView } from "@/components/ProductTile";
+import { TileList } from "@/components/TileList";
+import { packTile } from "@/lib/tile-pack";
 import { ListControls, type LcGame, type LcSet } from "@/components/ListControls";
 
 /** The printing a sealed title names (YGO Compare matches English product only, so the edition is the split a buyer reads). */
@@ -47,13 +49,13 @@ export function FilterGrid({ items, id = "lc-grid", first = 40, games = false, n
     .sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name));
   // A short list needs no bar (owner's UX review, 2026-11-23: every listing of 8 or more gets one).
   if (ranked.length < 8)
-    return <div className="pc-grid">{ranked.map((p) => <ProductTile key={p.id} p={p} />)}</div>;
+    return <div className="wall pc-grid">{ranked.map((p) => <ProductTile key={p.id} p={p} />)}</div>;
   return (
     <div className="lc-wrap">
       <noscript><style>{`.lc-x{display:flex!important}.lc{display:none!important}`}</style></noscript>
       <ListControls target={id} total={ranked.length} games={gameList} sets={setList} first={first} noun={noun} />
-      <div id={id} className="pc-grid lc-grid">
-        {ranked.map((p, i) => <ProductTile key={p.id} p={p} lc={lcData(p)} folded={i >= first} />)}
+      <div id={id} className="wall pc-grid lc-grid">
+        <TileList first={first} tiles={ranked.map((p) => packTile(tileView({ p, lc: lcData(p) })))} />
       </div>
     </div>
   );
