@@ -1,21 +1,24 @@
 import Link from "@/components/Link";
 import type { CSSProperties, ReactNode } from "react";
 
-// The home page's hero (owner, 2026-11-13: "get rid of the products on the hero … minimalistic, dynamic, aesthetic and smooth
-// without having everything there"). Words, the search and a few ways in, centred, on a ground of two slow glows and a field of stars
-// (globals.css .hero-bg: gradients only, no canvas, no image). Never a product card, a badge for a feature or a second banner: at
-// most one small pill above the headline. Server components: no script of their own.
-// 2026-12-07 (owner, 6 Dec: "very simple … nothing clunky"): the turning summoning circle and the four floating cards of the lively
-// look are gone; the violet and gold stay. One plain hero, as RiftCompare's.
+// The home page's hero: ONE FULL SCREEN (owner, 2026-12-25: "just one massive screen, and it filled up the entire screen";
+// DECISIONS.md). The words and the search on a lit stage, `hand` (today's most-opened products, HeroHand) under them, `ways` as a glass
+// bar over its foot. At most one small pill above the headline, never an ad. Server components; the light and motion are globals.css
+// `show:start`.
 
 /** Each part's place in the entrance (globals.css .rise: 70ms apart). */
 export const riseAt = (i: number) => ({ "--i": i }) as CSSProperties;
 
-export function Hero({ children }: { children: ReactNode }) {
+export function Hero({ children, hand, ways }: { children?: ReactNode; hand?: ReactNode; ways?: ReactNode }) {
   return (
-    <section className="hero">
-      <div className="hero-bg" aria-hidden="true" />
+    <section className="hero hero-full">
+      <div className="show-stage" aria-hidden="true">
+        <div className="show-beam" />
+        <div className="show-floor" />
+      </div>
       <div className="hero-in">{children}</div>
+      {hand}
+      {ways}
     </section>
   );
 }

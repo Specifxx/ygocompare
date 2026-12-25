@@ -3998,6 +3998,20 @@ with the real titles in `tests/ebay-title.test.ts`; over all 1,814 saved rows th
   Dragons of Legend pack), and a title that says no print run belongs to the page whose name says none.
 - From TCG Prices the same day: "RIP LIVE ONLY", a broken seal or tape, and a count in front of the game's name ("8 Yu-Gi-Oh Star Pack …").
 
+## 2026-12-25: The full-screen hero and scroll motion
+
+Owner, 25 Dec: "I like the old hero was better, where it's just one massive screen, and it filled up the entire screen. And I want
+more scroll animations ... whilst keeping our ads there as well". Ported from TCG Prices (its DECISIONS.md, same day). It replaces
+the plain short hero of 7 Dec.
+
+- The hero fills the window under the header. Same h1, sentence, search and pill; under them a hand of up to five real products, the
+  most opened ones with their cheapest price in the visitor's market (`lib/hero-hand.ts`), fanned out by the scroll, and the ways in
+  as one bar at its foot. The market buttons stay under the search. The hero's old glow, star field and unused floating-card styles are deleted.
+- One block at the end of `globals.css`, `show:start ... show:end`: violet, blue and gold light behind the hero and, softer, behind the top of every
+  other page; rows, tiles, guides and price tables settle into place as they come into view. CSS scroll timelines only: no script,
+  transforms only, never opacity, so nothing is ever hidden. Reduced motion turns all of it off. Delete the block to undo the look.
+- Unchanged: URLs, titles, h1, h2 outline, JSON-LD, ads and paid rows.
+
 ## 2026-12-25: Bronze, Silver, Gold and Diamond, and a Premium drop-down (owner)
 
 Bill, 25 Dec 2026: "It should be bronze. Bronze is free tier. Bronze, silver, gold, and then diamond ... diamond is the LGS functionality, and it

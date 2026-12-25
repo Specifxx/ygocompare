@@ -1,3 +1,4 @@
+import { HomePeek } from "@/components/plans/HomePeek";
 import { GiveawayHomeBanner } from "@/components/giveaway/GiveawayHomeBanner";
 import { SignInSlides } from "@/components/account/SignInSlides";
 import Link from "@/components/Link";
@@ -23,6 +24,8 @@ import { imageAt } from "@/lib/image";
 import { heroItem, sealedHero } from "@/lib/sealed-hero";
 import { SealedShelf } from "@/components/home/SealedShelf";
 import { Hero, HeroPill, riseAt, WaysIn, type Way, type WayShape } from "@/components/home/Hero";
+import { HeroHand } from "@/components/home/HeroHand";
+import { heroHand } from "@/lib/hero-hand";
 import { Tabs, type Tab } from "@/components/Tabs";
 import { BlogThumb } from "@/components/BlogThumb";
 import { InlineAds } from "@/components/InlineAds";
@@ -69,8 +72,8 @@ const shortDate = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00Z`).to
 
 /**
  * The home page, the minimal look (owner, 2026-11-13: "we're making things too complicated … get rid of the products on the hero
- * … cull the features that we show"; DECISIONS.md). Six blocks and no more: the hero (words, the search, the markets, six ways in,
- * never a product), ONE shelf with its lists behind tabs (the newest booster boxes, the pre-orders, today's deals), four guides
+ * … cull the features that we show"; DECISIONS.md). Six blocks and no more: the full-screen hero (words, the search, the markets,
+ * the most-opened products as a hand of cards since 2026-12-25, six ways in), ONE shelf with its lists behind tabs (the newest booster boxes, the pre-orders, today's deals), four guides
  * (since 2026-12-20), the page's one ad block, the latest sets and the questions. What left the page is one click away in the
  * header's menus and the footer: the creators bubble, the trending chips, the featured boxes in the hero, the sale links (the
  * strip under the header has them) and the reviews row (the footer's "Rate us").
@@ -86,12 +89,12 @@ export default function Home() {
   // across all sites"): every released sealed product worth featuring (Inserts never), ordered by what visitors viewed and bought
   // (lib/home-rank.ts, data/demand.json), twelve of them, the shelf's first tab.
   // Drawn like the box shelf: each at its cheapest in-stock store, "From $x" (heroItem), only products a store sells today.
-  const popular = rankProducts(
+  const inDemand = rankProducts(
     products().filter((p) => p.kind === "sealed" && p.sealedType !== "Insert" && worthFeaturing(p.id) && !setById(p.setId)?.upcoming),
   )
     .map(heroItem)
-    .filter((i) => Object.keys(i.prices).length > 0)
-    .slice(0, 12);
+    .filter((i) => Object.keys(i.prices).length > 0);
+  const popular = inDemand.slice(0, 12);
   const hubs = sealedHubs();
   // The shelf's market-priced lists (lib/sealed-hero.ts): the newest boxes, then each set on pre-order.
   const hero = sealedHero();
@@ -224,8 +227,8 @@ export default function Home() {
       )}
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
 
-      {/* The hero: words, the search and six ways in, never a product (components/home/Hero.tsx). The h1 is the one the old hero carried. */}
-      <Hero>
+      {/* The hero: one full screen (owner, 2026-12-25): the words and the search, then real products fanned out by the scroll. */}
+      <Hero hand={<HeroHand items={heroHand(inDemand)} />} ways={<WaysIn links={ways} label={`Popular ${SITE.gameShort} pages`} />}>
         {/* The one small line above the headline. */}
         {xmas ? (
           <div className="rise hero-gift">
@@ -259,7 +262,6 @@ export default function Home() {
         <div className="rise hero-markets mt-6" style={riseAt(3)}>
           <MarketChooser className="justify-center" />
         </div>
-        <WaysIn links={ways} label={`Popular ${SITE.gameShort} pages`} />
         {/* One quiet line of facts (it was three chips). */}
         <p className="hero-meta rise" style={riseAt(5)}>
           {m ? (
@@ -293,6 +295,9 @@ export default function Home() {
           <Tabs tabs={shelfTabs} label={`${SITE.gameShort} sealed products`} />
         </Section>
       )}
+
+      {/* The look inside Premium (owner, 2026-12-25: "premium features … locked behind an opacity screen"), after the first products. */}
+      <div className="mt-10 sm:mt-16"><HomePeek /></div>
 
       {/* Guides right after the products, on phones too (owner, 2026-12-20: "blogs and guides are our biggest lever to get visitors"), each
           with its real product photos. One sideways row on a phone. Until then they were folded near the foot of the page. */}
