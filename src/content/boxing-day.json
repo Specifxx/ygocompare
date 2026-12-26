@@ -1,0 +1,13 @@
+{
+  "game": "Yu-Gi-Oh!",
+  "poster": [282081,668522,715291,663407,534532],
+  "lights": ["140 60 220","255 186 60","40 110 230"],
+  "items": [
+    {"id":534532,"name":"Rarity Collection II Booster Box","slug":"25th-anniversary-rarity-collection-ii-booster-box","r":{"US":[74.99,"GuuBuu Hobby",74.99],"CA":[74.99,"Card Dynasty",84.99],"UK":[99.99,"Mega Cards",99.99],"EU":[64.99,"GamerzParadize",64.99],"AU":[215,"Pro Gamers",250]}},
+    {"id":668522,"name":"Rarity Collection 5 Booster Box","slug":"rarity-collection-5-booster-box","r":{"US":[89.99,"Mystic TCG",99.99],"CA":[110,"Bento Gaming",110],"UK":[119.99,"Mana Gaming UK",119.99],"EU":[89.95,"The Dragoncard",89.95],"AU":[210,"Troll Australia",210]}},
+    {"id":282081,"name":"Battles of Legend: Crystal Revenge Booster Box","slug":"battles-of-legend-crystal-revenge-booster-box","r":{"US":[65,"Envy Card Store",65],"CA":[69.99,"The Side Deck",79.95],"UK":[58.95,"Double Sleeved",58.95],"EU":[59.99,"Miki's Card Shop",49.9],"AU":[114.95,"Inn Games",114.95]}},
+    {"id":715291,"name":"Magnificent Monsters Box","slug":"magnificent-monsters-box","r":{"US":[23.49,"Black Wolf Collectibles LLC",18.99],"CA":[21,"Derpy Cards",32],"UK":[33.95,"Total Cards",33.95],"EU":[24.95,"TCG Stars",24.99],"AU":[65,"Troll Australia",65]}},
+    {"id":715296,"name":"Magnificent Maestros Box","slug":"magnificent-maestros-box","r":{"US":[18,"Skybox Collectibles",19.99],"CA":[18,"Derpy Cards",24.95],"UK":[24.95,"JET Cards",24.95],"EU":[17.99,"LAKE-CARDS",18],"AU":[55,"Troll Australia",55]}},
+    {"id":663407,"name":"Spirit Charmers Deck (All Foil)","slug":"the-chronicles-deck-spirit-charmers-all-foil-edition-deck","r":{"US":[7.99,"Collectors Emporium NY",7.99],"CA":[10,"Game Breakers",14.99],"UK":[11.99,"Harlequins Games",11.99],"EU":[7.99,"The Dragoncard",7.99],"AU":[29,"Elemental Arcade",15]}}
+  ]
+}
