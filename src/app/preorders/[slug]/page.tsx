@@ -32,7 +32,7 @@ import { productOffers } from "@/lib/stock-words";
 // hours like every page buyers act on; nothing prerendered at build.
 export const dynamic = "force-dynamic"; // one CDN copy per URL (next.config.js CDN_PAGES), never ISR
 
-/** The set, if it has a page today; a set past its window goes to its card list. */
+/** The set, if it has a page today; a set past its window goes to its set page. */
 function release(slug: string): SetInfo {
   const s = setBySlug(slug);
   if (!s) notFound();
@@ -114,7 +114,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
           {sealed.length > 0 && <>{sealed.length} sealed product{sealed.length === 1 ? "" : "s"} · {stores} store{stores === 1 ? "" : "s"} listing {pre ? "pre-orders" : "it"}</>}
           {boxRef ? <> · booster box on TCGplayer {money(boxRef)}</> : null}
           {sealed.length > 0 ? " · " : null}
-          <Link className="link" href={`/sets/${s.slug}`}>{s.name} {launch ? "set page" : "card list"} →</Link>
+          <Link className="link" href={`/sets/${s.slug}`}>{s.name} set page →</Link>
         </p>
         {copy && copy.facts.length > 0 && (
           <dl className="mt-5 grid max-w-3xl grid-cols-2 gap-3 md:grid-cols-4">
