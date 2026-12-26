@@ -194,7 +194,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
                   <img src={imageAt(p.image, "200w")!} alt={name} className="h-full w-full object-contain p-1.5 mix-blend-multiply" width={80} height={80} />
                 </span>
               )}
-              <h1 className="min-w-0 flex-1 font-display text-2xl font-bold tracking-tight md:text-3xl">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
+              <h1 className="min-w-0 flex-1 font-display pp-title">{name} {p.number && <span className="text-muted">{p.number}</span>} price</h1>
               <ShareButton path={`/card/${p.slug}`} name={`${name}${p.number ? ` ${p.number}` : ""}`} medium={p.kind === "sealed" ? "sealed" : "card"} offers={e.offers} compact className="mt-1 max-sm:hidden" />
             </div>
             {/* One quotable sentence (lib/answer-lines.ts productAnswer): who checked, the day, and the cheapest store in the visitor's own

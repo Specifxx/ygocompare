@@ -2,6 +2,7 @@ import { setListing } from "@/lib/index-asks";
 import { robotsFor } from "@/lib/robots-meta";
 import { byMarket, setAnswer } from "@/lib/answer-lines";
 import { AnswerLine } from "@/components/AnswerLine";
+import { PageFan } from "@/components/list/PageFan";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -92,7 +93,8 @@ export default function SetPage({ params }: { params: { slug: string } }) {
           block first (the page's earner), the grid under it. The set's guides are folded under the grid. */}
       <div>
         <Breadcrumbs items={[{ name: "Sets", href: "/sets" }, { name: s.name }]} />
-        <header>
+        <header className="page-fan-host list-head">
+          <PageFan srcs={sealed.slice(0, 3).map((p) => p.image)} />
           <p className="eyebrow">{s.upcoming ? "Upcoming" : "Released"}{s.releasedOn ? ` ${longDate(s.releasedOn)}` : ""}</p>
           <h1 className="mt-2 list-h1 font-display text-3xl font-bold tracking-tight sm:text-5xl">{heading}</h1>
           <ShareButton path={`/sets/${s.slug}`} name={`${s.name} prices`} medium="set" text={`${s.name}: every price compared on ${SITE.name}`} className="mt-3" />
