@@ -23,7 +23,7 @@ test("it shows only where the rails do not, from the rails' own sealed tiles, TC
   assert.equal(PHONE_TCG_ON, (await import("../src/lib/traffic-gate")).ADS_ON);
   assert.equal(PHONE_TCG_UNTIL, GUTTER_MIN, "the strip hands over to the rails at exactly their width");
   const s = code("src/components/PhoneTcgAds.tsx");
-  assert.match(s, new RegExp(`min-\\[${GUTTER_MIN}px\\]:hidden`));
+  assert.match(s, new RegExp(`GUTTER_ADS_ON \\? "min-\\[${GUTTER_MIN}px\\]:hidden"`));
   assert.match(s, />Ad<\/span>/);
   assert.match(s, /rel="sponsored nofollow noopener"/);
   assert.match(s, /-phone-tcg`/);
@@ -34,3 +34,23 @@ test("it shows only where the rails do not, from the rails' own sealed tiles, TC
   assert.match(layout, /<GutterAds ads=\{railTiles\}/, "the same list as the rails");
   assert.match(code("src/components/InlineAds.tsx"), /if \(!INLINE_ADS_ON\) return props\.kit \? null : <PhoneTcgAds/);
 });
+
+test("a set's own page leads with that set's products and says so only when three or more are from it (owner, 2026-12-27)", async () => {
+  const { aboutTiles, phoneTcgHeadline } = await import("../src/components/PhoneTcgAds");
+  const t = (id: number, setId: number) => ({ id, setId, slug: `p${id}`, name: `P${id}`, image: `https://img/${id}.jpg`, cents: 100, currency: "USD", url: `https://www.tcgplayer.com/product/${id}`, ref: null }) as never;
+  const about = { id: 7, name: "Set Seven", skip: 3 };
+  const out = aboutTiles([t(1, 1), t(3, 7), t(4, 7)], [t(4, 7), t(5, 7), t(6, 7), t(8, 2)], about);
+  assert.deepEqual(out.map((x) => x.id), [4, 5, 6, 1], "its own first, no repeat, never the page's own product");
+  assert.equal(phoneTcgHeadline(out, about), "Set Seven");
+  assert.equal(phoneTcgHeadline(out.slice(1), about), "Popular sealed");
+  assert.equal(phoneTcgHeadline(out, null), "Popular sealed");
+  assert.deepEqual(aboutTiles([t(1, 1)]).map((x) => x.id), [1]);
+});
+
+test("it hides only where another TCGplayer block really shows: with the rails and the top strip off, every width has it (2026-12-27)", async () => {
+  const { phoneTcgHide } = await import("../src/components/PhoneTcgAds");
+  const { GUTTER_ADS_ON } = await import("../src/components/GutterAds");
+  assert.equal(Boolean(GUTTER_ADS_ON), false);
+  assert.equal(phoneTcgHide(), "");
+});
+

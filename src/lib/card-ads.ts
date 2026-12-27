@@ -24,6 +24,8 @@ import { ADS_ON } from "./traffic-gate";
 
 export interface AdTile {
   id: number;
+  /** The set it belongs to, so a set's own page can lead with its own products. */
+  setId?: number;
   slug: string;
   name: string;
   image: string | null;
@@ -82,6 +84,7 @@ export function cleanEbayUrl(url: string): string {
 
 const tile = (p: Product, o: Offer, ref: number | null, url = o.url): AdTile => ({
   id: p.id,
+  setId: p.setId,
   slug: p.slug,
   name: shortName(p.name),
   image: imageAt(p.image, "200w"),

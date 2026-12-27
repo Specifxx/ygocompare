@@ -114,6 +114,8 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         {/* Sort and filter on every listing of 8 or more (owner's UX review, 2026-11-23, P0 3). */}
         <FilterGrid items={sealed} id="set-grid" noun="products" />
       </section>
+      {/* The page's one ad block, right after the products (2026-12-27); never above them. */}
+      <InlineAds ads={pageAds({ setId: s.id, fill: true, limit: 10 })} search={adSearch(s.name, s)} page="set" about={{ id: s.id, name: s.name }} />
       {glance.length > 0 && (
         <section className="prose-site max-w-none text-sm">
           <h2>{s.name} prices at a glance</h2>
@@ -137,8 +139,6 @@ export default function SetPage({ params }: { params: { slug: string } }) {
           <div className="flex flex-wrap gap-2">{others.map((x) => <Link key={x.id} href={`/sets/${x.slug}`} className="chip">{x.name}</Link>)}</div>
         </section>
       )}
-      {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds ads={pageAds({ setId: s.id, fill: true, limit: 10 })} search={adSearch(s.name, s)} page="set" />
     </div>
   );
 }

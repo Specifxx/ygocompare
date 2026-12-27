@@ -232,7 +232,7 @@ test("the home page as a crawler reads it: one h1, every shelf list and the guid
   assert.match(html, /<p class="sr-only">[\d,]+(<!-- -->)? products tracked<\/p>/);
 });
 
-test("list pages show their products first: the headline, one line, the filters, the grid, the reading, then the ad banners (2026-11-19)", () => {
+test("list pages show their products first: the headline, one line, the filters, the grid, the one ad block (right after the products since 2026-12-27), the reading", () => {
   const type = src("app/sealed/[type]/page.tsx");
   const typeOrder = ["<Breadcrumbs", "<h1 ", '<nav aria-label="Other product types"', "<FilterGrid", "<InlineAds"];
   let at = -1;
@@ -244,7 +244,7 @@ test("list pages show their products first: the headline, one line, the filters,
   assert.equal(count(type, /<InlineAds/g), 1);
   assert.doesNotMatch(code(type), /Other sealed products/, "the other types are the chips under the headline, not a block under the grid");
   const set = src("app/sets/[slug]/page.tsx");
-  const setOrder = ["<h1 ", "<SealedQuickBuy", "<FilterGrid items={sealed}", "<Folds", "<Fold ", "<InlineAds"];
+  const setOrder = ["<h1 ", "<SealedQuickBuy", "<FilterGrid items={sealed}", "<InlineAds", "<Folds", "<Fold "];
   at = -1;
   for (const k of setOrder) {
     const i = set.indexOf(k, at + 1);
