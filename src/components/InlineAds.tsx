@@ -20,7 +20,7 @@ import { ebaySearchUrl, goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { bannerSides, inlineReady } from "@/lib/inline-ads";
 import { useMarket } from "./ClientPrefs";
-import { PhoneTcgAds } from "./PhoneTcgAds";
+import { PhoneTcgAds, type AdAbout } from "./PhoneTcgAds";
 import { ADS_ON } from "@/lib/traffic-gate";
 
 const SEARCH_MARKETS = ["US", "UK", "AU", "CA"] as const;
@@ -37,9 +37,9 @@ export interface InlineSearch {
 /** OFF since 2026-12-03 (owner: "remove any of the other ads that aren't getting clicks"): under the bar of 2 clicks per 100 viewers or A$20 a week outside a sale. DECISIONS.md, 2026-12-03. */
 export const INLINE_ADS_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
-export function InlineAds(props: { ads?: CardAds; search?: InlineSearch; kit?: KitAdTile[]; page: string }) {
+export function InlineAds(props: { ads?: CardAds; search?: InlineSearch; kit?: KitAdTile[]; page: string; about?: AdAbout | null; className?: string }) {
   // Off on every width since 2026-12-03; under the rails' width the phone TCGplayer strip takes its place (owner, 2026-12-08).
-  if (!INLINE_ADS_ON) return props.kit ? null : <PhoneTcgAds page={props.page} allUrl={props.search?.tcgplayerUrl} />;
+  if (!INLINE_ADS_ON) return props.kit ? null : <PhoneTcgAds page={props.page} allUrl={props.search?.tcgplayerUrl} own={props.ads?.tcgplayer} about={props.about} className={props.className} />;
   return <InlineAdsOn {...props} />;
 }
 

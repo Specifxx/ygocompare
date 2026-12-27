@@ -17,6 +17,7 @@ import type { AdTile } from "@/lib/card-ads";
 import { goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
 import { useMarket } from "./ClientPrefs";
+import { GUTTER_ADS_ON } from "./GutterAds";
 import { ADS_ON } from "@/lib/traffic-gate";
 
 export const PHONE_TCG_ON = (true) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
@@ -39,32 +40,50 @@ export function phoneTcgTiles(tiles: AdTile[]): AdTile[] {
   return t.length >= 2 ? t : [];
 }
 
-export function PhoneTcgAds({ page, allUrl }: { page: string; allUrl?: string }) {
-  const tiles = phoneTcgTiles(useContext(Ctx));
+/** Whose page a mount is on (owner, 2026-12-27: "smarter ad placements"): that set's own products lead, the popular ones fill the row up, and
+ *  the headline names the set once ABOUT_MIN of the tiles really are from it. `skip`: the product the page is already about. */
+export type AdAbout = { id: number; name: string; skip?: number };
+export const ABOUT_MIN = 3;
+export function aboutTiles(popular: AdTile[], own: AdTile[] = [], about?: AdAbout | null): AdTile[] {
+  if (!about) return popular;
+  const lead = own.filter((t) => t.setId === about.id);
+  return [...lead, ...popular.filter((t) => !lead.some((x) => x.id === t.id))].filter((t) => t.id !== about.skip);
+}
+export function phoneTcgHeadline(tiles: AdTile[], about?: AdAbout | null): string {
+  return about && tiles.filter((t) => t.setId === about.id).length >= ABOUT_MIN ? about.name : "Popular sealed";
+}
+
+/** Hidden only where another TCGplayer block really shows. The rails and the phone top strip went off on 21 Dec 2026 but this one still gave
+ *  way to both, so phones and wide windows had no in-page ad at all (found 2026-12-27). Literals, so Tailwind's scanner sees the classes. */
+export const phoneTcgHide = (): string => (GUTTER_ADS_ON ? "min-[1440px]:hidden" : "");
+
+export function PhoneTcgAds({ page, allUrl, own, about, className = "" }: { page: string; allUrl?: string; own?: AdTile[]; about?: AdAbout | null; className?: string }) {
+  const tiles = phoneTcgTiles(aboutTiles(useContext(Ctx), own, about));
+  const headline = phoneTcgHeadline(tiles, about);
   const [narrow, setNarrow] = useState<boolean | null>(null);
   const { market } = useMarket();
   useEffect(() => {
     if (document.documentElement.matches(".capacitor-native")) return setNarrow(false);
     const mq = window.matchMedia(`(min-width: ${PHONE_TCG_UNTIL}px)`);
-    const update = () => setNarrow(!mq.matches);
+    const update = () => setNarrow(!GUTTER_ADS_ON || !mq.matches);
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
   if (!PHONE_TCG_ON || tiles.length === 0 || narrow === false) return null;
-  const box = "phone-tcg-ads min-[1440px]:hidden";
+  const box = `phone-tcg-ads ${phoneTcgHide()} ${className}`;
   if (narrow === null) return <div className={box} style={{ height: PHONE_TCG_H }} aria-hidden="true" />;
   const us = market === "US";
   const price = (t: AdTile) => (us ? money(t.cents, t.currency) : `US${money(t.cents, t.currency)}`);
   return (
-    <aside data-ad="phone-tcg" aria-label="Ad: popular sealed on TCGplayer" className={`${box} flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface p-3`} style={{ height: PHONE_TCG_H }}>
+    <aside data-ad="phone-tcg" aria-label={`Ad: ${headline} on TCGplayer`} className={`${box} flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface p-3`} style={{ height: PHONE_TCG_H }}>
       <div className="flex h-10 shrink-0 items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="flex items-center gap-1.5">
             <span className="text-[10px] leading-3 text-muted">Ad</span>
-            <span className="text-sm font-bold tracking-tight text-ink">Popular sealed on TCGplayer</span>
+            <span className="min-w-0 truncate text-sm font-bold tracking-tight text-ink">{headline} on TCGplayer</span>
           </p>
-          <p className="truncate text-[11px] text-muted">Most popular first · TCGplayer prices{us ? "" : " in US$"}</p>
+          <p className="truncate text-[11px] text-muted">{headline === "Popular sealed" ? "Most popular first" : "This set first"} · TCGplayer prices{us ? "" : " in US$"}</p>
         </div>
         {allUrl && (
           <a href={goHref({ url: allUrl, source: "tcgplayer", market: "US" }, undefined, `${page}-phone-tcg-all`)} rel="sponsored nofollow noopener" target="_blank" className="shrink-0 whitespace-nowrap rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-ink hover:border-ink/40">

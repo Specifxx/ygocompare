@@ -255,6 +255,8 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             />
             <DiscordCta href={SITE.discordInvite} className="mt-4" />
           </section>
+          {/* The page's one ad block, right after the prices (2026-12-27: it sat at the very end, where few got to); never above them or beside a buy button. */}
+          <InlineAds ads={pageAds({ setId: p.setId, kind: p.kind, exclude: p.id, fill: true, limit: 10 })} search={adSearch(set?.name, set)} page="card" about={set ? { id: set.id, name: set.name, skip: p.id } : null} />
           <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_CARD} />
           <section id="history" className="card scroll-mt-16 p-4 sm:p-5">
             <h2 className="mb-3 font-display text-lg font-bold tracking-tight">Price history</h2>
@@ -276,8 +278,6 @@ export default function CardPage({ params }: { params: { slug: string } }) {
       )}
       {/* The page's one ad block (owner, 2026-11-13): native and horizontal, below the price table and everything else; never beside a buy button. */}
       <CardStickyBuyBar offers={e.offers} productId={p.id} />
-      {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds ads={pageAds({ setId: p.setId, kind: p.kind, exclude: p.id, fill: true, limit: 10 })} search={adSearch(set?.name, set)} page="card" />
     </article>
   );
 }
