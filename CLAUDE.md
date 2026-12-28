@@ -21,6 +21,11 @@ Game-specific facts still live in `src/site.config.ts` and `src/content/`.
   (`tests/sealed-only.test.ts`). The ops monitor checks one old card URL redirects.
 - A set page exists only for a set with sealed product (`sealedSets()`); others 301 to `/sealed`.
 
+## Hidden from Google only (owner, 2026-12-28, "one site per game"; DECISIONS.md)
+
+`lib/google-site.ts` `HIDDEN_FROM_GOOGLE`: every page says noindex to Google by name; Bing, ChatGPT and the rest keep them all. TCG Prices
+shows Google Yu-Gi-Oh!. Never a header, robots.txt or a noindex for every engine, and never a `googleBot: index` on one page.
+
 ## Deploys are gated — do not add `[deploy]` to commit subjects
 
 **One production build per 12 hours, and production only (owner, 2026-11-02: Vercel spend capped at $5–6 a
