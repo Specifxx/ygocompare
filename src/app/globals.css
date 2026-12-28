@@ -2031,3 +2031,18 @@ html[data-wall="list"] .wall .pc-per { margin-left: .35rem; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .qb-photo:not(img) { background: none; }
 /* stage:end */
+
+/* A row of pills wider than the screen ends in a "More" button that opens all of it (components/MoreRow.tsx, 2026-12-28). */
+.more-row { display: flex; align-items: flex-end; gap: .5rem; min-width: 0; }
+.more-row > :first-child { flex: 1 1 0; min-width: 0; }
+.more-btn { flex: none; display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; padding: 0 .75rem 0 .875rem; border-radius: 999px; border: 0; background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.more-btn svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.more-row[data-fit="fit"]:not([data-open]) > .more-btn { display: none; }
+@media (min-width: 1024px) { .more-row:not([data-fit="over"]) { display: contents; } .more-row:not([data-fit="over"]) > .more-btn { display: none; } }
+@media (max-width: 1023.98px) { .more-row:not([data-fit="fit"]) > :first-child { margin-right: 0 !important; padding-right: .75rem !important; } }
+.more-row[data-open] { display: block; }
+.more-row[data-open] > :first-child { flex-wrap: wrap; overflow: visible; margin-inline: 0 !important; padding-inline: 0 !important; -webkit-mask-image: none !important; mask-image: none !important; }
+.more-row[data-open] > .more-btn { margin-top: .625rem; }
+.more-row[data-open] > .more-btn svg { transform: rotate(180deg); }
+/* The list's filters, once "Filters" is pressed: all of them in view, not in a row that runs off the side (2026-12-28). */
+@media (max-width: 1023.98px) { .lc-chips { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; -webkit-mask-image: none; mask-image: none; } }
