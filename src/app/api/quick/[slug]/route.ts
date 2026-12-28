@@ -11,7 +11,8 @@ import { isPreorder } from "@/lib/preorders";
 import { productOffers } from "@/lib/stock-words";
 import { shippedOffers } from "@/lib/store-shipping";
 import { shortName } from "@/lib/names";
-import { adSearch, cardAds } from "@/lib/card-ads";
+import { adSearch, quickViewAds } from "@/lib/card-ads";
+import { ebayQueryOf } from "@/lib/lines";
 import { amazonSearchUrls } from "@/lib/affiliate";
 import { amazonCarries, amazonCells } from "@/lib/amazon-live";
 import { SITE } from "@/site.config";
@@ -36,7 +37,7 @@ export function GET(_req: Request, { params }: { params: { slug: string } }) {
       fx: meta()?.fx ?? { USD: 1 },
       // When the prices were last checked (Meta.updatedAt): the quick view's rows show "In stock as of …" from it (BUG-08).
       checkedAt: meta()?.updatedAt ?? null,
-      // The price history chart at the top of the panel (2026-11-17): the card page's own series.
+      // The price history chart above the rows: the card page's own series.
       history: historyOf(p),
       // The chart's local line (cheapest store price per market) and its right edge (2026-11-19).
       lows: storeLowsOf(p),
@@ -46,9 +47,10 @@ export function GET(_req: Request, { params }: { params: { slug: string } }) {
       name: shortName(p.name),
       sub: [set?.name, p.number].filter(Boolean).join(" · "),
       img: p.image ? imageAt(p.image, "400w") : null,
-      // The same small eBay + TCGplayer pair the card page shows under its price (owner, 2026-11-03: the ads live on card pages and in the quick view, nowhere else).
-      ads: cardAds({ setId: p.setId, kind: p.kind, exclude: p.id, fill: true, limit: 6 }),
-      adSearch: adSearch(setById(p.setId)?.name, setById(p.setId)),
+      // The eBay and TCGplayer listings at the top of the quick view (owner, 2026-12-28): this product's own first, then its set's.
+      ads: quickViewAds(p),
+      // "Search eBay" looks for this product; TCGplayer's "See all" opens its set.
+      adSearch: { ...adSearch(setById(p.setId)?.name, setById(p.setId)), ebayQuery: `${ebayQueryOf(set)} ${shortName(p.name)}`.trim() },
     },
     { headers: { "Cache-Control": "public, s-maxage=21600, stale-while-revalidate=86400" } },
   );

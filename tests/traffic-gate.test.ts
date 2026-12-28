@@ -35,5 +35,6 @@ test("a page carries ad tiles only while the gate is open: they were 37 to 50 KB
   assert.deepEqual(pageAds({ limit: 10 }), ADS_ON ? cardAds({ limit: 10 }) : none);
   assert.deepEqual(pageRailAds(14), ADS_ON ? sealedRailAds(14) : none);
   for (const f of files("src/app").filter((x) => /(page|layout)\.tsx$/.test(x))) assert.doesNotMatch(readFileSync(f, "utf8"), /\b(cardAds|sealedRailAds)\(/, `${f} hands its blocks pageAds()`);
-  assert.match(readFileSync("src/app/api/quick/[slug]/route.ts", "utf8"), /ads: cardAds\(/, "the quick view's own eBay tiles are not switched");
+  assert.match(readFileSync("src/app/api/quick/[slug]/route.ts", "utf8"), /ads: quickViewAds\(/, "the quick view's own eBay tiles are not switched");
+  assert.doesNotMatch(readFileSync("src/lib/card-ads.ts", "utf8").match(/export function quickViewAds[\s\S]*?\n}/)![0], /ADS_ON|pageAds/, "nor inside quickViewAds()");
 });
