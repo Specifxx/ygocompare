@@ -75,12 +75,10 @@ test("the slides sell the free account: no price, no Premium, nothing the copy r
     assert.doesNotMatch(c, /premium|\$|€|£|\d+%/i, c);
   }
   assert.match(src, /prefers-reduced-motion/);
-  // The home banner takes the giveaway banner's place, it doesn't add one.
-  for (const f of ["src/app/page.tsx"]) {
-    const page = read(f);
-    assert.match(page, /<SignInSlides surface="home" variant="banner" fallback=\{<GiveawayHomeBanner \/>\} \/>/, f);
-    assert.equal((page.match(/<GiveawayHomeBanner/g) ?? []).length, 1, f);
-  }
+  // The home page's giveaway is one small sign in the hero (owner, 2026-12-28): no banner of either kind.
+  const page = read("src/app/page.tsx");
+  assert.match(page, /sign=\{<GiveawaySign \/>\}/);
+  assert.doesNotMatch(page, /SignInSlides|GiveawayHomeBanner/);
 });
 
 test("every sign-in carries the prompt that led to it, and is counted once", () => {

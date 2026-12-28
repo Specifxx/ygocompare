@@ -7,6 +7,8 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
+// The home page's ads (components/HomeAdsKit.tsx).
+import "@/components/home-ads.css";
 import "@/components/plans/plans.css";
 import "@/components/plans/member.css";
 // The cart list's styles (components/cart): imported here, never from a component, so node tests can load them.
@@ -39,6 +41,7 @@ import { ShareArrival } from "@/components/ShareArrival";
 import { DockAds } from "@/components/DockAds";
 import { GutterAds } from "@/components/GutterAds";
 import { SITE_TAKEOVER_ON, SiteTakeover } from "@/components/SiteTakeover";
+import { SuggestedForYou } from "@/components/SuggestedForYou";
 import { PhoneTcgProvider } from "@/components/PhoneTcgAds";
 import { adSearch, pageAds, pageRailAds } from "@/lib/card-ads";
 import { HeavyPopups } from "@/components/heavy/HeavyAds";
@@ -133,6 +136,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
           {/* The takeover pop-up (owner, 2026-12-16; back with the site 2026-12-18): browser only, never Premium (SiteTakeover.tsx). */}
           <SiteTakeover sealed={railTiles.tcgplayer} tcgAll={adSearch().tcgplayerUrl} />
+          {/* "Suggested for you" (owner, 2026-12-28): browser only, never Premium, behind the traffic gate (lib/suggest-panel.ts). */}
+          <SuggestedForYou />
           <QuickView />
           {/* Rate us (owner, 2026-11-03): the corner card, asking only after real use; RiftCompare keeps the ratings. */}
           <RateCard />

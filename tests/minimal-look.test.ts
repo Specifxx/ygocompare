@@ -21,11 +21,6 @@ import { Fold, Folds } from "../src/components/Fold";
 import { Tabs } from "../src/components/Tabs";
 import { DealGrid, TileGrid } from "../src/components/ProductTile";
 import { Hero, HeroPill, WaysIn, riseAt } from "../src/components/home/Hero";
-import { GOLD_TOOLS } from "../src/lib/plans";
-
-// The look inside Premium shows the first tool with rows today, so its heading is a tool's name that can change from one day to the next.
-const LOOK_INSIDE = "the look inside Premium";
-const outline = (h: string) => (GOLD_TOOLS.some((t) => t.name === h) ? LOOK_INSIDE : h);
 
 (globalThis as unknown as { React: typeof React }).React = React;
 
@@ -108,7 +103,10 @@ test("the hero: a section of words, a pill, a search and ways in; server markup,
   assert.equal(render(React.createElement(HeroPill, null, "United States")), '<p class="hero-pill rise">United States</p>');
   const hero = src("components/home/Hero.tsx");
   assert.doesNotMatch(hero, /^"use client"/, "a server component");
-  assert.doesNotMatch(code(hero), /ProductTile|<img|<canvas|useEffect|useState/, "never a product, a photo, a canvas or a script");
+  assert.doesNotMatch(code(hero), /ProductTile|<canvas|useEffect|useState/, "never a product, a canvas or a script");
+  // Its only photos are the cards falling behind the words (owner, 2026-12-28): decoration, no link, no words.
+  assert.equal(count(code(hero), /<img/g), 2);
+  assert.equal(count(code(hero), /<img[^>]*alt="" aria-hidden="true"/g), 2);
   // The full-screen hero (owner, 2026-12-25): it fills the window, its light is gradients only, and reduced motion stops all of it.
   const show = css.slice(css.indexOf("/* show:start"), css.indexOf("/* show:end"));
   assert.match(show, /\.hero-full \{[^}]*min-height: [^;]*100svh/);
@@ -159,17 +157,17 @@ test("Fold: reading matter stays in the HTML as a closed <details>, its heading 
   assert.doesNotMatch(src("components/Fold.tsx"), /^"use client"|useState|onClick/m, "a native <details>: no script");
 });
 
-test("the home page in order: hero, the one shelf, the guides (owner, 2026-12-20), one ad block (mid-page, owner 2026-11-25), the sets, the questions; nothing the owner cut", () => {
+test("the home page in order: hero, the ads and what is moving (2026-12-28), the one shelf, the guides (owner, 2026-12-20), one ad block (mid-page, owner 2026-11-25), the sets, the questions; nothing the owner cut", () => {
   const page = src("app/page.tsx");
-  const order = ["<Hero hand=", "</Hero>", "<Tabs tabs={shelfTabs}", 'title="Guides"', "<InlineAds", 'title="Latest sets"', "Frequently asked questions"];
+  const order = ["<Hero ", "</Hero>", "<BrowseAds", "<HomeMoving", "<Tabs tabs={shelfTabs}", 'title="Guides"', "<InlineAds", 'title="Latest sets"', "Frequently asked questions"];
   let at = -1;
   for (const k of order) {
     const i = page.indexOf(k, at + 1);
     assert.ok(i > at, `${k} comes next`);
     at = i;
   }
-  const hero = code(page.slice(page.indexOf("<Hero hand="), page.indexOf("</Hero>")));
-  assert.doesNotMatch(hero, /ProductTile|TileGrid|DealGrid|SealedShelf|HeroCards|<img|InlineAds|EbayCallout|AdSlot/, "words, a search and ways in: no product and no ad in the hero");
+  const hero = code(page.slice(page.indexOf("<Hero "), page.indexOf("</Hero>")));
+  assert.doesNotMatch(hero, /ProductTile|TileGrid|DealGrid|SealedShelf|HeroCards|<img|InlineAds|EbayCallout|AdSlot/, "words, a search and ways in: no product grid in the hero (its one ad is HeroAd, tests/home-ads.test.ts)");
   assert.match(hero, /<h1 className="hero-h1 rise-solid">\s*<span className="text-brand">\{SITE\.gameShort\}<\/span> Booster Box Prices\s*<\/h1>/, "the same headline");
   assert.match(hero, /<SearchBox big \/>/);
   assert.match(hero, /<MarketChooser /);
@@ -205,19 +203,22 @@ test("the home page as a crawler reads it: one h1, every shelf list and the guid
   for (const w of ways) assert.match(w, /^\/(sealed\/[a-z-]+|preorders|tools\/deal-finder|sets)$/, w);
   for (const w of ["/preorders", "/tools/deal-finder", "/sets"]) assert.ok(ways.includes(w), `${w} is a way in`);
   // The shelf: every list's products are in the HTML whichever tab is chosen.
-  const tabs = [...html.matchAll(/role="tab"[^>]*>([^<]+)/g)].map((m) => m[1]);
+  const shelf = html.slice(html.indexOf("home-shelf"), html.indexOf(">Guides</h2>"));
+  const tabs = [...shelf.matchAll(/role="tab"[^>]*>([^<]+)/g)].map((m) => m[1]);
   assert.deepEqual(tabs.slice(0, 2), ["Most popular", "Booster boxes"], "Most popular first (owner, 2026-11-20)");
-  const panels = html.split('role="tabpanel"').slice(1);
+  const panels = shelf.split('role="tabpanel"').slice(1);
   assert.equal(panels.length, tabs.length);
-  assert.equal(count(html, /role="tabpanel"[^>]* hidden=""/g), tabs.length - 1, "the lists not chosen are hidden, not absent");
+  assert.equal(count(shelf, /role="tabpanel"[^>]* hidden=""/g), tabs.length - 1, "the lists not chosen are hidden, not absent");
   for (const [i, p] of panels.entries()) assert.ok(count(p, /href="\/card\/[a-z0-9-]+"/g) >= 1, `the "${tabs[i]}" list is in the HTML`);
-  // Every product on the page is the minimal card, a link the quick view can open; the rows of the look inside Premium are plain links.
-  const peek = html.slice(html.indexOf('id="pl-peek-h"'), html.indexOf(">Guides</h2>"));
-  assert.equal(count(html.replace(peek, ""), /href="\/card\/[a-z0-9-]+"/g), count(html, /class="group pc-link"/g) + count(html, /class="show-card"/g));
-  assert.equal(count(html, /class="group pc-link"/g) + count(html, /class="show-card"/g), count(html, /data-qv="[a-z0-9-]+"/g));
-  // The outline: the shelf, the look inside Premium, the guides, the sets and the questions, by their own headings.
-  const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1])).map(outline);
-  assert.deepEqual(h2.slice(0, 4), [`${SITE.gameShort} booster boxes and sealed`, LOOK_INSIDE, "Guides", "Latest sets"]);
+  // Every product on the page is the minimal card, a link the quick view can open; the moving section's rows open it too.
+  const moving = html.slice(html.indexOf("data-home-moving"), html.indexOf("home-shelf"));
+  const rest = html.replace(moving, "");
+  assert.equal(count(rest, /href="\/card\/[a-z0-9-]+"/g), count(rest, /class="group pc-link"/g) + count(rest, /class="show-card"/g));
+  assert.equal(count(rest, /class="group pc-link"/g) + count(rest, /class="show-card"/g), count(rest, /data-qv="[a-z0-9-]+"/g));
+  assert.equal(count(moving, /href="\/card\/[a-z0-9-]+"/g), count(moving, /data-qv="[a-z0-9-]+"/g));
+  // The outline: what is moving, the shelf, the guides, the sets and the questions, by their own headings.
+  const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
+  assert.deepEqual(h2.slice(0, 4), ["See what's moving before you buy", `${SITE.gameShort} booster boxes and sealed`, "Guides", "Latest sets"]);
   assert.equal(h2.at(-1), "Frequently asked questions");
   assert.ok(h2.length <= 6, `${h2.length} headings: a page of six blocks, not twenty`);
   // Four guides, each a link with its real product photos (content/blog/photos.ts), never a sale guide once its sale is over.
