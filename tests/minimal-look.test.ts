@@ -21,6 +21,11 @@ import { Fold, Folds } from "../src/components/Fold";
 import { Tabs } from "../src/components/Tabs";
 import { DealGrid, TileGrid } from "../src/components/ProductTile";
 import { Hero, HeroPill, WaysIn, riseAt } from "../src/components/home/Hero";
+import { GOLD_TOOLS } from "../src/lib/plans";
+
+// The look inside Premium shows the first tool with rows today, so its heading is a tool's name that can change from one day to the next.
+const LOOK_INSIDE = "the look inside Premium";
+const outline = (h: string) => (GOLD_TOOLS.some((t) => t.name === h) ? LOOK_INSIDE : h);
 
 (globalThis as unknown as { React: typeof React }).React = React;
 
@@ -211,8 +216,8 @@ test("the home page as a crawler reads it: one h1, every shelf list and the guid
   assert.equal(count(html.replace(peek, ""), /href="\/card\/[a-z0-9-]+"/g), count(html, /class="group pc-link"/g) + count(html, /class="show-card"/g));
   assert.equal(count(html, /class="group pc-link"/g) + count(html, /class="show-card"/g), count(html, /data-qv="[a-z0-9-]+"/g));
   // The outline: the shelf, the look inside Premium, the guides, the sets and the questions, by their own headings.
-  const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
-  assert.deepEqual(h2.slice(0, 4), [`${SITE.gameShort} booster boxes and sealed`, "See what’s moving before you buy", "Guides", "Latest sets"]);
+  const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1])).map(outline);
+  assert.deepEqual(h2.slice(0, 4), [`${SITE.gameShort} booster boxes and sealed`, LOOK_INSIDE, "Guides", "Latest sets"]);
   assert.equal(h2.at(-1), "Frequently asked questions");
   assert.ok(h2.length <= 6, `${h2.length} headings: a page of six blocks, not twenty`);
   // Four guides, each a link with its real product photos (content/blog/photos.ts), never a sale guide once its sale is over.
