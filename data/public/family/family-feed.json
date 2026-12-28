@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-28T16:39:18.440Z",
+ "generatedAt": "2026-12-28T22:52:43.658Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -61,7 +61,7 @@
    "currency": "USD",
    "store": "Skybox Collectibles",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/736402_200w.jpg",
-   "refCents": 7572,
+   "refCents": 7555,
    "refLabel": "TCGplayer market price",
    "savingPct": 21
   },
