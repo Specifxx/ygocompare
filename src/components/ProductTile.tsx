@@ -69,7 +69,7 @@ export function TileGrid({ items, roomy = false }: { items: Product[]; roomy?: b
   );
 }
 
-/** The home page's deals: one card a product, the store's price against TCGplayer's market price. */
+/** Deals (the home page's until 2026-12-28): one card a product, the store's price against TCGplayer's market price. */
 export function DealGrid({ items }: { items: Deal[] }) {
   return (
     <div className="pc-grid pc-grid-4">

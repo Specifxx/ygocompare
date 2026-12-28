@@ -1,13 +1,11 @@
-import { HomePeek } from "@/components/plans/HomePeek";
-import { GiveawayHomeBanner } from "@/components/giveaway/GiveawayHomeBanner";
-import { SignInSlides } from "@/components/account/SignInSlides";
+import { GiveawaySign } from "@/components/giveaway/GiveawaySign";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { SearchBox } from "@/components/SearchBox";
 import { MarketChooser } from "@/components/ClientPrefs";
 import { ChristmasGifts } from "@/components/ChristmasGifts";
-import { DealGrid, TileGrid } from "@/components/ProductTile";
-import { deals, latestReleasedSet, meta, products, refCents, setById, worthFeaturing } from "@/lib/data";
+import { TileGrid } from "@/components/ProductTile";
+import { latestReleasedSet, meta, products, refCents, setById, worthFeaturing } from "@/lib/data";
 import { ago, money } from "@/lib/format";
 import { homePosts } from "@/lib/posts";
 import { JsonLd } from "@/components/JsonLd";
@@ -25,14 +23,18 @@ import { heroItem, sealedHero } from "@/lib/sealed-hero";
 import { SealedShelf } from "@/components/home/SealedShelf";
 import { Hero, HeroPill, riseAt, WaysIn, type Way, type WayShape } from "@/components/home/Hero";
 import { HeroHand } from "@/components/home/HeroHand";
-import { heroHand } from "@/lib/hero-hand";
+import { heroHand, heroRain } from "@/lib/hero-hand";
+import { HERO_CARDS } from "@/content/hero-cards";
+import { BrowseAds, HeroAd } from "@/components/HomeAds";
+import { homeAdsForPage } from "@/lib/home-ad-tiles";
+import { HomeMoving } from "@/components/home/HomeMoving";
 import { Tabs, type Tab } from "@/components/Tabs";
 import { BlogThumb } from "@/components/BlogThumb";
 import { InlineAds } from "@/components/InlineAds";
 import { inlineReady } from "@/lib/inline-ads";
 import { Section } from "@/components/Section";
 import { adSearch, pageAds } from "@/lib/card-ads";
-import { rankBy, rankProducts } from "@/lib/home-demand";
+import { rankProducts } from "@/lib/home-demand";
 import { AnswerLine } from "@/components/AnswerLine";
 import { homeLine } from "@/lib/home-line";
 
@@ -72,8 +74,10 @@ const shortDate = (iso: string | null) => (iso ? new Date(`${iso}T00:00:00Z`).to
 
 /**
  * The home page, the minimal look (owner, 2026-11-13: "we're making things too complicated … get rid of the products on the hero
- * … cull the features that we show"; DECISIONS.md). Six blocks and no more: the full-screen hero (words, the search, the markets,
- * the most-opened products as a hand of cards since 2026-12-25, six ways in), ONE shelf with its lists behind tabs (the newest booster boxes, the pre-orders, today's deals), four guides
+ * … cull the features that we show"; DECISIONS.md). The full-screen hero (words, the search, the markets,
+ * the most-opened products as a hand of cards since 2026-12-25, six ways in), cards falling
+ * through its light since 2026-12-28), the two browse ads, ONE section of moving prices (HomeMoving, in place of the Deals tab, the Premium
+ * look and the giveaway band), ONE shelf with its lists behind tabs (the newest booster boxes, the pre-orders), four guides
  * (since 2026-12-20), the page's one ad block, the latest sets and the questions. What left the page is one click away in the
  * header's menus and the footer: the creators bubble, the trending chips, the featured boxes in the hero, the sale links (the
  * strip under the header has them) and the reviews row (the footer's "Rate us").
@@ -98,20 +102,13 @@ export default function Home() {
   const hubs = sealedHubs();
   // The shelf's market-priced lists (lib/sealed-hero.ts): the newest boxes, then each set on pre-order.
   const hero = sealedHero();
-  // Today's deals, one card a product (a product two stores discount keeps its bigger saving).
-  const dealt = new Set<number>();
-  // Most likely to earn first (owner, 2026-11-18; lib/home-rank.ts), the saving order breaking ties.
-  const topDeals = rankBy(
-    deals(24)
-      .filter((d) => !dealt.has(d.p.id) && dealt.add(d.p.id)),
-    (d) => d.p,
-  ).slice(0, 8);
   const storeCount = SITE.stores.length;
   const line = homeLine();
   // The hero's one pill: the Christmas gift guide in its season (owner, 2026-11-12), else the release on pre-order.
   const xmas = seasonMarkupLive("christmas");
   const preorder = openPreorder();
   const ads = pageAds({ limit: 10 });
+  const homeAds = homeAdsForPage();
   const faqs = [
     { q: `What is ${SITE.name}?`, a: `${SITE.name} is a free ${SITE.game} sealed price comparison site. It compares prices for every ${SITE.gameShort} booster box, pack, tin, structure deck and collection across TCGplayer, eBay, Amazon and ${storeCount} online game stores in the US, UK, Canada and Australia, and updates them every day.` },
     { q: `Where is the cheapest place to buy a ${SITE.gameShort} booster box?`, a: `It changes box by box. Search a set on ${SITE.name} to see every store's price for its booster box, cheapest in-stock first, in your own currency, with a direct link to buy.` },
@@ -190,18 +187,6 @@ export default function Home() {
           },
         ]
       : []),
-    ...(topDeals.length
-      ? [
-          {
-            label: "Deals",
-            panel: (
-              <Shelf heading="Today's top deals" note="In-stock listings below TCGplayer market, refreshed daily." links={[{ href: "/tools/deal-finder", label: "Browse all deals" }]}>
-                <DealGrid items={topDeals} />
-              </Shelf>
-            ),
-          },
-        ]
-      : []),
     // The newest set has its own list only when it adds a product the first list does not already show.
     ...(latest && chase.some((p) => !onShelf.has(p.id))
       ? [
@@ -228,7 +213,7 @@ export default function Home() {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
 
       {/* The hero: one full screen (owner, 2026-12-25): the words and the search, then real products fanned out by the scroll. */}
-      <Hero hand={<HeroHand items={heroHand(inDemand)} />} ways={<WaysIn links={ways} label={`Popular ${SITE.gameShort} pages`} />}>
+      <Hero sign={<GiveawaySign />} art={heroRain(HERO_CARDS, inDemand)} ad={<HeroAd data={homeAds} />} hand={<HeroHand items={heroHand(inDemand)} />} ways={<WaysIn links={ways} label={`Popular ${SITE.gameShort} pages`} />}>
         {/* The one small line above the headline. */}
         {xmas ? (
           <div className="rise hero-gift">
@@ -284,20 +269,19 @@ export default function Home() {
           )}
         </p>
       </Hero>
-      {/* The giveaway, while it is open (owner, 2026-11-22: "feature it on our homepage"). */}
-      <div className="page home-give">
-        <SignInSlides surface="home" variant="banner" fallback={<GiveawayHomeBanner />} />
-      </div>
+      {/* Two wide browse ads right under the hero (owner, 2026-12-28: "the ad positions to the very, very top"); nothing while the traffic
+          gate keeps the ads off. */}
+      <BrowseAds data={homeAds} />
 
+      {/* One section of moving prices in place of the deals and the Premium look (owner, 2026-12-28: "have all of that inside the see
+          what's moving before you buy"). */}
+      <HomeMoving className="mt-10 sm:mt-16" />
 
       {shelfTabs.length > 0 && (
-        <Section title={`${SITE.gameShort} booster boxes and sealed`} className="home-shelf reveal mt-8 sm:mt-12">
+        <Section title={`${SITE.gameShort} booster boxes and sealed`} className="home-shelf reveal mt-10 sm:mt-16">
           <Tabs tabs={shelfTabs} label={`${SITE.gameShort} sealed products`} />
         </Section>
       )}
-
-      {/* The look inside Premium (owner, 2026-12-25: "premium features … locked behind an opacity screen"), after the first products. */}
-      <div className="mt-10 sm:mt-16"><HomePeek /></div>
 
       {/* Guides right after the products, on phones too (owner, 2026-12-20: "blogs and guides are our biggest lever to get visitors"), each
           with its real product photos. One sideways row on a phone. Until then they were folded near the foot of the page. */}
