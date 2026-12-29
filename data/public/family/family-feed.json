@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-29T20:24:06.980Z",
+ "generatedAt": "2026-12-29T23:55:58.582Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -69,20 +69,6 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Rarity Collection 5 Booster Box",
-   "url": "https://ygocompare.com/card/rarity-collection-5-booster-box",
-   "cents": 8999,
-   "currency": "USD",
-   "store": "Mystic TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/668522_200w.jpg",
-   "refCents": 10474,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 14
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
    "title": "THE CHRONICLES DECK: The Fallen & the Virtuous (All-Foil Edition) Deck Display",
    "url": "https://ygocompare.com/card/the-chronicles-deck-the-fallen-and-the-virtuous-all-foil-edition-deck-display",
    "cents": 12999,
@@ -92,6 +78,20 @@
    "refCents": 15125,
    "refLabel": "TCGplayer market price",
    "savingPct": 14
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Magnificent Maestros Display",
+   "url": "https://ygocompare.com/card/magnificent-maestros-display",
+   "cents": 12999,
+   "currency": "USD",
+   "store": "Collector Store LLC",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/711214_200w.jpg",
+   "refCents": 14897,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 13
   },
   {
    "kind": "preorder",
