@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2026-12-29T07:12:04.556Z",
+ "generatedAt": "2026-12-29T15:09:54.838Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -69,15 +69,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "25th Anniversary Tin: Dueling Heroes Case",
-   "url": "https://ygocompare.com/card/25th-anniversary-tin-dueling-heroes-case",
-   "cents": 11999,
+   "title": "Rarity Collection 5 Booster Box",
+   "url": "https://ygocompare.com/card/rarity-collection-5-booster-box",
+   "cents": 8999,
    "currency": "USD",
-   "store": "Paragon City Games",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/493309_200w.jpg",
-   "refCents": 15153,
+   "store": "Mystic TCG",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/668522_200w.jpg",
+   "refCents": 10494,
    "refLabel": "TCGplayer market price",
-   "savingPct": 21
+   "savingPct": 14
   },
   {
    "kind": "deal",
