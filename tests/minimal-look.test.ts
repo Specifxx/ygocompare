@@ -219,9 +219,9 @@ test("the home page as a crawler reads it: one h1, every shelf list and the guid
   assert.equal(count(moving, /href="\/card\/[a-z0-9-]+"/g), count(moving, /data-qv="[a-z0-9-]+"/g));
   // The outline: what is moving, the shelf, the guides, the sets and the questions, by their own headings.
   const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
-  // What the site does, shown while the page scrolls, leads (owner, 2026-12-29; price-story.test.ts).
-  assert.deepEqual(h2.slice(0, 5), ["One search. Every store. Cheapest first.", "See what's moving before you buy", `${SITE.gameShort} booster boxes and sealed`, "Guides", "Latest sets"]);
-  assert.equal(h2.at(-1), "Frequently asked questions");
+  // What the site does, shown while the page scrolls, comes after all of it (owner, 2026-12-29; home-story-place.test.ts).
+  assert.deepEqual(h2.slice(0, 4), ["See what's moving before you buy", `${SITE.gameShort} booster boxes and sealed`, "Guides", "Latest sets"]);
+  assert.deepEqual(h2.slice(-2), ["One search. Every store. Cheapest first.", "Frequently asked questions"]);
   assert.ok(h2.length <= 6, `${h2.length} headings: a page of six blocks, not twenty`);
   // Four guides, each a link with its real product photos (content/blog/photos.ts), never a sale guide once its sale is over.
   const guides = html.slice(html.indexOf(">Guides</h2>"), html.indexOf(">Latest sets</h2>"));
