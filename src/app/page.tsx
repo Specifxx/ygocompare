@@ -1,4 +1,5 @@
 import { GiveawaySign } from "@/components/giveaway/GiveawaySign";
+import { CompareTag } from "@/components/home/CompareTag";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { SearchBox } from "@/components/SearchBox";
@@ -228,6 +229,7 @@ export default function Home() {
             </HeroPill>
           )
         )}
+        <CompareTag>Price comparison site · {storeCount} stores</CompareTag>
         <h1 className="hero-h1 rise-solid">
           <span className="text-brand">{SITE.gameShort}</span> Booster Box Prices
         </h1>
