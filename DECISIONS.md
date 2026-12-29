@@ -4235,3 +4235,14 @@ what's moving before you buy". Ported from DexCompare; Gundam, Lorcana, YGO and 
   gradients stand in for them there; the falling cards, their blur-in and the scroll motion stay. A computer is unchanged.
 - Measured on a phone screen with a processor slowed four times: Gundam 13 to 60 frames a second at rest and 26 to 42 while scrolling the hero, Rift 10 to 60
   and 22 to 44. Never put a filter, mask or backdrop blur back on the stage under 1024px: `tests/hero-phone.test.ts`.
+
+## 2026-12-29 · The free price file holds independent stores' prices only (owner)
+
+Bill's yes to making the free price files shop prices only, as Dex, MTG and OP Compare did the same day. `/prices.json` used
+TCGplayer's price whenever it was the cheapest. People reuse this file on their own sites, and TCGplayer's prices are not ours to hand on.
+
+- The file now takes the cheapest in-stock independent store per market (`storeItems` in `lib/price-api.ts`). A product no store has in
+  stock in a market has no price there, and made-up alert items (launch boxes) are out: it lists real products only.
+- `/collection` and the profile read a new static `/collection-prices.json` with the prices our product pages show, so a member's total
+  does not change. It is for our own pages: not open to other origins and not advertised.
+- The alert feed is unchanged. `tests/price-api.test.ts` checks every price in the file against a store's own listing.
