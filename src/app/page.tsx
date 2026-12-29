@@ -278,9 +278,6 @@ export default function Home() {
           gate keeps the ads off. */}
       <BrowseAds data={homeAds} />
 
-      {/* What the site does, shown while the page scrolls (owner, 2026-12-29). */}
-      <HomeStory className="mt-10 sm:mt-16" />
-
       {/* One section of moving prices in place of the deals and the Premium look (owner, 2026-12-28: "have all of that inside the see
           what's moving before you buy"). */}
       <HomeMoving className="mt-10 sm:mt-16" />
@@ -330,6 +327,10 @@ export default function Home() {
           </ul>
         </Section>
       )}
+
+      {/* What the site does, shown while the page scrolls: after the ads, the prices and the guides, which stay the page's
+          main focus (owner, 2026-12-29). */}
+      <HomeStory className="mt-16 sm:mt-24" />
 
       <section className="mx-auto mt-16 max-w-3xl sm:mt-24" aria-labelledby="faq-h">
         <h2 id="faq-h" className="mb-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">
