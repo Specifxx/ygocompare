@@ -26,6 +26,7 @@ export const post: Post = {
 <p>Source: Konami's announcement as reported by <a href="https://icv2.com/articles/news/view/63153/new-yu-gi-oh-tcg-booster-set-revealed" rel="nofollow">ICv2</a>.</p>
 
 <h2>Buy now or wait?</h2>
+<p>How this year's boxes moved from pre-order to release is in <a href="/blog/when-do-yu-gi-oh-booster-boxes-get-cheaper">when Yu-Gi-Oh! boxes get cheaper</a>.</p>
 <ul>
 <li><b>Compare the pack price with the suggested US$4.49.</b> In the US, a store pack at or under that is ordinary retail. A box priced well above its packs added up at US$4.49 is a launch-week premium.</li>
 <li><b>Launch-week market prices are thin.</b> TCGplayer's market price in a set's first days rests on few sales, so trust the spread of store prices over a single number.</li>

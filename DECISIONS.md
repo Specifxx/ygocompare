@@ -4246,3 +4246,12 @@ TCGplayer's price whenever it was the cheapest. People reuse this file on their 
 - `/collection` and the profile read a new static `/collection-prices.json` with the prices our product pages show, so a member's total
   does not change. It is for our own pages: not open to other origins and not advertised.
 - The alert feed is unchanged. `tests/price-api.test.ts` checks every price in the file against a store's own listing.
+
+## 2026-12-29: the new-year guide, with blocks that move as you scroll (owner)
+
+Bill asked for new-year guides on every site with scroll animations on the posts themselves. Ours: `/blog/when-do-yu-gi-oh-booster-boxes-get-cheaper`. It asks one question our daily record can answer: when in its life is a box cheapest.
+
+- `lib/story.ts` + `styles/story.css`: a photo shelf, a timeline, bars and figures in plain HTML with CSS scroll timelines. No script; every word and
+  number is in the page with motion off; only transform and (on a computer) blur move, and reduced motion turns it off. `blog/[slug]/layout.tsx`
+  imports the stylesheet, because the tests render the page itself.
+- Prices in the text are dated figures from our own daily history, so the comparison stays true when prices move. No forecast.
