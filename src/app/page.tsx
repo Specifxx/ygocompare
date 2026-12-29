@@ -1,3 +1,5 @@
+import { heroTries, HomeStory } from "@/components/home/HomeStory";
+import { SearchTries } from "@/components/home/SearchTries";
 import { GiveawaySign } from "@/components/giveaway/GiveawaySign";
 import { CompareTag } from "@/components/home/CompareTag";
 import Link from "@/components/Link";
@@ -245,6 +247,7 @@ export default function Home() {
         </div>
         <div className="hero-search rise" style={riseAt(2)}>
           <SearchBox big />
+          <SearchTries words={heroTries()} />
         </div>
         <div className="rise hero-markets mt-6" style={riseAt(3)}>
           <MarketChooser className="justify-center" />
@@ -274,6 +277,9 @@ export default function Home() {
       {/* Two wide browse ads right under the hero (owner, 2026-12-28: "the ad positions to the very, very top"); nothing while the traffic
           gate keeps the ads off. */}
       <BrowseAds data={homeAds} />
+
+      {/* What the site does, shown while the page scrolls (owner, 2026-12-29). */}
+      <HomeStory className="mt-10 sm:mt-16" />
 
       {/* One section of moving prices in place of the deals and the Premium look (owner, 2026-12-28: "have all of that inside the see
           what's moving before you buy"). */}
