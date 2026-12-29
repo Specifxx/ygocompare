@@ -212,13 +212,15 @@ test("the home page as a crawler reads it: one h1, every shelf list and the guid
   for (const [i, p] of panels.entries()) assert.ok(count(p, /href="\/card\/[a-z0-9-]+"/g) >= 1, `the "${tabs[i]}" list is in the HTML`);
   // Every product on the page is the minimal card, a link the quick view can open; the moving section's rows open it too.
   const moving = html.slice(html.indexOf("data-home-moving"), html.indexOf("home-shelf"));
-  const rest = html.replace(moving, "");
+  // The scroll story's one link goes to its product's page, not the quick view (owner, 2026-12-29).
+  const rest = html.replace(moving, "").replace(/<section[^>]*class="ps[ "][\s\S]*?<\/section>/, "");
   assert.equal(count(rest, /href="\/card\/[a-z0-9-]+"/g), count(rest, /class="group pc-link"/g) + count(rest, /class="show-card"/g));
   assert.equal(count(rest, /class="group pc-link"/g) + count(rest, /class="show-card"/g), count(rest, /data-qv="[a-z0-9-]+"/g));
   assert.equal(count(moving, /href="\/card\/[a-z0-9-]+"/g), count(moving, /data-qv="[a-z0-9-]+"/g));
   // The outline: what is moving, the shelf, the guides, the sets and the questions, by their own headings.
   const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]));
-  assert.deepEqual(h2.slice(0, 4), ["See what's moving before you buy", `${SITE.gameShort} booster boxes and sealed`, "Guides", "Latest sets"]);
+  // What the site does, shown while the page scrolls, leads (owner, 2026-12-29; price-story.test.ts).
+  assert.deepEqual(h2.slice(0, 5), ["One search. Every store. Cheapest first.", "See what's moving before you buy", `${SITE.gameShort} booster boxes and sealed`, "Guides", "Latest sets"]);
   assert.equal(h2.at(-1), "Frequently asked questions");
   assert.ok(h2.length <= 6, `${h2.length} headings: a page of six blocks, not twenty`);
   // Four guides, each a link with its real product photos (content/blog/photos.ts), never a sale guide once its sale is over.
