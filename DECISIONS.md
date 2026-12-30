@@ -4418,3 +4418,9 @@ already have the ads we should probably put it on the sides."
 - **Item pages on computers:** a smaller photo, so TCGplayer's own listings under it are in the first screen.
 - Watch: people leaving after one page, and TCGplayer clicks per 100 visits, against 21-30 December. Undo: `GUTTER_ADS_ON` and `TITLE_ADS_ON`.
 - `tests/phone-tcg-ads.test.ts`.
+
+## 2026-12-30 · Our widgets' credit line is our name, nofollow
+
+Google counts a keyword-rich, followed link handed out inside a widget as link spam, and every snippet we gave away had one ("X price on
+YGO Compare"). The line under each widget now names only YGO Compare, with `rel="nofollow"`, and so does the store badge. It still brings readers; it no
+longer asks search engines for anything. Links worth having come from pages people quote, not from widgets.
