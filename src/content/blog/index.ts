@@ -12,4 +12,5 @@ import { post as rarityCollection5 } from "./rarity-collection-5";
 import { post as gloriousVictors } from "./glorious-victors";
 
 // Sealed only (2026-11-06): the posts that were card price tables are retired and 301 (next.config.js).
-export const POSTS: Post[] = [gloriousVictors, rarityCollection5, maestros, blackFriday, fakeCards, giftGuide, schedule, rarities, editions, cardValue, whereToBuy];
+import { post as whenCheaper } from "./when-boxes-get-cheaper";
+export const POSTS: Post[] = [whenCheaper, gloriousVictors, rarityCollection5, maestros, blackFriday, fakeCards, giftGuide, schedule, rarities, editions, cardValue, whereToBuy];
