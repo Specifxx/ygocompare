@@ -2,7 +2,6 @@ import Link from "@/components/Link";
 import { SITE } from "@/site.config";
 import { money, shortDate } from "@/lib/format";
 import type { Hub } from "@/lib/hubs";
-import { sourceNameServer } from "@/lib/sources";
 import type { Release } from "@/lib/type-list";
 
 /** Rows shown before "Show all": the releases a store still has. */
@@ -19,7 +18,7 @@ function Rows({ rows }: { rows: readonly Release[] }) {
         <tr key={r.href}>
           <td><Link className="link" href={r.href}>{r.name}</Link></td>
           <td>{shortDate(r.on)}{r.upcoming ? " (pre-order)" : ""}</td>
-          <td>{r.store ? <>{from(r, r.store.cents)}<span className="rel-at"> at {sourceNameServer(r.store)}</span></> : "—"}</td>
+          <td>{r.store ? <>{from(r, r.store.cents)}</> : "—"}</td>
           <td data-label="TCGplayer">{r.marketCents ? from(r, r.marketCents) : "—"}</td>
         </tr>
       ))}
