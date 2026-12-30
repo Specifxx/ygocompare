@@ -19,6 +19,8 @@ import { priceRows, totalCents } from "@/lib/price-rows";
 import { CardStickyBuyBar, CardTopBuy, CheckedAgo } from "@/components/CardBuy";
 import { EbayCallout } from "@/components/EbayCallout";
 import { PriceHistory } from "@/components/PriceHistory";
+import { windowPoints } from "@/lib/history-access";
+import { freeLows, recordedByMarket } from "@/lib/history-chart";
 import { TileGrid } from "@/components/ProductTile";
 import { JsonLd } from "@/components/JsonLd";
 import { AdSlot } from "@/components/AdSlot";
@@ -260,7 +262,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
           <AdSlot slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_CARD} />
           <section id="history" className="card scroll-mt-16 p-4 sm:p-5">
             <h2 className="mb-3 font-display text-lg font-bold tracking-tight">Price history</h2>
-            <PriceHistory tcg={series} lows={storeLowsOf(p)} fx={m?.fx} through={historyThrough()} days={365} />
+            <PriceHistory tcg={windowPoints(series, historyThrough())} lows={freeLows(storeLowsOf(p), historyThrough())} recorded={recordedByMarket(storeLowsOf(p), historyThrough())} src={`/api/price-history/${p.slug}`} fx={m?.fx} through={historyThrough()} />
           </section>
           <section id="worth" className="prose-site max-w-none scroll-mt-16 text-sm">
             <h2>Is {name} worth it?</h2>
