@@ -10,7 +10,6 @@ import { rankProducts } from "@/lib/home-demand";
 import { shortName } from "@/lib/names";
 import { isPreorder, longDate, todayIso } from "@/lib/preorders";
 import type { Offer, Product, SetInfo } from "@/lib/site-types";
-import { sourceNameServer } from "@/lib/sources";
 
 export interface Release {
   /** The product's name without its edition; the set's where the release holds different ones (six tins, one a duelist). */
@@ -99,7 +98,7 @@ export function typeFaq(slug: string, releases: readonly Release[], day = checke
   const wanted = [...new Set(rankProducts([...of.values()].flatMap((r) => r.products)).map((p) => of.get(p.id)!))].slice(0, 3);
   if (wanted.length) faq.push({
     q: `Which ${many} are in stock?`,
-    a: `At US stores${day ? ` on ${day}` : " today"}, the ones people look at most: ${wanted.map((r) => `${r.name}, ${r.products.length > 1 ? "from " : ""}${money(r.store!.cents)} at ${sourceNameServer(r.store!).trim()}`).join("; ").replace(/\.$/, "")}.`,
+    a: `At US stores${day ? ` on ${day}` : " today"}, the ones people look at most: ${wanted.map((r) => `${r.name}, ${r.products.length > 1 ? "from " : ""}${money(r.store!.cents)}`).join("; ").replace(/\.$/, "")}.`,
   });
   return faq;
 }

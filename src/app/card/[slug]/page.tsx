@@ -66,7 +66,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   // The header price is the cheapest row, not the TCGplayer market reference (owner, 2026-12-02: the cheapest-price header
   // must match the table, even when eBay or TCGplayer is cheapest). US default: the server does not know the visitor's market.
   const best = priceRows(priceOf(p.id).offers, "US").cheapest;
-  const description = `${name} (${set?.name ?? SITE.gameShort}${p.rarity ? `, ${p.rarity}` : ""}) ${best ? `cheapest ${money(totalCents(best))} at ${sourceNameServer(best)}` : ref ? `is worth about ${money(ref)} today` : "has no TCGplayer market price yet"}. Compare ${stores} live prices from TCGplayer, eBay and ${SITE.gameShort} stores, with price history.`;
+  const description = `${name} (${set?.name ?? SITE.gameShort}${p.rarity ? `, ${p.rarity}` : ""}) ${best ? `cheapest ${money(totalCents(best))}` : ref ? `is worth about ${money(ref)} today` : "has no TCGplayer market price yet"}. Compare ${stores} live prices from TCGplayer, eBay and ${SITE.gameShort} stores, with price history.`;
   return {
     title: { absolute: title },
     description,

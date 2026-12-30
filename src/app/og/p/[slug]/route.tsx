@@ -12,7 +12,6 @@ import { SITE } from "@/site.config";
 import { priceOf, productBySlug, refCents, setById } from "@/lib/data";
 import { money } from "@/lib/format";
 import { shortName } from "@/lib/names";
-import { storeName } from "@/lib/share";
 import { ogPhoto } from "@/lib/og-photo";
 import { cheapestStore } from "@/lib/og-cheapest";
 
@@ -46,11 +45,10 @@ export async function GET(_req: Request, { params }: { params: { slug: string } 
   const size = name.length <= 30 ? 52 : name.length <= 52 ? 44 : 38;
   const priceBlock = best ? (
     <div style={{ display: "flex", flexDirection: "column", marginTop: 26 }}>
-      <div style={{ display: "flex", fontSize: 24, color: "#cfd6e6" }}>Cheapest store price today</div>
+      <div style={{ display: "flex", fontSize: 24, color: "#cfd6e6" }}>Lowest store price today</div>
       <div style={{ display: "flex", marginTop: 6 }}>
         <div style={{ display: "flex", padding: "4px 20px", borderRadius: 18, background: t.brand, color: "#fff", fontSize: 76, fontWeight: 800 }}>{money(best.cents, best.currency)}</div>
       </div>
-      <div style={{ display: "flex", fontSize: 28, marginTop: 8 }}>{`at ${cut(storeName(best), 30)}`}</div>
     </div>
   ) : (
     <div style={{ display: "flex", fontSize: 30, color: "#cfd6e6", marginTop: 26 }}>{ref ? `TCGplayer market ${money(ref)} · every store compared` : "Every store's price, compared"}</div>

@@ -21,7 +21,7 @@ export function LaunchBoard({ setName, rows, day }: { setName: string; rows: Par
             <th className="py-2 pr-3 text-left font-medium">Product</th>
             <th className="py-2 pr-3 text-right font-medium">Stores in stock</th>
             <th className="py-2 pr-3 text-right font-medium">Sold out</th>
-            <th className="py-2 text-right font-medium">Cheapest store</th>
+            <th className="py-2 text-right font-medium">Lowest price</th>
           </tr>
         </thead>
         <tbody>
