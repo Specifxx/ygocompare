@@ -10,9 +10,11 @@
 //   • Never in the app (.capacitor-native). Static: nothing animates, opens or covers anything.
 // ON since 2026-12-06 (owner). The eBay column of the earlier rail design is gone: both sides carry TCGplayer tiles.
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import type { AdTile, CardAds } from "@/lib/card-ads";
 import { goHref } from "@/lib/affiliate";
 import { money } from "@/lib/format";
+import { useRailTop } from "@/lib/use-rail-top";
 import { useMarket } from "./ClientPrefs";
 import { ADS_ON } from "@/lib/traffic-gate";
 
@@ -26,7 +28,9 @@ export const PER_SIDE = 5;
 /** OFF (owner, 2026-12-21: side rails "too much of us, repels people"; 2026-12-22: "focus on maximising new users and retention ...
  *  people might find ads annoying so we wanna eliminate"). Missed on 21 Dec because YGO had just been restored as its own site.
  *  Code kept: set true to restore, only with the owner. */
-export const GUTTER_ADS_ON = (false) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
+/** ON again (owner, 2026-12-30: "Why are the TCGPlayer ads listings at the bottom of every page. They should be higher up or on the sides"; "for
+ *  pages like the homepage … put it on the sides"). */
+export const GUTTER_ADS_ON = (true) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
 
 export function GutterAds({ ads }: { ads: CardAds }) {
   if (!GUTTER_ADS_ON) return null;
@@ -60,7 +64,8 @@ function GutterAdsOn({ ads }: { ads: CardAds }) {
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
   }, []);
-  if (!wide) return null;
+  const top = useRailTop(wide, usePathname() || "/");
+  if (!wide || top === null) return null;
 
   const tiles = ads.tcgplayer.filter((t) => t.image).slice(0, GUTTER_TILES);
   const { left, right } = splitSides(tiles);
@@ -70,15 +75,15 @@ function GutterAdsOn({ ads }: { ads: CardAds }) {
   const href = (t: AdTile) => goHref({ url: t.url, source: "tcgplayer", market: "US" }, t.id, "gutter-tcg");
   return (
     <>
-      <Rail side="left" tiles={left} price={price} href={href} />
-      <Rail side="right" tiles={right} price={price} href={href} />
+      <Rail side="left" tiles={left} price={price} href={href} top={top} />
+      <Rail side="right" tiles={right} price={price} href={href} top={top} />
     </>
   );
 }
 
-function Rail({ side, tiles, price, href }: { side: "left" | "right"; tiles: AdTile[]; price: (t: AdTile) => string; href: (t: AdTile) => string }) {
+function Rail({ side, tiles, price, href, top }: { side: "left" | "right"; tiles: AdTile[]; price: (t: AdTile) => string; href: (t: AdTile) => string; top: number }) {
   return (
-    <div className={`gutter-ads gutter-ads-${side}`} data-ad="gutter">
+    <div className={`gutter-ads gutter-ads-${side}`} data-ad="gutter" style={top ? { top } : undefined}>
       <p className="gutter-ad-label">Ad</p>
       <ul role="list" className="gutter-list">
         {tiles.map((t) => (

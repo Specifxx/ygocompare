@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
@@ -22,6 +23,7 @@ export default function Stores() {
   return (
     <article className="mx-auto max-w-4xl">
       <PageHead title={`${SITE.gameShort} stores we compare`} size="article" />
+      <TitleAds />
       <div className="prose-site mt-6">
         <p>Plus TCGplayer and eBay (US, UK, Canada and Australia). Know a store we should compare? <a href="#suggest">Suggest it below</a>. Run one? <a href="/list-your-store">List your store</a>, free. Every store is checked before it is listed and every week after: <a href="/how-we-pick-stores">how we pick stores</a>.</p>
       </div>

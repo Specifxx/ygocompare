@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
 import { BestBasketView } from "@/components/basket/BestBasketView";
@@ -20,6 +21,7 @@ export default function Page() {
       <p className="page-sub">
         The cheapest way to buy everything on your shortlist, shipping included: some products from one store, some from another, whichever adds up to less.
       </p>
+      <TitleAds />
       <BestBasketView />
     </div>
   );

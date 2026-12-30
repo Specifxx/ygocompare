@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/Link";
@@ -153,6 +154,7 @@ export default function CreatorsPage() {
         <p className="mt-3 text-lg leading-8 text-muted">
           The players who make {SITE.game} fun to follow. Have a look at their work, follow them, and tell them {SITE.name} sent you.
         </p>
+        <TitleAds />
       </header>
 
       {spotlight && (

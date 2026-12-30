@@ -1,11 +1,10 @@
+import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import type { Metadata } from "next";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
 import { byValue, products } from "@/lib/data";
 import { rankProducts } from "@/lib/home-demand";
-import { InlineAds } from "@/components/InlineAds";
-import { adSearch, pageAds } from "@/lib/card-ads";
 import { SEALED_ORDER as ORDER, SEALED_PLURAL as PLURAL, sealedHref } from "@/lib/hubs";
 import Link from "@/components/Link";
 import { PageFan } from "@/components/list/PageFan";
@@ -36,6 +35,7 @@ export default function Sealed() {
         <h1 className="list-h1 font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} booster box and sealed prices</h1>
         <AnswerLine lines={homeLine()} className="mt-3 max-w-3xl text-sm text-muted" />
         <p className="mt-1 text-sm text-muted">The most popular products of each type. <Link href="/methodology" className="link">How it works</Link></p>
+        <TitleAds />
       </header>
       <div>
         {types.length > 1 && (
@@ -75,8 +75,6 @@ export default function Sealed() {
           </section>
         );
       })}
-      {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds ads={pageAds({ kind: "sealed", limit: 10 })} search={adSearch()} page="sealed" />
     </div>
   );
 }
