@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
@@ -56,6 +57,7 @@ export default function PriceReport() {
         <h1 className="page-h1">{SITE.gameShort} price report, {month}</h1>
         <AnswerLine lines={homeLine()} tail={beatsAnswer(sealedBeat)} className="text-muted" />
         <p className="text-sm text-muted">From {SITE.stores.length} stores in {MARKETS.length} markets, rebuilt every day. Free to quote with a link.</p>
+        <TitleAds />
       </header>
 
       <section className="card-surface flex flex-col gap-3 p-4">

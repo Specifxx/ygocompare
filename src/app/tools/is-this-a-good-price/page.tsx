@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { SITE } from "@/site.config";
@@ -43,6 +44,7 @@ export default function Page() {
       <p className="page-sub">
         Paste the link to a {SITE.game} {things} at any store and see how its price compares with the cheapest and the typical in-stock price at every other store we read.
       </p>
+      <TitleAds />
       <LinkChecker />
 
       <h2 className="mt-10 font-display text-2xl font-bold tracking-tight">How to use it</h2>

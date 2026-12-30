@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import { abs } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
@@ -6,8 +7,6 @@ import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { SITE } from "@/site.config";
 import { canon } from "@/lib/site";
-import { InlineAds } from "@/components/InlineAds";
-import { adSearch, pageAds } from "@/lib/card-ads";
 import { sealedHubs } from "@/lib/hubs";
 import { rankProducts } from "@/lib/home-demand";
 import { PageFan } from "@/components/list/PageFan";
@@ -52,6 +51,7 @@ export default function SealedHub({ params }: { params: { type: string } }) {
         {/* Today's price first (2026-12-22), then one line plus "How it works" (owner's UX review, 2026-11-23, P1 14). */}
         <AnswerLine lines={typeLine(items)} className="mt-3 max-w-3xl text-sm text-muted" />
         <p className="mt-1 text-sm text-muted">{h.items.length.toLocaleString()} products, most popular first.{inOrder && <> <a href="#in-order" className="link">In release order</a>.</>} <Link href="/methodology" className="link">How it works</Link></p>
+        <TitleAds />
       </header>
       {others.length > 0 && (
         <nav aria-label="Other product types">
@@ -76,8 +76,6 @@ export default function SealedHub({ params }: { params: { type: string } }) {
       <FilterGrid items={items} games noun={h.label.toLowerCase()} />
       {inOrder && <TypeInOrder hub={h} releases={releases} />}
       <TypeFaq hub={h} faq={typeFaq(h.slug, releases)} />
-      {/* Ads sit below the page's own content, never above it (2026-11-19, core-update quality pass). */}
-      <InlineAds ads={pageAds({ kind: "sealed", limit: 10 })} search={adSearch()} page="sealed-type" />
     </div>
   );
 }

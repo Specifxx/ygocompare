@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { PremiumLine } from "@/components/plans/PremiumLine";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -31,6 +32,7 @@ export default function Movers() {
         <ShareButton path="/movers" name={`${SITE.gameShort} price movers`} medium="movers" text={`This week's biggest ${SITE.gameShort} price moves, from daily TCGplayer market prices`} className="mt-2" />
         <p data-answer="" className="page-sub"><AnswerParts parts={moversAnswer(said(w.up[0]), said(w.down[0]), checkedDay())} /> Products worth $3 or more, recorded daily.</p>
         <p className="mt-1 text-sm"><Link className="link" href="/hot-100">This week&apos;s {SITE.gameShort} Hot 100 →</Link></p>
+        <TitleAds />
       </header>
       <MoversTable rows={tableRows(w, mo)} noun="products" />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
