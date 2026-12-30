@@ -34,6 +34,9 @@ export function PhoneTcgProvider({ tiles, children }: { tiles: AdTile[]; childre
   return <Ctx.Provider value={tiles}>{children}</Ctx.Provider>;
 }
 
+/** The rails' sealed tiles, for the strip under a page's title (TitleAds). */
+export const usePhoneTcgTiles = (): AdTile[] => useContext(Ctx);
+
 /** The strip's tiles: the rails' order kept (most popular first), with a photo, up to PHONE_TCG_MAX; none under two. Pure. */
 export function phoneTcgTiles(tiles: AdTile[]): AdTile[] {
   const t = tiles.filter((x) => x.image).slice(0, PHONE_TCG_MAX);

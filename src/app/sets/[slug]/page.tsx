@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import { setListing } from "@/lib/index-asks";
 import { robotsFor } from "@/lib/robots-meta";
 import { byMarket, setAnswer } from "@/lib/answer-lines";
@@ -22,8 +23,7 @@ import { fitTitle, setTitleCandidates } from "@/lib/seo-title";
 import { postsAbout } from "@/lib/posts";
 import { imageAt } from "@/lib/image";
 import { SealedQuickBuy } from "@/components/SealedQuickBuy";
-import { InlineAds } from "@/components/InlineAds";
-import { adSearch, pageAds } from "@/lib/card-ads";
+import { pageAds } from "@/lib/card-ads";
 import { sealedSets } from "@/lib/hubs";
 import { Fold, Folds } from "@/components/Fold";
 import { ShareButton } from "@/components/ShareButton";
@@ -102,6 +102,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
           {preorderSetList().some((x) => x.id === s.id) && (
             <p className="mt-3 text-sm"><Link className="link font-semibold" href={preorderPath(s)}>{isPreorder(s) ? `${s.name} pre-order prices at every store →` : `${s.name} booster box prices at every store →`}</Link></p>
           )}
+          <TitleAds own={pageAds({ setId: s.id, fill: true, limit: 10 }).tcgplayer} about={{ id: s.id, name: s.name }} />
         </header>
       </div>
       <SealedQuickBuy
@@ -114,8 +115,6 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         {/* Sort and filter on every listing of 8 or more (owner's UX review, 2026-11-23, P0 3). */}
         <FilterGrid items={sealed} id="set-grid" noun="products" />
       </section>
-      {/* The page's one ad block, right after the products (2026-12-27); never above them. */}
-      <InlineAds ads={pageAds({ setId: s.id, fill: true, limit: 10 })} search={adSearch(s.name, s)} page="set" about={{ id: s.id, name: s.name }} />
       {glance.length > 0 && (
         <section className="prose-site max-w-none text-sm">
           <h2>{s.name} prices at a glance</h2>

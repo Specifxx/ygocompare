@@ -166,7 +166,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
         <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
           <div className="order-1 flex min-w-0 items-start gap-4 lg:order-none lg:flex-col" data-item="head" data-top-buy="">
             {p.image && (
-              <div className="plate aspect-square w-28 shrink-0 lg:w-full">
+              <div className="plate aspect-square w-28 shrink-0 lg:aspect-auto lg:h-[220px] lg:w-full">
                 <img src={imageAt(p.image, "400w")!} alt={`${name} ${SITE.gameShort} card`} className="h-full w-full object-contain p-2 mix-blend-multiply lg:p-5" width={400} height={400} />
               </div>
             )}

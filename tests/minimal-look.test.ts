@@ -242,28 +242,28 @@ test("the home page as a crawler reads it: one h1, every shelf list and the guid
 
 test("list pages show their products first: the headline, one line, the filters, the grid, the one ad block (right after the products since 2026-12-27), the reading", () => {
   const type = src("app/sealed/[type]/page.tsx");
-  const typeOrder = ["<Breadcrumbs", "<h1 ", '<nav aria-label="Other product types"', "<FilterGrid", "<InlineAds"];
+  const typeOrder = ["<Breadcrumbs", "<h1 ", '<nav aria-label="Other product types"', "<FilterGrid"];
   let at = -1;
   for (const k of typeOrder) {
     const i = type.indexOf(k, at + 1);
     assert.ok(i > at, `type page: ${k} comes next`);
     at = i;
   }
-  assert.equal(count(type, /<InlineAds/g), 1);
+  assert.equal(count(type, /<InlineAds/g), 0);
   assert.doesNotMatch(code(type), /Other sealed products/, "the other types are the chips under the headline, not a block under the grid");
   const set = src("app/sets/[slug]/page.tsx");
-  const setOrder = ["<h1 ", "<SealedQuickBuy", "<FilterGrid items={sealed}", "<InlineAds", "<Folds", "<Fold "];
+  const setOrder = ["<h1 ", "<SealedQuickBuy", "<FilterGrid items={sealed}", "<Folds", "<Fold "];
   at = -1;
   for (const k of setOrder) {
     const i = set.indexOf(k, at + 1);
     assert.ok(i > at, `set page: ${k} comes next`);
     at = i;
   }
-  assert.equal(count(set, /<InlineAds/g), 1);
+  assert.equal(count(set, /<InlineAds/g), 0);
   const sealed = src("app/sealed/page.tsx");
   assert.ok(sealed.indexOf('<nav aria-label="Product types"') > sealed.indexOf("<h1 "), "the types are chips under the headline");
   assert.ok(sealed.indexOf("<TileGrid") > sealed.indexOf('<nav aria-label="Product types"'));
-  assert.equal(count(sealed, /<InlineAds/g), 1);
+  assert.equal(count(sealed, /<InlineAds/g), 0);
 });
 
 test("the product card: a photo, a name, one stock line and a price; a badge only for a real saving; still the quick view's link", () => {

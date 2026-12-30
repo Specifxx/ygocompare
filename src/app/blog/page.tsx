@@ -1,3 +1,4 @@
+import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { blogOgPhoto } from "@/content/blog/photos";
@@ -22,6 +23,7 @@ export default function Blog() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHead title={`${SITE.gameShort} guides`} sub="Buying guides, release dates and price checks, newest first." />
+      <TitleAds />
       <ul className="mt-8 border-t border-line">
         {posts().map((p) => (
           <li key={p.slug} className="group relative flex gap-5 border-b border-line py-6">

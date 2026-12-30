@@ -53,7 +53,7 @@ test("the ads are ONE native horizontal block per page (owner, 2026-11-13), afte
   assert.match(read("src/components/QuickView.tsx"), /<QuickEbayListings /);
   assert.match(read("src/app/layout.tsx"), /<DockAds ads=\{pageAds\(/);
   assert.doesNotMatch(read("src/app/layout.tsx"), /SideAds/);
-  for (const [f, page] of [["src/app/page.tsx", "home"], ["src/app/card/[slug]/page.tsx", "card"], ["src/app/sets/[slug]/page.tsx", "set"], ["src/app/sealed/page.tsx", "sealed"], ["src/app/sealed/[type]/page.tsx", "sealed-type"], ["src/app/kit/[slug]/page.tsx", "kit"], ["src/app/kits/page.tsx", "kits"], ["src/app/kits/grade/[grade]/page.tsx", "kit-grade"]] as const) {
+  for (const [f, page] of [["src/app/page.tsx", "home"], ["src/app/card/[slug]/page.tsx", "card"], ["src/app/kit/[slug]/page.tsx", "kit"], ["src/app/kits/page.tsx", "kits"], ["src/app/kits/grade/[grade]/page.tsx", "kit-grade"]] as const) {
     const src = read(f);
     assert.equal(src.match(/<InlineAds /g)?.length, 1, `${f}: exactly one block`);
     assert.match(src, new RegExp(`page="${page}"`), f);
