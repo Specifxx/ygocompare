@@ -65,7 +65,7 @@ test("the answers name real releases on their dates, a store and its price, and 
   assert.ok(faq[1].a.startsWith(`We list ${out.length} releases, from `), faq[1].a);
   for (const h of sealedHubs()) for (const f of typeFaq(h.slug, typeReleases(h.items, TODAY), "22 December 2026")) {
     assert.doesNotMatch(f.a, /undefined|NaN|null|\$0\.00|eBay|Amazon|\.\./, `${h.slug}: ${f.a}`);
-    if (/in stock/.test(f.q)) assert.match(f.a, /^At US stores on 22 December 2026, the ones people look at most: .+, (?:from )?\$[\d,.]+ at \S/);
+    if (/in stock/.test(f.q)) assert.match(f.a, /^At US stores on 22 December 2026, the ones people look at most: .+, (?:from )?\$[\d,.]+/);
   }
   // A type we only file under a name ("Decks" holds no structure deck) is never counted for anyone.
   for (const slug of ["collection", "deck", "case", "special-edition"]) assert.deepEqual(typeFaq(slug, rows), [], slug);

@@ -105,6 +105,8 @@ serve every store; a store without API access is skipped. `tests/amazon-api.test
 
 Listings lead it: TCGplayer's under the photo on the left; eBay's at the top on the right, then the price history, then the price rows
 (`components/QuickListings.tsx`). Never move them below the rows. An empty block is not drawn; no Amazon in them.
+**Product pages the same (owner, 2026-12-30):** left photo and name, TCGplayer's listings, the alert, facts; right eBay's listings, price history, price
+rows. No best-price box, no jump links. `tests/item-page-order.test.ts`.
 
 ## Matching
 
@@ -140,6 +142,19 @@ external API or anything with a limit, add a check there.
   A site never lists, tiles, searches or links a site on the other side (`sameSide` in `lib/family-network.ts`, the same file in every
   repo). A page carries at most ONE link to another site of ours, in the footer, to `/our-sites` (brand names, one URL each).
   A contextual link from a guide to another game is allowed when it is natural; a block repeated on every page is not.
+
+## Price history is a Premium feature (owner, 2026-12-30)
+
+Everyone sees 1D and 7D, 7D first; 30D, 3M and All are locked and a press opens a quiet Premium line in place, never by itself
+(`lib/history-access.ts`, `components/premium/HistoryGate.tsx`). Never send more than the free week in a page or the quick view's data. A paid
+range draws the shops' own prices only, never TCGplayer's, eBay's or Amazon's. `tests/history-access.test.ts`.
+
+## No best-price spotlight (owner, 2026-12-30)
+
+"We should not have like an area ... spotlighting the best price, like buy from, like cheapest at this site ... It should be like a non-biased price row where
+you have all the price rows, and we still just have eBay and TCG Play at the very top." No box, sticky bar, button, tile, sentence, title or link picture
+names ONE store as the cheapest or the place to buy. Say "From $X · N stores" and link to the rows. Only the rows name stores, with their small tag; a list
+of deals on several products may name each row's store. `tests/no-price-spotlight.test.ts`.
 
 ## Checks
 

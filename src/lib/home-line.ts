@@ -9,7 +9,6 @@ import { rankBy, rankProducts } from "@/lib/home-demand";
 import { shortName } from "@/lib/names";
 import { isPreorder, withGame } from "@/lib/preorders";
 import type { Market, Offer, Product } from "@/lib/site-types";
-import { sourceNameServer } from "@/lib/sources";
 
 /** Enough that a market where the first ones are sold out still has one two stores agree on. */
 const LOOKS = 40;
@@ -23,7 +22,7 @@ function wantedLine(list: readonly Product[]): MarketLines {
     .slice(0, LOOKS)
     .map((p): WantedProduct => ({ name: spoken(p), label: withoutSet(shortName(p.name), setById(p.setId)!.name), offers: priceOf(p.id).offers }));
   const day = checkedDay();
-  return byMarket((m) => wantedAnswer(wanted, m, day, sourceNameServer));
+  return byMarket((m) => wantedAnswer(wanted, m, day));
 }
 
 /** The home page, /sealed and /price-report: the booster box people open most, of those the front page would feature (SITE.featureMinCents). */
@@ -67,4 +66,4 @@ export function topDeal(): Deal | undefined {
   return rankBy(open, (x) => x.p).find((x) => worthNaming(x, "US"));
 }
 /** The Deal Finder. */
-export const dealLine = (d = topDeal()): Part[] => dealAnswer(d ? { name: spoken(d.p), cents: d.offer.cents, store: sourceNameServer(d.offer).trim(), pct: d.saving } : null, checkedDay());
+export const dealLine = (d = topDeal()): Part[] => dealAnswer(d ? { name: spoken(d.p), cents: d.offer.cents, pct: d.saving } : null, checkedDay());
