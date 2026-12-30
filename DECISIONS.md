@@ -4389,6 +4389,21 @@ Every feature was told twice before the plans, and the plans started more than s
   takes about half a screen of scroll. A screen under 620px high, no scripts or reduced motion: plain cards one under the other.
 - `PremiumShow.tsx` and `show.css` are the same files on every site (OP Compare's import differs). `tests/premium-open.test.ts` pins the order.
 
+## 2026-12-30 · eBay's ads get the attention TCGplayer's had (owner)
+
+"Why are we sending triple the buy clicks to TCGPlayer than eBay can we fix that pls - get more eBay ads more attention"
+
+- eBay's row was already first in every price list, and most boxes have an eBay listing, so neither was the cause. What was: TCGplayer's listings came first
+  in the home page's ads and the "Suggested for you" panel, and eBay's tiles in the quick view and on product pages had no button.
+- Each eBay tile there now shows its name, price and a solid "View on eBay" button (`QuickListings.tsx`).
+- eBay comes first in the home page's ads and in "Suggested for you" (`mixStores`, the same file on every card site); the two still take turns.
+- No row moved, no price changed, no eBay call was added, and nothing names a cheapest shop. TCGplayer keeps every spot it has: the aim is more eBay
+  clicks, not fewer TCGplayer ones. Read both together two weeks after release.
+- **The new side rails and the strip under the title carry both shops:** eBay on the left with a solid button, TCGplayer on the right; in the strip they take
+  turns, eBay first, and each tile names its shop. Each product shows once, at one shop. eBay's price shows only from a listing our import read in the last 26 hours, else the tile is an eBay search
+  with no price (`lib/ebay-turn.ts`). No eBay call added, and the strip keeps its height, so nothing moves.
+- `tests/ebay-attention.test.ts`.
+
 ## 2026-12-30 · TCGplayer's listings lead every page: down the sides on computers, under the title elsewhere (owner)
 
 "Why are the TCGPlayer ads listings at the bottom of every page. They should be higher up or on the sides." And: "for pages like the homepage where we

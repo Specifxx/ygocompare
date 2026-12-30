@@ -63,11 +63,11 @@ test("the dock below 1280px; the gutter ads (owner, 2026-11-25) only in the empt
   assert.doesNotMatch(gutter, /data-adfree/, "members see the gutter ads too");
   assert.match(gutter, /rel="sponsored nofollow noopener"/);
   assert.match(gutter, /"gutter-tcg"/);
-  assert.match(gutter, /className="gutter-ad-label">Ad</, "the label is tiny fine print, not a pill");
+  assert.match(gutter, /className="gutter-ad-label" title=\{note\}>Ad · \{shop\}</, "the label is tiny fine print, not a pill");
   assert.match(gutter, /<Rail side="left"/);
   assert.match(gutter, /<Rail side="right"/);
   assert.match(gutter, /PER_SIDE = 5/, "five tiles on the left and five on the right");
-  assert.doesNotMatch(gutter, /gutter-ebay|amazon/i, "TCGplayer only, never eBay or Amazon");
+  assert.doesNotMatch(gutter, /source: "amazon"/, "never Amazon");
   assert.deepEqual(splitSides([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]), { left: [1, 3, 5, 7, 9], right: [2, 4, 6, 8, 10] }, "most popular at the top of both sides (owner, 2026-12-08)");
   const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
   assert.match(layout, /<main id="main" className="relative /, "the columns sit inside main, so they end where the content ends");
