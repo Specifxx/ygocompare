@@ -23,6 +23,7 @@ import { fitTitle, setTitleCandidates } from "@/lib/seo-title";
 import { postsAbout } from "@/lib/posts";
 import { imageAt } from "@/lib/image";
 import { SealedQuickBuy } from "@/components/SealedQuickBuy";
+import { casesOnTop, ebayButtonOf } from "@/lib/case-list";
 import { pageAds } from "@/lib/card-ads";
 import { sealedSets } from "@/lib/hubs";
 import { Fold, Folds } from "@/components/Fold";
@@ -108,7 +109,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
       <SealedQuickBuy
         title={`Buy ${s.name} booster boxes and sealed`}
         upcoming={isPreorder(s)}
-        items={sealed.slice(0, 6).map((p) => ({ id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: summaryOf(p.id).best, stores: summaryOf(p.id).listedSources }))}
+        items={casesOnTop(sealed).slice(0, 6).map((p) => ({ id: p.id, slug: p.slug, name: shortName(p.name), image: imageAt(p.image, "200w"), best: summaryOf(p.id).best, stores: summaryOf(p.id).listedSources, ebay: ebayButtonOf(p) }))}
       />
       <section>
         <h2 className="mb-6 font-display text-2xl font-bold tracking-tight sm:text-3xl">Every {s.name} sealed product</h2>

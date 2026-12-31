@@ -65,6 +65,7 @@ export const revalidate = 21600;
 // The hero's ways in to the product types, most wanted first: the first three that exist on this site are shown.
 const TYPE_WAYS: [slug: string, icon: WayShape][] = [
   ["booster-box", "box"],
+  ["case", "pack"],
   ["tin", "tin"],
   ["structure-deck", "deck"],
   ["collection", "gift"],
