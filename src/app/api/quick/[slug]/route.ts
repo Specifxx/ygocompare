@@ -4,6 +4,7 @@
 // "pop-up windows in conjunction with your Site promoting Products closely associated with the materials on your
 // Site"), but never Amazon's price: that stays on the card page (24-hour licence). A function response kept by Vercel's CDN for six hours,
 // like the pages (DECISIONS.md "Vercel cost"); the data only changes with a release.
+import { caseBuyFor } from "@/lib/case-buy";
 import { NextResponse } from "next/server";
 import { historyOf, meta, priceOf, productBySlug, setById, storeLowsOf, historyThrough } from "@/lib/data";
 import { windowPoints } from "@/lib/history-access";
@@ -34,6 +35,8 @@ export function GET(_req: Request, { params }: { params: { slug: string } }) {
   return NextResponse.json(
     {
       id: p.id,
+      // Its set's sealed case, advertised above the rows (owner, 2026-12-31; components/CaseBuy.tsx).
+      kase: caseBuyFor(p),
       // Store rows carry their measured shipping (lib/store-shipping.ts), as on the card page; before release every row is a pre-order (lib/stock-words.ts).
       ...shippedOffers(productOffers(priceOf(p.id).offers, !!set && isPreorder(set))),
       fx: meta()?.fx ?? { USD: 1 },
