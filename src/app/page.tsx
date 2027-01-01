@@ -251,7 +251,7 @@ export default function Home() {
           <SearchBox big />
           <SearchTries words={heroTries()} />
         </div>
-        <div className="rise hero-markets mt-6" style={riseAt(3)}>
+        <div className="region-strip rise hero-markets mt-6" style={riseAt(3)}>
           <MarketChooser className="justify-center" />
         </div>
         {/* One quiet line of facts (it was three chips). */}
