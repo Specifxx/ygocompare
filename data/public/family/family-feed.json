@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2027-01-01T06:59:55.336Z",
+ "generatedAt": "2027-01-01T15:04:57.433Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -9,6 +9,20 @@
   }
  },
  "items": [
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Magnificent Monsters Display",
+   "url": "https://ygocompare.com/card/magnificent-monsters-display",
+   "cents": 13499,
+   "currency": "USD",
+   "store": "Double Infinity Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/694826_200w.jpg",
+   "refCents": 23954,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 44
+  },
   {
    "kind": "deal",
    "cluster": "cards",
@@ -64,20 +78,6 @@
    "refCents": 7539,
    "refLabel": "TCGplayer market price",
    "savingPct": 20
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Rarity Collection 5 Booster Box",
-   "url": "https://ygocompare.com/card/rarity-collection-5-booster-box",
-   "cents": 8999,
-   "currency": "USD",
-   "store": "Mystic TCG",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/668522_200w.jpg",
-   "refCents": 10461,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 14
   },
   {
    "kind": "deal",
