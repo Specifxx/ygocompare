@@ -1,3 +1,4 @@
+import { PremiumLine } from "@/components/plans/PremiumLine";
 import { CaseBuy } from "@/components/CaseBuy";
 import { caseBuyFor } from "@/lib/case-buy";
 import type { Metadata } from "next";
@@ -229,6 +230,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
             <p className="mt-2 text-xs text-muted">
               Every store we track is listed, whether it pays us or not: cheapest first by total price where we know the shipping, then by item price. <Link className="link" href="/methodology">How we compare</Link>
             </p>
+            <PremiumLine at="item" />
             <div className="mt-3"><EbayCallout offers={e.offers} productId={p.id} query={`${SITE.ebay.query} ${name} ${p.number ?? ""}`.trim()} /></div>
           </section>
           <div className="order-7 min-w-0 lg:order-none">
