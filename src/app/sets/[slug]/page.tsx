@@ -1,3 +1,4 @@
+import { LaunchAlertRow } from "@/components/LaunchAlertRow";
 import { TitleAds } from "@/components/TitleAds";
 import { setListing } from "@/lib/index-asks";
 import { robotsFor } from "@/lib/robots-meta";
@@ -116,6 +117,7 @@ export default function SetPage({ params }: { params: { slug: string } }) {
         {/* Sort and filter on every listing of 8 or more (owner's UX review, 2026-11-23, P0 3). */}
         <FilterGrid items={sealed} id="set-grid" noun="products" />
       </section>
+      <LaunchAlertRow set={s} place="set" />
       {glance.length > 0 && (
         <section className="prose-site max-w-none text-sm">
           <h2>{s.name} prices at a glance</h2>

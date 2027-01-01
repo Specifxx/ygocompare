@@ -1,3 +1,6 @@
+import { LaunchAlertRow } from "@/components/LaunchAlertRow";
+import { guideLaunchSet } from "@/lib/launch";
+import { preorderSetList } from "@/lib/hubs";
 import { TitleAds } from "@/components/TitleAds";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
@@ -44,6 +47,7 @@ export default function PostPage({ params }: { params: { slug: string } }) {
         , {SITE.name} · prices from our daily store check (<Link className="link" href="/methodology">how we check</Link>)
       </p>
       <TitleAds />
+      <LaunchAlertRow set={guideLaunchSet(p.title, preorderSetList())} place="guide" className="mt-6" />
       {blogPhotoUrls(p.slug).length > 0 && (
         // The post's real products (content/blog/photos.ts), hotlinked from TCGplayer: no optimiser, no function.
         <div className="mt-8 flex aspect-[1200/630] w-full items-center justify-center gap-4 rounded-2xl border border-line bg-white p-4">
