@@ -13,11 +13,10 @@ import { SITE_URL } from "@/lib/site";
 test("three answers, and a page every engine may list says nothing of its own", () => {
   assert.deepEqual(robotsFor("everyone"), {}, "the layout's own robots stand, large photo previews with them");
   assert.deepEqual(robotsFor("nobody"), { robots: { index: false, follow: true } });
-  const only = robotsFor("not-google") as { robots: { index: boolean; follow: boolean; googleBot: Record<string, unknown> } };
+  const only = robotsFor("not-google") as { robots: { index: boolean; follow: boolean; googleBot: string } };
   assert.equal(only.robots.index, true);
   assert.equal(only.robots.follow, true);
-  assert.equal(only.robots.googleBot.index, false, "Google keeps the noindex it had");
-  assert.equal(only.robots.googleBot.follow, true);
+  assert.equal(only.robots.googleBot, "none", "Google keeps the noindex it had");
 });
 
 test("Google's list did not move by one page: it may list exactly what asked for it before, and the sitemap holds nothing else", () => {
