@@ -1,7 +1,7 @@
 {
  "v": 1,
  "site": "ygo",
- "generatedAt": "2027-01-01T20:15:36.776Z",
+ "generatedAt": "2027-01-01T23:57:53.270Z",
  "links": {
   "US": {
    "deals": "https://ygocompare.com/black-friday",
@@ -13,15 +13,15 @@
    "kind": "deal",
    "cluster": "cards",
    "region": "US",
-   "title": "Magnificent Monsters Display",
-   "url": "https://ygocompare.com/card/magnificent-monsters-display",
-   "cents": 13499,
+   "title": "THE CHRONICLES DECK: Spirit Charmers (All-Foil Edition) Deck Display",
+   "url": "https://ygocompare.com/card/the-chronicles-deck-spirit-charmers-all-foil-edition-deck-display",
+   "cents": 1999,
    "currency": "USD",
-   "store": "Double Infinity Gaming",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/694826_200w.jpg",
-   "refCents": 23954,
+   "store": "Champion Card Collector",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/663418_200w.jpg",
+   "refCents": 5051,
    "refLabel": "TCGplayer market price",
-   "savingPct": 44
+   "savingPct": 60
   },
   {
    "kind": "deal",
@@ -34,6 +34,20 @@
    "store": "Unplugged Gaming",
    "image": "https://tcgplayer-cdn.tcgplayer.com/product/516552_200w.jpg",
    "refCents": 13995,
+   "refLabel": "TCGplayer market price",
+   "savingPct": 43
+  },
+  {
+   "kind": "deal",
+   "cluster": "cards",
+   "region": "US",
+   "title": "Magnificent Monsters Display",
+   "url": "https://ygocompare.com/card/magnificent-monsters-display",
+   "cents": 13499,
+   "currency": "USD",
+   "store": "Double Infinity Gaming",
+   "image": "https://tcgplayer-cdn.tcgplayer.com/product/694826_200w.jpg",
+   "refCents": 23721,
    "refLabel": "TCGplayer market price",
    "savingPct": 43
   },
@@ -64,20 +78,6 @@
    "refCents": 5999,
    "refLabel": "TCGplayer market price",
    "savingPct": 26
-  },
-  {
-   "kind": "deal",
-   "cluster": "cards",
-   "region": "US",
-   "title": "Immortal Phoenix Booster Box  [1st Edition]",
-   "url": "https://ygocompare.com/card/immortal-phoenix-booster-box-1st-edition",
-   "cents": 6000,
-   "currency": "USD",
-   "store": "Skybox Collectibles",
-   "image": "https://tcgplayer-cdn.tcgplayer.com/product/736402_200w.jpg",
-   "refCents": 7539,
-   "refLabel": "TCGplayer market price",
-   "savingPct": 20
   },
   {
    "kind": "deal",
