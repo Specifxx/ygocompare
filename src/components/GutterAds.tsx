@@ -34,7 +34,7 @@ export const PER_SIDE = 5;
  *  Code kept: set true to restore, only with the owner. */
 /** ON again (owner, 2026-12-30: "Why are the TCGPlayer ads listings at the bottom of every page. They should be higher up or on the sides"; "for
  *  pages like the homepage … put it on the sides"). */
-export const GUTTER_ADS_ON = (true) && ADS_ON; // traffic gate (owner, 19 Dec 2026)
+export const GUTTER_ADS_ON = (false) && ADS_ON; // off (owner, 1 Jan 2027: 4 clicks of ~720 on five sites); traffic gate (owner, 19 Dec 2026)
 
 export function GutterAds({ ads }: { ads: CardAds }) {
   if (!GUTTER_ADS_ON) return null;
