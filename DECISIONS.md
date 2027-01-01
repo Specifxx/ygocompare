@@ -4556,3 +4556,11 @@ every quarter". This replaces the figures and the February start in the entry ab
   monthly plan). One quiet line, no countdown, no pop-up. Its figures are worked out from the prices (`RISE_HEADLINE`, `RISE_LINE`).
 - It says the price for new members goes up every three months. That must stay true: the next rises are due 1 June, 1 September and 1 December 2027, and each
   is set before the one ahead of it happens. If a rise is ever skipped, take the sentence out the same day.
+
+## 2027-01-01: A buy click says whether it was for a case or a box
+
+- `buy_tier` said "other" for every click on this site: it read the kind from the link's `p`, which is a product number here. So nobody could tell
+  whether the owner's push for cases (31 December) works, and the boxes and cases holdout never saw a case click.
+- `lib/buy-tier.ts` reads it from words: an ad's own, else the product its row links to, else the page's. An ad never counts as the page it sits
+  on. When nothing names a product, nothing is claimed.
+- Case and box numbers on this site start with the release after this. Never compare them with the days before. `tests/buy-tier.test.ts`.
