@@ -12,20 +12,24 @@ import type { Market } from "@/lib/site-types";
 
 type State = { status: "idle" | "sending" } | { status: "done"; confirm: boolean } | { status: "error"; message: string };
 
+/** Where the form stands: the whole card on the pre-order page, one slim row everywhere else (2027-01-01). Sent with the event, so each place is read on its own. */
+export type LaunchPlace = "preorder" | "home" | "guide" | "set";
+
 /** `what` is "a booster box" or "it"; `inStock` the markets where the alert would fire at once, so it is not offered there. */
-export function LaunchAlert({ site, productId, what, inStock }: { site: string; productId: string; what: string; inStock: Market[] }) {
+export function LaunchAlert({ site, productId, what, inStock, place = "preorder" }: { site: string; productId: string; what: string; inStock: Market[]; place?: LaunchPlace }) {
   const { market } = useMarket();
   const account = usePremium();
   const token = "info" in account ? account.info.t : null;
   const [state, setState] = useState<State>({ status: "idle" });
   if (inStock.includes(market)) return null;
+  const box = `card-surface p-4 ${place === "preorder" || place === "guide" ? "max-w-3xl" : ""}`;
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     if (String(f.get("website") ?? "")) return setState({ status: "done", confirm: true });
     setState({ status: "sending" });
-    track("launch_alert_submit", { region: market, set: productId });
+    track("launch_alert_submit", { region: market, set: productId, place });
     try {
       const r = await fetch(ALERT_SERVICE, {
         method: "POST",
@@ -35,7 +39,7 @@ export function LaunchAlert({ site, productId, what, inStock }: { site: string; 
       });
       const j = (await r.json().catch(() => ({}))) as { ok?: boolean; status?: string; error?: string };
       if (r.ok && j.ok) {
-        track("alert_created", { region: market, weekly: false, from: "launch" });
+        track("alert_created", { region: market, weekly: false, from: "launch", place });
         return setState({ status: "done", confirm: j.status !== "active" });
       }
       if (token && r.status === 401) writeStored(null);
@@ -47,14 +51,14 @@ export function LaunchAlert({ site, productId, what, inStock }: { site: string; 
 
   if (state.status === "done") {
     return (
-      <div role="status" className="card-surface max-w-3xl p-4">
+      <div role="status" className={box}>
         <p className="font-semibold">{state.confirm ? "Check your inbox to confirm." : "Done. Your alert is on."}</p>
         <p className="mt-1 text-sm text-muted">{state.confirm ? "One tap in the email we just sent turns it on." : `One email, the day ${market} stores have it.`}</p>
       </div>
     );
   }
   return (
-    <form onSubmit={submit} aria-labelledby="launch-alert" className="card-surface max-w-3xl p-4">
+    <form onSubmit={submit} aria-labelledby="launch-alert" className={box} data-place={place}>
       <p id="launch-alert" className="font-semibold">Email me when {what} is in stock</p>
       <div className="mt-2 flex gap-2">
         {!token && (

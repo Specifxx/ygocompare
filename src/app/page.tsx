@@ -18,7 +18,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import type { SetInfo } from "@/lib/site-types";
 import { fitTitle } from "@/lib/seo-title";
-import { featuredSealed, sealedHubs, sealedInSet, sealedSets } from "@/lib/hubs";
+import { featuredSealed, preorderSetList, sealedHubs, sealedInSet, sealedSets } from "@/lib/hubs";
 import { isPreorder, longDate, preorderPath } from "@/lib/preorders";
 import { openPreorder } from "@/lib/preorder-nav";
 import { seasonMarkupLive } from "@/lib/season";
@@ -32,6 +32,7 @@ import { HERO_CARDS } from "@/content/hero-cards";
 import { BrowseAds, HeroAd } from "@/components/HomeAds";
 import { homeAdsForPage } from "@/lib/home-ad-tiles";
 import { HomeMoving } from "@/components/home/HomeMoving";
+import { LaunchAlertRow } from "@/components/LaunchAlertRow";
 import { Tabs, type Tab } from "@/components/Tabs";
 import { BlogThumb } from "@/components/BlogThumb";
 import { InlineAds } from "@/components/InlineAds";
@@ -285,6 +286,7 @@ export default function Home() {
       {/* One section of moving prices in place of the deals and the Premium look (owner, 2026-12-28: "have all of that inside the see
           what's moving before you buy"). */}
       <HomeMoving className="mt-10 sm:mt-16" />
+      <LaunchAlertRow set={preorderSetList().find((s) => isPreorder(s))} place="home" className="mt-10" />
 
       {shelfTabs.length > 0 && (
         <Section title={`${SITE.gameShort} booster boxes and sealed`} className="home-shelf reveal mt-10 sm:mt-16">

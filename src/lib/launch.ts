@@ -6,6 +6,7 @@
 //
 // Both live as long as the page does (lib/preorders.ts: 45 days after release).
 import { withoutSet } from "./answer-lines";
+import { isPreorder, todayIso } from "./preorders";
 import type { Market, Offer, Product, SetInfo } from "./site-types";
 import { MARKETS } from "./site-types";
 
@@ -15,6 +16,20 @@ export const launchAlertId = (s: Pick<SetInfo, "slug">) => `launch:${s.slug}`;
 export const shipsNow = (o: Offer) => o.inStock && !o.preorder && !o.stale;
 
 const isStore = (o: Offer) => o.source !== "ebay" && o.source !== "tcgplayer" && o.source !== "amazon";
+
+/** The home page names a release this many days ahead. */
+export const HOME_ROW_DAYS = 45;
+
+/** The set a launch sign-up row may offer: still to come, and on the home page only when close. Null from release day on. Pure. */
+export function launchRowSet<T extends Pick<SetInfo, "upcoming" | "releasedOn">>(s: T | null | undefined, place: "home" | "guide" | "set", today = todayIso()): T | null {
+  if (!s || !s.releasedOn || !isPreorder(s, today)) return null;
+  const days = (Date.parse(`${s.releasedOn}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000;
+  return place === "home" && days > HOME_ROW_DAYS ? null : s;
+}
+
+/** The coming set a guide is about: the one its title names. Pure. */
+export const guideLaunchSet = <T extends Pick<SetInfo, "name" | "upcoming" | "releasedOn">>(title: string, sets: readonly T[], today = todayIso()): T | null =>
+  sets.find((s) => isPreorder(s, today) && title.toLowerCase().includes(s.name.toLowerCase())) ?? null;
 
 const isBox = (p: Pick<Product, "sealedType">) => p.sealedType === "Booster Box";
 

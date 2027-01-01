@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { buildAlertFeed, launchPrices } from "../src/lib/alert-feed";
 import { priceOf, sets } from "../src/lib/data";
 import { sealedInSet } from "../src/lib/hubs";
-import { launchAlertId, launchBoardRows, launchName, launchProducts, shipsNow } from "../src/lib/launch";
+import { guideLaunchSet, launchRowSet, launchAlertId, launchBoardRows, launchName, launchProducts, shipsNow } from "../src/lib/launch";
 import { inPreorderWindow, isPreorder } from "../src/lib/preorders";
 import type { Offer, SetInfo } from "../src/lib/site-types";
 
@@ -69,4 +69,20 @@ test("both blocks wait for the end of Google's freeze, and a stale search addres
   const rules = await ((await import("../next.config.js" as string)).default as { redirects: () => Promise<{ source: string; destination: string }[]> }).redirects();
   assert.equal(rules.find((r) => r.source === "/search")?.destination, "/sealed");
   assert.match(readFileSync("src/components/SealedSearch.tsx", "utf8"), /URLSearchParams\(window\.location\.search\)\.get\("q"\)/);
+});
+
+test("the sign-up row stands on the home page, a coming set's guides and its set page, until release day", () => {
+  const s = { name: "Immortal Phoenix", upcoming: true, releasedOn: "2027-01-29" };
+  for (const place of ["home", "guide", "set"] as const) {
+    assert.equal(launchRowSet(s, place, "2027-01-09"), s);
+    assert.equal(launchRowSet({ ...s, upcoming: false }, place, "2027-01-29"), null, "the pre-order page has it from release day");
+  }
+  assert.equal(launchRowSet(s, "home", "2026-11-30"), null, "too far off for the home page");
+  assert.equal(launchRowSet(s, "set", "2026-11-30"), s);
+  assert.equal(launchRowSet(null, "home"), null);
+  assert.equal(guideLaunchSet("Immortal Phoenix card list", [s], "2027-01-09"), s);
+  assert.equal(guideLaunchSet("Which box to buy", [s], "2027-01-09"), null);
+  const home = readFileSync("src/app/page.tsx", "utf8");
+  assert.ok(home.indexOf("<LaunchAlertRow") > home.indexOf("<HomeMoving"), "under the prices, never above them");
+  for (const f of ["src/app/blog/[slug]/page.tsx", "src/app/sets/[slug]/page.tsx"]) assert.match(readFileSync(f, "utf8"), /<LaunchAlertRow set=/);
 });
