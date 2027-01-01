@@ -1605,14 +1605,12 @@ body::before {
 @keyframes pp-turn { to { --pp-a: 360deg; } }
 
 /* ── The phone's home page, tidied (owner, 2026-11-26: "there's just too much going on, especially for mobile phone"). On a phone
-   the page is one path: the headline, the search, a row of ways in, six products, the sets. What the header already offers (the
-   market, in its own chooser) and what repeats (the sale strip is the page's one promo, so the gift pill goes; the sub-line and the
+   the page is one path: the headline, the search, a row of ways in, six products, the sets. What repeats (the sale strip is the page's one promo, so the gift pill goes; the sub-line and the
    line of counts) is hidden below 640px. The same HTML at every width: nothing leaves the page for a crawler or a desktop, no URL,
    heading or JSON-LD changes, and no ad moves. DECISIONS.md, 2026-11-26. ── */
 @media (max-width: 639px) {
   .hero-gift,
   .hero-sub,
-  .hero-markets,
   .hero-meta {
     display: none;
   }
@@ -2359,3 +2357,56 @@ html[data-wall="list"] .wall .pc-per { margin-left: .35rem; }
 .tries button:focus-visible { outline: 2px solid rgb(var(--tries-brand, var(--brand))); outline-offset: 2px; }
 @media (max-width: 767px) { .tries { justify-content: flex-start; margin-inline: -1rem; padding-left: 1rem; } .tries > div { padding-right: 1rem; } .tries button { min-height: 2.75rem; } }
 /* story:end */
+
+/* ── region-strip:start ── The region row on a phone's home page (owner, 2027-01-01: "On mobile phone we should include the region
+   switcher on the home page to pick a region"). One line under the search, every region in view with no sideways scroll: flag and
+   code, 44px tall, the current one marked. 640px and up is untouched. Keep copies identical across the sites. */
+@media (max-width: 639.98px) {
+  .region-strip { display: block; width: 100%; max-width: 27rem; margin: 0.875rem auto 0; }
+  .region-strip > :is(nav, [role="group"]) {
+    display: grid !important;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px !important;
+    width: 100%;
+    margin: 0 !important;
+    padding: 2px !important;
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    border-radius: 12px;
+  }
+  .region-strip > * > span:first-child { display: none !important; }
+  .region-strip > * > :is(a, button) {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 5px !important;
+    min-width: 0;
+    min-height: 44px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: inherit !important;
+    font-family: inherit;
+    font-size: 12px !important;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none !important;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .region-strip > * > :is([aria-current], [aria-pressed="true"]) {
+    background: color-mix(in srgb, currentColor 16%, transparent) !important;
+    font-weight: 800;
+  }
+}
+/* Eight regions (figures, with Japan): the code goes under its flag on every phone. */
+@media (max-width: 639.98px) {
+  .region-strip > :has(> :nth-child(9)) > :is(a, button) { flex-direction: column; gap: 4px !important; }
+}
+/* The narrowest phones: the code goes under its flag. */
+@media (max-width: 359.98px) {
+  .region-strip > * > :is(a, button) { flex-direction: column; gap: 4px !important; }
+}
+/* ── region-strip:end ── */
