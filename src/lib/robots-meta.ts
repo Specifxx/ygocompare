@@ -13,5 +13,5 @@ export type Listing = "everyone" | "not-google" | "nobody";
 export function robotsFor(listing: Listing): Pick<Metadata, "robots"> {
   if (listing === "everyone") return {};
   if (listing === "nobody") return { robots: { index: false, follow: true } };
-  return { robots: { index: true, follow: true, googleBot: { index: false, follow: true } } };
+  return { robots: { index: true, follow: true, googleBot: "none" } };
 }
