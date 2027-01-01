@@ -4532,3 +4532,11 @@ March 2027 please?" He set the month; the figures and the day are ours, and the 
   for a member.
 - `premium_press` in Vercel counts a press on any Premium link, with where it was. Google's count misses visitors who refuse its cookies.
 - Read two weeks after it goes live: presses, visits to /premium, checkouts. No presses on the line, and it goes. `tests/premium-item-line.test.ts`.
+
+## 2027-01-01: A buy click says whether it was for a case or a box
+
+- `buy_tier` said "other" for every click on this site: it read the kind from the link's `p`, which is a product number here. So nobody could tell
+  whether the owner's push for cases (31 December) works, and the boxes and cases holdout never saw a case click.
+- `lib/buy-tier.ts` reads it from words: an ad's own, else the product its row links to, else the page's. An ad never counts as the page it sits
+  on. When nothing names a product, nothing is claimed.
+- Case and box numbers on this site start with the release after this. Never compare them with the days before. `tests/buy-tier.test.ts`.
