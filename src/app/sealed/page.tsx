@@ -1,3 +1,4 @@
+import { RegionLine } from "@/components/RegionLine";
 import { TitleAds } from "@/components/TitleAds";
 import { MoreRow } from "@/components/MoreRow";
 import type { Metadata } from "next";
@@ -35,6 +36,7 @@ export default function Sealed() {
         <h1 className="list-h1 font-display text-3xl font-bold tracking-tight sm:text-5xl">{SITE.gameShort} booster box and sealed prices</h1>
         <AnswerLine lines={homeLine()} className="mt-3 max-w-3xl text-sm text-muted" />
         <p className="mt-1 text-sm text-muted">The most popular products of each type. <Link href="/methodology" className="link">How it works</Link></p>
+        <RegionLine />
         <TitleAds />
       </header>
       <div>
