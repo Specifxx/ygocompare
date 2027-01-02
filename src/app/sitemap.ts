@@ -31,7 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const d = newestDate(items.map(changed));
     return d ? { lastModified: d } : {};
   };
-  const fixed = ["", "/sealed", "/sets", "/preorders", "/events", "/tools/deal-finder", "/tools/is-this-a-good-price", "/tools", "/tools/selling-fees", "/movers", "/price-report", "/black-friday", "/cyber-monday", ...withoutOffSeasonSales(["/boxing-day", "/january-sales"], today), "/daily", "/blog", "/stores", "/about", "/methodology", "/how-we-pick-stores", "/list-your-store", "/advertise", ...(creatorsOn() ? ["/creators"] : [])];
+  const fixed = ["", "/sealed", "/sets", "/releases", "/market", "/preorders", "/events", "/tools/deal-finder", "/tools/is-this-a-good-price", "/tools", "/tools/selling-fees", "/movers", "/price-report", "/black-friday", "/cyber-monday", ...withoutOffSeasonSales(["/boxing-day", "/january-sales"], today), "/daily", "/blog", "/stores", "/about", "/methodology", "/how-we-pick-stores", "/list-your-store", "/advertise", ...(creatorsOn() ? ["/creators"] : [])];
   return [
     ...fixed.map((p) => ({ url: `${SITE_URL}${p}`, ...(PROSE_PAGES.has(p) ? {} : { lastModified: at }), changeFrequency: "daily" as const, priority: p === "" ? 1 : 0.8 })),
     ...sealedHubs().map((h) => ({ url: `${SITE_URL}/sealed/${h.slug}`, ...dated(h.items), changeFrequency: "daily" as const, priority: 0.8 })),
