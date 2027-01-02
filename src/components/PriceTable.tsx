@@ -80,7 +80,7 @@ export function StockAge({ at, preorder, tagged }: { at: string | null | undefin
 export function PriceTable({ offers, fx, productId, page, compact = false, maxRows, amazon = null, tableId = PRICE_TABLE_ID, product, image = null, cartTitle, checkedAt, shipTo }: { /** where each market's measured shipping was quoted to (lib/store-shipping.ts) */ shipTo?: Partial<Record<Market, string[]>>; /** the product's picture, for the cart list (components/cart) */ image?: string | null; offers: Offer[]; fx: Record<string, number>; productId: number; page: string; compact?: boolean; /** the quick view lists at most this many rows, cheapest first; the full page lists all */ maxRows?: number; amazon?: Partial<Record<Market, string | AmazonCell>> | null; /** null in the quick view: the page's own table keeps the id the buy bar watches */ tableId?: string | null; /** the product's name: shows "Report a wrong price" under the table */ product?: string; /** the cart's line title where `product` is left out (the quick view) */ cartTitle?: string; /** when the prices were last checked (Meta.updatedAt): the fallback age for rows without their own checkedAt */ checkedAt?: string | null }) {
   const { market, setMarket } = useMarket();
   const [showOut, setShowOut] = useState(false);
-  // eBay, TCGplayer and Amazon lead the one table (owner, 2026-12-02), then the stores by delivered total; the cheapest row, whichever
+  // TCGplayer, eBay and Amazon lead the one table (owner, 2026-12-02), then the stores by delivered total; the cheapest row, whichever
   // it is, wears the Best price tag. Amazon is drawn exactly like a store row, with the same button, tagged "Ad"
   // (owner, 2026-11-01), and with no Amazon price there is no row (owner, 2026-11-12); Amazon is never ranked and
   // never the cheapest. Both marketplaces keep the store row's thumbs and cart button (lib/cart-list.ts: manual lines
@@ -158,7 +158,7 @@ export function PriceTable({ offers, fx, productId, page, compact = false, maxRo
       </td>
     </tr>
   ) : null;
-  // eBay, TCGplayer and Amazon lead the one table (owner, 2026-12-02: "eBay and TCGplayer should behave exactly like the other store
+  // TCGplayer, eBay and Amazon lead the one table (owner, 2026-12-02: "eBay and TCGplayer should behave exactly like the other store
   // prices … except they have an extra best price tag, are always shown on top, and have coloured buttons"), then the in-stock stores by
   // delivered total, then out of stock. The cheapest row, whichever it is, wears the Best price tag.
   const isMarket = (o: Offer) => o.source === "ebay" || o.source === "tcgplayer";
