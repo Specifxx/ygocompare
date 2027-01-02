@@ -64,7 +64,7 @@ export function productWords(): string {
 }
 
 /** The home page and the lists that show each day's prices. A sale page out of season is not in the sitemap, so not sent. */
-const DAILY = ["/", "/sealed", "/sets", "/preorders", "/movers", "/hot-100", "/price-report", "/tools/deal-finder", "/black-friday", "/cyber-monday", "/boxing-day", "/january-sales", "/lunar-new-year"];
+const DAILY = ["/", "/sealed", "/sets", "/preorders", "/events", "/movers", "/hot-100", "/price-report", "/tools/deal-finder", "/black-friday", "/cyber-monday", "/boxing-day", "/january-sales", "/lunar-new-year"];
 
 /** Every page these engines may list, with what to compare it by. */
 export function pages(): Page[] {
