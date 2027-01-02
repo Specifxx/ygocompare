@@ -4660,6 +4660,18 @@ PRICE JUST MAKE THE BUTTON SAY "CHECK ON XXX""; "WE SHOULD STILL HAVE SOME EBAY 
 - `lib/vault-board.ts`, `components/vault/VaultBoard.tsx`, `board.css` and `CollectionHeaderLink.tsx` are the same files on nine card sites
   (Dex, MTG, TCG Prices, Gundam, Lorcana, YGO, Cyberpunk, Fab, SWU): change all nine. `tests/vault-board.test.ts`.
 
+## 2027-01-02: 58 more UK and EU shops
+
+Owner: "can we get some more eu and UK stores on our websitre please?"
+
+YGO Compare gains 26 UK and 32 EU shops (`src/content/stores.ts`), from one sweep of about 1,500 shops for all the card sites. Each was asked through this site's own
+reader and had sealed product of ours in stock, in pounds or euros.
+
+- Left out: shops under three months old, under a year old with no second sign of life, with no contact details, that take crypto only, that only hand
+  over at a counter, or that are a second address of a shop we list. A shop that refused us was not asked again.
+- English product only, as before. A euro-priced shop whose unmarked titles mostly mean German, French, Spanish or Italian boxes was left out of this
+  site: our readers can't tell those from English ones. No matching rule was changed.
+
 ## 2027-01-02: The home page shows the rest of the site in moving tiles
 
 Owner: "can we also copy some of the homepage animations that https://dextcg.com/#features and put it on our card engine for all our tcg websites?"
