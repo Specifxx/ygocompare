@@ -31,10 +31,10 @@ import { JsonLd } from "@/components/JsonLd";
 import { AdSlot } from "@/components/AdSlot";
 import { InlineAds } from "@/components/InlineAds";
 import { adSearch, quickViewAds, pageAds } from "@/lib/card-ads";
-import { amazonSearchUrls, goHref } from "@/lib/affiliate";
+import { amazonSearchUrls, goHref, tcgProductUrl } from "@/lib/affiliate";
 import { TcgplayerCyberBanner } from "@/components/TcgplayerCyberBanner";
 import { tcgplayerSlugOf } from "@/lib/lines";
-import { amazonCarries, amazonCells } from "@/lib/amazon-live";
+import { amazonCells } from "@/lib/amazon-live";
 import { abs } from "@/lib/site";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ShareButton } from "@/components/ShareButton";
@@ -128,7 +128,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
     marketName: (mk) => marketInSentence(mk as Market),
   });
   // Sealed only: the markets' tagged searches, upgraded to the item's own page and this build's price where the API found them.
-  const amazon = p.kind === "sealed" && amazonCarries(p) ? amazonCells(p.id, amazonSearchUrls(`${SITE.game} ${name}`)) : null;
+  const amazon = p.kind === "sealed" ? amazonCells(p.id, amazonSearchUrls(`${SITE.game} ${name}`)) : null;
   return (
     <article className="flex flex-col gap-8">
       {/* Product markup only when a real in-stock US offer backs it (2026-11-04,
@@ -225,7 +225,7 @@ export default function CardPage({ params }: { params: { slug: string } }) {
               <CheckedAgo at={m?.updatedAt} />
             </div>
             {kase && <CaseBuy data={kase} page="item" className="mb-3" />}
-            <PriceTable {...shippedOffers(e.offers)} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checkedAt={m?.updatedAt ?? null} />
+            <PriceTable {...shippedOffers(e.offers)} fx={m?.fx ?? { USD: 1 }} productId={p.id} page="card" ebayQuery={`${ebayQueryOf(set)} ${name}`.trim()} tcgUrl={tcgProductUrl(p.id)} amazon={amazon} image={p.image ? imageAt(p.image, "200w") : null} product={`${name}${p.number ? ` ${p.number}` : ""}`} checkedAt={m?.updatedAt ?? null} />
             {/* Fiverr usability review, 2026-11-25: "is this looking at all the pricing, or only the sites you get a commission from?" */}
             <p className="mt-2 text-xs text-muted">
               Every store we track is listed, whether it pays us or not: cheapest first by total price where we know the shipping, then by item price. <Link className="link" href="/methodology">How we compare</Link>

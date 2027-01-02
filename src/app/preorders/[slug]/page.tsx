@@ -19,6 +19,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { TileGrid } from "@/components/ProductTile";
 import { money } from "@/lib/format";
 import { shortName } from "@/lib/names";
+import { amazonSearchUrls, tcgProductUrl } from "@/lib/affiliate";
+import { ebayQueryOf } from "@/lib/lines";
 import { imageAt } from "@/lib/image";
 import type { Market, QA, SetInfo } from "@/lib/site-types";
 import { FamilyCluster } from "@/components/FamilyCluster";
@@ -147,7 +149,7 @@ export default function PreorderRelease({ params }: { params: { slug: string } }
                   <Link className="hover:underline" href={`/card/${p.slug}`}>{shortName(p.name)}</Link>{" "}
                   {refCents(p.id) ? <span className="text-sm font-normal text-muted">TCGplayer {money(refCents(p.id))}</span> : null}
                 </h3>
-                <div className="mt-2"><PriceTable offers={productOffers(e.offers, pre)} fx={fx} productId={p.id} page="preorders" compact /></div>
+                <div className="mt-2"><PriceTable offers={productOffers(e.offers, pre)} fx={fx} productId={p.id} page="preorders" ebayQuery={`${ebayQueryOf(s)} ${shortName(p.name)}`.trim()} tcgUrl={tcgProductUrl(p.id)} amazon={amazonSearchUrls(`${SITE.game} ${shortName(p.name)}`)} compact /></div>
                 <Link className="mt-2 inline-block text-sm link" href={`/card/${p.slug}`}>Every price and the price history →</Link>
               </div>
             </div>

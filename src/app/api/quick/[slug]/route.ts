@@ -17,7 +17,7 @@ import { shortName } from "@/lib/names";
 import { adSearch, quickViewAds } from "@/lib/card-ads";
 import { ebayQueryOf } from "@/lib/lines";
 import { amazonSearchUrls } from "@/lib/affiliate";
-import { amazonCarries, amazonCells } from "@/lib/amazon-live";
+import { amazonCells } from "@/lib/amazon-live";
 import { SITE } from "@/site.config";
 
 /** The card page's Amazon links (the item's own page where the ASIN is known, else the tagged search), without a price. */
@@ -49,7 +49,7 @@ export function GET(_req: Request, { params }: { params: { slug: string } }) {
       lows: freeLows(storeLowsOf(p), historyThrough()),
       recorded: recordedByMarket(storeLowsOf(p), historyThrough()),
       through: historyThrough(),
-      amazon: p.kind === "sealed" && amazonCarries(p) ? amazonLinks(p.id, shortName(p.name)) : null,
+      amazon: p.kind === "sealed" ? amazonLinks(p.id, shortName(p.name)) : null,
       // As the tile sends them (ProductTile.tsx), for a quick view opened from a plain link.
       name: shortName(p.name),
       sub: [set?.name, p.number].filter(Boolean).join(" · "),
