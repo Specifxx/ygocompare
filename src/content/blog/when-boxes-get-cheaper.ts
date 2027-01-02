@@ -73,6 +73,7 @@ ${storyTimeline([
 <li><b>Not sure a listing is fair:</b> put it into our <a href="/tools/is-this-a-good-price">price checker</a> and it will compare it with the other shops.</li>
 </ul>
 <p>Two releases are not a law. A set with a card everybody needs can go the other way, and shops can run out. Treat this as what happened in late 2026, not a promise about 2027.</p>
+<p>The list price each box starts from is on <a href="/blog/yu-gi-oh-msrp-booster-pack-box-prices">the Yu-Gi-Oh! MSRP page</a>.</p>
 `,
   faq: [
     { q: "When do Yu-Gi-Oh! booster boxes get cheaper?", a: "In late 2026 they got cheaper at release. Glorious Victors went from US$72 on 1 December to US$42 on release day, 4 December, on TCGplayer's market price." },
