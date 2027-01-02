@@ -200,7 +200,7 @@ test("the home page as a crawler reads it: one h1, every shelf list and the guid
   // Four to six ways in, each a hub of the site, the three that are not a product type always there.
   const ways = [...hero.matchAll(/<a (?=[^>]*class="way flex-1")[^>]*href="([^"]+)"/g)].map((m) => m[1]);
   assert.ok(ways.length >= 4 && ways.length <= 6, `${ways.length} ways in`);
-  for (const w of ways) assert.match(w, /^\/(sealed\/[a-z-]+|preorders|tools\/deal-finder|sets)$/, w);
+  for (const w of ways) assert.match(w, /^\/(sealed\/[a-z-]+|preorders|events|tools\/deal-finder|sets)$/, w);
   for (const w of ["/preorders", "/tools/deal-finder", "/sets"]) assert.ok(ways.includes(w), `${w} is a way in`);
   // The shelf: every list's products are in the HTML whichever tab is chosen.
   const shelf = html.slice(html.indexOf("home-shelf"), html.indexOf(">Guides</h2>"));

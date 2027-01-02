@@ -128,8 +128,9 @@ export default function Home() {
     ...TYPE_WAYS.flatMap(([slug, icon]): Way[] => {
       const h = hubs.find((x) => x.slug === slug);
       return h ? [{ href: `/sealed/${h.slug}`, label: h.label, icon }] : [];
-    }).slice(0, 3),
+    }).slice(0, 2),
     { href: "/preorders", label: "Pre-orders", icon: "calendar" },
+    { href: "/events", label: "Events", icon: "calendar" },
     { href: "/tools/deal-finder", label: "Deals", icon: "tag" },
     { href: "/sets", label: "All sets", icon: "sets" },
   ];

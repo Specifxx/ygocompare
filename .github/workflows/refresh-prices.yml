@@ -100,6 +100,8 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: npx tsx scripts/gold.ts
+      - name: Local events (tcgcompare's daily read of shops' own tickets; never fatal)
+        run: npx tsx scripts/events-sync.ts yugioh || true
       - name: Commit data (this commit is the daily release)
         run: |
           set -euo pipefail
