@@ -4601,3 +4601,14 @@ Owner: "we should probably have events on our individual compare websites ... ha
   (`scripts/events-sync.ts` to `data/events.json`) and visits no shop. The publisher's event finder is linked, never copied.
 - Big events are typed by hand in `src/content/major-events.ts` with the page that says each date. A list over seven days old is hidden.
 - `lib/events/kit.ts` and `components/events/` are RiftCompare's, the same on every site but `adapter.tsx` and `look.ts`. The ops checks are on tcgcompare and TCGEmpire.
+
+## 2027-01-02: The search box finds sets and card numbers
+
+Owner, on mydextcg.com's search bar: "if you like search a set or a card number, like the search bar should also still work as well."
+
+- This site lists sealed product, so a card's number ("GD01-001", "LOB-EN001", "SOR 012", "12/204 14") found nothing. Now it finds the set the card is from and that
+  set's products (`lib/search-sets.ts`). A set's name or code ("OBF", "sv3") puts a link to the set page first.
+- It only adds: a number is read only when the words found no product, a code more than three sets share names none of them, and nothing here touches store matching.
+- `lib/card-find.ts` (set names, codes, mistyped words) is the same file on DexCompare, MTG Compare and the sealed card sites; change all of them. `search-sets.ts` is the same on
+  the sealed ones. The ideas are common to every card search; the words and the code are ours.
+- `tests/card-find.test.ts`, `tests/search-sets.test.ts`.
