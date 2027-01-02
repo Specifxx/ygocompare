@@ -4,6 +4,7 @@
 // tests/blog-photos.test.ts fails a post without one. The first photo is the post's picture and its link preview (og:image). Never a
 // drawn cover, a generic illustration or AI art. Ids match TCG Prices' copies of these guides (tcgcompare src/content/blog/photos.ts).
 export const BLOG_PHOTOS: Record<string, number[]> = {
+  "yu-gi-oh-msrp-booster-pack-box-prices": [711263, 736403, 715296],
   "when-do-yu-gi-oh-booster-boxes-get-cheaper": [713238, 736402, 711214],
   "yugioh-black-friday-2026": [713238, 711214, 668522],
   "glorious-victors-booster-box-price": [713238, 713237],

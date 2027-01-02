@@ -27,5 +27,6 @@ export const post: Post = {
 <li>Count postage. One order from one store often beats the cheapest price on every card.</li>
 <li>Check the edition and rarity in the listing: the same card name can cover very different printings.</li>
 </ol>
+<p>Not sure what a box should cost? See <a href="/blog/yu-gi-oh-msrp-booster-pack-box-prices">Yu-Gi-Oh! MSRP for packs, boxes and sets</a>.</p>
 `,
 };
