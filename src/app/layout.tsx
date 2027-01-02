@@ -5,7 +5,7 @@ import { BxTracker } from "@/components/BxTracker";
 import { NavBoost } from "@/components/NavBoost";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Analytics } from "@vercel/analytics/react";
+import { HumanAnalytics } from "@/components/HumanAnalytics";
 import "./globals.css";
 // The home page's ads (components/HomeAdsKit.tsx).
 import "@/components/home-ads.css";
@@ -151,7 +151,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* The phone bottom nav (BottomNav.tsx, owner 2026-11-18): SITE.bottomNav "optin" (?bn=1 only), "on" or "off" (the rollback). */}
           {(SITE.bottomNav ?? "off") !== "off" && <BottomNav mode={SITE.bottomNav ?? "off"} />}
         </PrefsProvider>
-        <Analytics />
+        <HumanAnalytics />
         <BuyClickTracker />
         <ReturnNudge />
         <SignInCorner />
