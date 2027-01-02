@@ -26,6 +26,7 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
   // "Did you mean" (owner's UX review, 2026-11-23, P0 5): the words /api/search corrected a typo to, or "popular" when nothing matched.
   const [fixed, setFixed] = useState<string | null>(null);
   const [popular, setPopular] = useState(false);
+  const [card, setCard] = useState<string | null>(null); // the card number the sets were found by
   const router = useRouter();
   const id = useId();
   const t = useRef<ReturnType<typeof setTimeout>>();
@@ -45,10 +46,11 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
     try {
       // Lower-cased so "Dark Magician" and "dark magician" share one CDN entry.
       const r = await fetch(`/api/search?q=${encodeURIComponent(k)}`);
-      const body = (await r.json()) as { hits: Hit[]; fixed?: string; popular?: boolean; lead?: Hit[] };
+      const body = (await r.json()) as { hits: Hit[]; fixed?: string; popular?: boolean; lead?: Hit[]; sets?: Hit[]; card?: string };
       // Boxes and cases (api/search `lead`): the set's case and box first, for the programme's "on" arm only.
       if (body.lead?.length && body.hits?.length && bxArmNow() === "on") body.hits = [...body.lead, ...body.hits.filter((h) => !body.lead!.some((l) => l.slug === h.slug))].slice(0, Math.max(8, body.hits.length));
-      const found = body.hits ?? [];
+      const found = [...(body.sets ?? []), ...(body.hits ?? [])].slice(0, 8 + (body.sets?.length ?? 0));
+      setCard(body.card ?? null);
       setFixed(body.fixed ?? null);
       setPopular(!!body.popular);
       last.current = { k, popular: !!body.popular, fixed: body.fixed ?? null };
@@ -124,26 +126,28 @@ export function SearchBox({ big = false, size, placeholder }: { big?: boolean; s
         }}
         type="search"
         autoComplete="off"
-        placeholder={placeholder ?? (SITE.sealedOnly ? (size === "sm" ? "Search sealed or set code…" : "Search any booster box, tin or deck…") : size === "sm" ? "Search cards…" : SITE.kits ? `Search any card, sealed product or ${SITE.kits.label} kit…` : "Search any card or sealed product…")}
-        aria-label={SITE.sealedOnly ? "Search sealed products" : "Search cards"}
+        placeholder={placeholder ?? (size === "sm" ? "Search" : SITE.sealedOnly ? "Set, product or card number" : "Search any card or sealed product…")}
+        aria-label={SITE.sealedOnly ? "Search by set, product or card number" : "Search cards"}
         role="combobox"
         aria-expanded={listed}
         aria-controls={`${id}-list`}
         aria-autocomplete="list"
         aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined}
-        className={`w-full rounded-full border border-line bg-surface text-ink placeholder:text-ellipsis placeholder:text-muted focus:border-brand focus:outline-none ${big ? "py-4 pl-12 pr-5 text-lg shadow-lift" : size === "sm" ? "h-10 pl-9 pr-3 text-sm" : "py-2.5 pl-9 pr-3 text-sm"}`}
+        className={`w-full rounded-full bg-surface text-ink placeholder:text-ellipsis placeholder:text-muted focus:border-brand focus:outline-none ${big ? "border-2 border-brand/50 py-4 pl-12 pr-5 text-lg shadow-lift" : size === "sm" ? "border border-line h-10 pl-9 pr-3 text-sm" : "border border-line py-2.5 pl-9 pr-3 text-sm"}`}
       />
       {listed && (
         <ul id={`${id}-list`} role="listbox" aria-label={popular ? "Popular products" : "Suggestions"} className={`${panel} max-h-96 overflow-auto p-1`}>
-          {(fixed || popular) && (
+          {(fixed || popular || card) && (
             <li role="presentation" className="px-3 pb-1 pt-2 text-xs text-muted">
-              {fixed ? <>Showing results for <b className="text-ink">{fixed}</b></> : <>Nothing matches &ldquo;{q.trim()}&rdquo;. Popular right now:</>}
+              {card ? <><b className="text-ink">{card}</b> is a card from:</> : fixed ? <>Showing results for <b className="text-ink">{fixed}</b></> : <>Nothing matches &ldquo;{q.trim()}&rdquo;. Popular right now:</>}
             </li>
           )}
           {hits.map((h, i) => (
             <li key={h.href ?? h.slug} id={`${id}-${i}`} role="option" aria-selected={i === active}>
               <a href={hrefOf(h)} className={`flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-raised ${i === active ? "bg-raised" : ""}`} onMouseEnter={() => setActive(i)}>
-                {h.image ? <img src={h.image} alt={h.name} width={32} height={44} className="h-11 w-8 rounded object-contain" loading="lazy" /> : <span className="h-11 w-8" />}
+                {h.image ? <img src={h.image} alt={h.name} width={32} height={44} className="h-11 w-8 rounded object-contain" loading="lazy" /> : h.kind === "set" ? (
+                  <span className="flex h-11 w-8 shrink-0 items-center justify-center text-brand"><Icon name="grid" size={20} /></span>
+                ) : <span className="h-11 w-8" />}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-ink">{h.name}</span>
                   <span className="block truncate text-xs text-muted">{h.set}</span>
